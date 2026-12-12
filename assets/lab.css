@@ -1,0 +1,69 @@
+/* Lab design system. Shared by every lab project while it is a lab project.
+   Source of truth: the schema explorer (schema-explorer/index.html). See DESIGN.md. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--quiet:light-dark(#5c5c58,#a8a8a3);
+  --plane:light-dark(#d8d8d4,#2c2c2a);--card:light-dark(#ffffff,#222220);--line:light-dark(#b9b9b4,#4a4a46);
+  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
+  --good:light-dark(#2e7d4f,#5fbf86);--mid:light-dark(#b7791f,#e0a84a);--low:light-dark(#b3261e,#ff8a80);
+  --warn:light-dark(#8a5a00,#e0b060);--err:light-dark(#a1260d,#ff9b85);
+  --radius:8px;--font:"Hanken Grotesk",system-ui,sans-serif;--gutter:max(3vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:inherit}
+.weak{color:var(--quiet)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* Page header: title, one-line context, pill navigation */
+header{padding:20px var(--gutter) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-top:14px}
+.tabs button,.tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;transition:background .15s,color .15s}
+.tabs button:hover,.tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
+.tabs [aria-selected=true],.tabs [aria-current]{background:light-dark(#1a1a1a,#ededeb);color:light-dark(#ffffff,#111111);border-color:light-dark(#1a1a1a,#ededeb)}
+main{padding:18px var(--gutter) 40px}
+
+/* Controls */
+button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+button:disabled{opacity:.5;cursor:default}
+input[type=search],input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+label{font-size:13px;color:var(--quiet);display:block;margin-bottom:4px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px}
+.chips button small{color:var(--quiet);margin-left:4px}.chips button.on small{color:var(--hi-ink)}
+
+/* Status and trust marks */
+.badge{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.badge.open{color:var(--ink)}.badge.res{color:var(--res)}
+.flag{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;border:1px dashed currentColor;color:var(--warn);white-space:nowrap}
+.flag.inf{color:var(--err)}
+.tag{font-weight:600;background:var(--hi);color:var(--hi-ink);padding:0 5px;border-radius:3px;font-size:11px}
+.key{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12.5px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fc,var(--line))}
+.good{--fc:var(--good)}.mid{--fc:var(--mid)}.low{--fc:var(--low)}
+
+/* Surfaces */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px max(2vw,14px)}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+.card .domain{font-size:12px;color:var(--quiet);padding:8px 12px 0}
+.card h3{margin:0;font-size:14.5px;line-height:1.25;font-weight:600;padding:10px 12px 2px}
+.card .meta{padding:0 12px 8px;color:var(--quiet);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-weight:600;font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px}
+.nums div{min-width:110px}.nums b{display:block;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--quiet)}
+.intro{font-size:14px;margin:0 0 12px}
+
+/* Tables (stack on phones; pair with the small labelling script in DESIGN.md) */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

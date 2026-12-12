@@ -1,0 +1,65 @@
+# Lab design system
+
+Every lab project uses this look while it is a lab project, so people can tell at a glance that it is an early prototype. The schema explorer is where the system came from; `assets/lab.css` holds the shared version.
+
+## Use it in a new project
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lab.css">
+```
+
+A project that must also run as a single file elsewhere (for example as a Claude artifact, like the schema explorer) can copy the tokens and the components it uses inline. Keep the values identical to `assets/lab.css`.
+
+## Principles
+
+- **Plain and quiet.** White page, near-black ink, grey for secondary text. One accent: highlighter yellow (`--hi`), used for the selected or "look here" state, never decoration.
+- **Say how far to trust it.** Show status (Alpha, Beta) and trust marks (To confirm, Inferred) wherever a claim appears.
+- **Light and dark.** Every colour is a `light-dark()` pair, and the viewer's theme choice (`data-theme`) is respected.
+- **Usable everywhere.** 44px touch targets, 16px inputs, visible yellow focus ring, tables that stack on phones, no motion when reduced motion is set.
+
+## Tokens
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--bg` | #ffffff | #1a1a19 | Page |
+| `--ink` | #111111 | #ededeb | Text |
+| `--quiet` | #5c5c58 | #a8a8a3 | Secondary text |
+| `--plane` | #d8d8d4 | #2c2c2a | Side panels, hover |
+| `--card` | #ffffff | #222220 | Cards, inputs |
+| `--line` | #b9b9b4 | #4a4a46 | Borders, rules |
+| `--soft` | #fbfaf7 | #232321 | Unselected pills, boxes |
+| `--hi` / `--hi-ink` | #ffe600 / #111111 | same | Accent, selection, focus |
+| `--res` | #8a8a85 | #77776f | Restricted or secondary status |
+| `--good` `--mid` `--low` | #2e7d4f #b7791f #b3261e | #5fbf86 #e0a84a #ff8a80 | Ratings |
+| `--warn` / `--err` | #8a5a00 / #a1260d | #e0b060 / #ff9b85 | "To confirm" / "Inferred" and errors |
+
+Type: Hanken Grotesk 400 to 700. Page title 26 to 40px, weight 600, line-height 1.05. Body 16px. Labels 13px. Nothing smaller than 11px, and only for badges.
+
+## Components
+
+| Class | What it is |
+| --- | --- |
+| `header`, `h1`, `header p` | Page title with a one-line context below |
+| `.tabs` | Pill navigation; mark the current one with `aria-selected="true"` or `aria-current` |
+| `button`, `button.on` | Standard button; `.on` is the primary (yellow) action |
+| `.chips` | Small toggle buttons, with an optional `<small>` count |
+| `.badge.open`, `.badge.res` | Status: solid ink or muted |
+| `.flag`, `.flag.inf` | Trust marks: "To confirm" (dashed amber), "Inferred" (dashed red) |
+| `.tag` | Small yellow label such as "Suggested" or "Added" |
+| `.key` | An identifier or code, such as Eircode |
+| `.dot.good/.mid/.low` | Rating dot |
+| `.panel` | Bordered content box |
+| `.card` with `.domain`, `h3`, `.meta` | Item card, as on the explorer map and the lab home page |
+| `.banner` | Yellow full-width notice |
+| `.nums` | Large key figures with labels |
+| `table.stack` in `.scroll` | Tables that stack on phones; add this script once in `<head>` to label cells: |
+
+```html
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+```
+
+## Leaving the lab
+
+When a project graduates, it can take on its own or its organisation's design system. Until then, keep it on this one.
