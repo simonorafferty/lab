@@ -4,40 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab</title>
-<meta name="description" content="Experiments and prototypes for exploring, designing and testing ideas about land, buildings and public data.">
+<meta name="description" content="Experiments and prototypes for exploring how land, building and public data fit together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--quiet:light-dark(#4f5f66,#9fb0b5);--line:light-dark(#d9d8c8,#26404c);--acc:#d6127e;--sea:light-dark(#bfe3ee,#123542)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif}
-header{background:var(--sea);padding:56px 20px 40px}
-.w{max-width:1000px;margin:0 auto}
-h1{font-weight:800;font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0 0 10px}
-header p{margin:0;max-width:60ch;font-size:18px}
-main{padding:32px 20px 64px}
-.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:22px 0;border-bottom:1px solid var(--line)}
-.p h2{margin:0;font-size:22px;font-weight:800;line-height:1.2}
-.p h2 a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:4px}
-.p p{margin:0;grid-column:1;max-width:70ch}
-.meta{font-size:14px;color:var(--quiet);grid-column:1}
-.st{grid-column:2;grid-row:1;align-self:start;font-size:13px;font-weight:600;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 10px}
-footer{padding:24px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet)}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;max-width:62ch;margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px 24px;align-items:start}
+.card h3{font-size:19px;padding-top:6px}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.card .sum{padding:0 12px 12px;font-size:14.5px;line-height:1.5;margin:0}
+.card ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.card li a{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);text-decoration:none;font-size:13.5px}
+.card li:last-child a{border-bottom:0}
+.card li a span{color:var(--quiet);font-size:12px;white-space:nowrap}
+.card li a:hover,.card li a:focus-visible{background:var(--hi);color:var(--hi-ink)}.card li a:hover span{color:var(--hi-ink)}
+.card .foot{padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--quiet)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 24px;margin-top:28px}
+.keyrow{display:flex;gap:8px;align-items:baseline;font-size:14px;margin:8px 0}.keyrow>span:first-child{flex:none}
+.panel h2{font-size:18px;margin-bottom:8px}.panel p{font-size:14.5px;margin:6px 0}
+footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>Lab</h1><p>Experiments, prototypes and propositions for exploring how land, building and public data fit together. Work in progress: personal projects, not official positions.</p></div></header>
-<main><div class="w" id="list"></div></main>
-<footer><div class="w">Each prototype says how far to trust its contents. Spotted something wrong? Use the suggestion links inside each prototype.</div></footer>
+<header>
+<h1>Lab</h1>
+<p id="sub">Prototypes · loading</p>
+<nav class="tabs" aria-label="Filter prototypes" id="filters"></nav>
+</header>
+<main>
+<div class="banner"><span>Lab projects are early prototypes: personal work, not official positions. Check anything important with the source.</span></div>
+<p class="lede">Experiments for exploring how Ireland's land, building and public data fit together: who holds what, how it joins, and what that makes possible.</p>
+<div class="nums" id="nums"></div>
+<div class="grid" id="list" aria-live="polite"></div>
+<div class="cols">
+<section class="panel"><h2>How to read a lab project</h2>
+<div class="keyrow"><span class="badge open">Alpha</span><span>Early: it works, but its shape and contents may change a lot.</span></div>
+<div class="keyrow"><span class="badge res">Beta</span><span>Settling: tested with a few people, still changing.</span></div>
+<div class="keyrow"><span class="flag">To confirm</span><span>Some details come from documentation or general knowledge and need checking.</span></div>
+<div class="keyrow"><span class="flag inf">Inferred</span><span>Some details are the project's own inference, not an official position.</span></div>
+</section>
+<section class="panel"><h2>Feedback</h2>
+<p>Every project has a way to suggest a correction or a missing source. Suggestions are checked before they go into the next version.</p>
+<p class="weak">Links inside each project can be copied and shared, and open the same view for whoever you send them to.</p>
+</section>
+</div>
+</main>
+<footer>Lab · prototypes for testing ideas · <span id="year"></span></footer>
 <script>
 {
-// Add a prototype: one entry here, and a folder with its index.html.
+// Add a prototype: one entry here, and a folder with its own index.html.
+// tries: up to four [label, path] links into the prototype; flags: trust marks shown on the card.
 const P = [
-  {slug:'schema-explorer', title:'Building and land schema explorer', status:'Alpha', date:'December 2026',
-   text:'A catalogue of Irish building and land datasets: who holds each one, how open it is, which identifiers join them, and which agreements let data move. Includes a join planner and a scenario feasibility checker.'},
+  {slug:'schema-explorer', title:'Building and land schema explorer', topic:'Land and building data', status:'Alpha', updated:'12 December 2026',
+   summary:'A catalogue of 57 Irish building and land datasets: who holds each one, how open it is, which identifiers join them, and which agreements let data move between bodies.',
+   flags:['To confirm', 'Inferred'],
+   tries:[['Trace Eircode across every dataset', '#trace-EIRCODE'], ['Join planning to building control', '#link-DS20-DS22'], ['Test conveyancing due diligence', '#scenario-conv'], ['Browse the catalogue', '#catalogue']],
+   foot:'Catalogue v0.4'},
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('list').innerHTML = P.map(p => `<article class="p"><h2><a href="${esc(p.slug)}/">${esc(p.title)}</a></h2><span class="st">${esc(p.status)}</span><p>${esc(p.text)}</p><span class="meta">${esc(p.date)}</span></article>`).join('');
+const statuses = ['All', ...new Set(P.map(p => p.status))];
+let cur = 'All';
+const filters = document.getElementById('filters');
+function render() {
+  filters.innerHTML = statuses.map(s => `<button type="button" data-s="${esc(s)}" aria-selected="${s === cur}">${esc(s)}</button>`).join('');
+  const rows = P.filter(p => cur === 'All' || p.status === cur);
+  document.getElementById('list').innerHTML = rows.map(p => `<article class="card">
+<div class="domain">${esc(p.topic)}</div>
+<h3><a href="${esc(p.slug)}/">${esc(p.title)}</a></h3>
+<div class="meta"><span class="badge ${p.status === 'Alpha' ? 'open' : 'res'}">${esc(p.status)}</span><span>Updated ${esc(p.updated)}</span>${(p.flags || []).map(f => `<span class="flag${f === 'Inferred' ? ' inf' : ''}">${esc(f)}</span>`).join('')}</div>
+<p class="sum">${esc(p.summary)}</p>
+${p.tries?.length ? `<ul>${p.tries.map(([l, h]) => `<li><a href="${esc(p.slug)}/${esc(h)}">${esc(l)}<span>Try it</span></a></li>`).join('')}</ul>` : ''}
+${p.foot ? `<div class="foot">${esc(p.foot)}</div>` : ''}
+</article>`).join('') || '<p class="weak">No prototypes with this status yet.</p>';
+}
+filters.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { cur = b.dataset.s; render(); } });
+const n = P.length;
+document.getElementById('sub').textContent = `${n} prototype${n === 1 ? '' : 's'} · updated ${P[0]?.updated || ''}`;
+document.getElementById('nums').innerHTML = [[n, n === 1 ? 'prototype' : 'prototypes'], [P.filter(p => p.status === 'Alpha').length, 'in alpha'], [P.filter(p => p.status === 'Beta').length, 'in beta']]
+  .filter(([v], i) => i === 0 || v > 0).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+document.getElementById('year').textContent = new Date().getFullYear();
+render();
 }
 </script>
 </body>

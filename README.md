@@ -7,13 +7,14 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | Path | What it is |
 | --- | --- |
 | `index.html` | The lab's home page: a list of prototypes |
+| `assets/lab.css` | The shared lab design system (see `DESIGN.md`) |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
 
 ## Add a prototype
 
-1. Make a folder named after it, such as `my-prototype/`, with an `index.html` inside.
+1. Make a folder named after it, such as `my-prototype/`, with an `index.html` inside that uses the lab design system (`DESIGN.md`).
 2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, status, date, one-line text).
 
 ## Publish with GitHub Pages
