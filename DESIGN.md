@@ -60,6 +60,21 @@ Type: Hanken Grotesk 400 to 700. Page title 26 to 40px, weight 600, line-height 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 ```
 
+## Additions from Cistin
+
+Cistin needed a few components the explorer didn't. They use only the existing tokens and are in `assets/lab.css`; Cistin inlines identical values so it can also run as a Claude artifact.
+
+| Class | What it is |
+| --- | --- |
+| `header .lede` | A short plain-language introduction under the page title, in full ink at 16–18px |
+| `.item`, `.item .top`, `.item .body`, `.item.sel` | Expandable list row: ID, title and meta on top; detail below when selected. The selected row gets a yellow inner edge |
+| `.sugg` | A dashed box holding something suggested (for example by Claude), paired with a `.tag` reading "Suggested" and an accept button. Nothing in it is saved until accepted |
+| `.matrix`, `.matrix .cell`, `.cell.hot` | A small grid (for example importance × evidence). `.hot` marks the cell to act on first, in `--hi` |
+| `.steps` | A row of numbered steps in one bordered strip, explaining a flow |
+| `.pipe` | Four counts along the bottom of a `.card` |
+| `.links` | A list of outside links on an item |
+| `dialog` with `form` | Edit forms. Bordered like `.panel`. The backdrop is black at 35% opacity, the only colour outside the tokens |
+
 ## Leaving the lab
 
 When a project graduates, it can take on its own or its organisation's design system. Until then, keep it on this one.

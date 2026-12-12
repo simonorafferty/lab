@@ -12,6 +12,7 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | `tools/build_catalogue.py` | Rebuilds the explorer's built-in data from the workbook |
 | `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
+| `cistin/` | Cistin (Irish for kitchen): frame challenges, compare options, write testable hypotheses, design experiments and pilots, and record what was learned |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
 
@@ -44,6 +45,15 @@ Beta projects keep the lab design system. A project leaves the lab when it gradu
 2. Optional custom domain: add a CNAME record at your DNS provider pointing `lab` at `simonorafferty.github.io`, then enter the domain in the Pages settings.
 
 GitHub Pages on a private repository needs a paid GitHub plan. On a free plan, make the repository public, or use Cloudflare Pages or Netlify, which can deploy from a private repository.
+
+## Cistin notes
+
+Cistin also runs as a Claude artifact, from the same single file.
+
+- **Inside Claude:** changes save to the artifact's shared storage, and the ✦ helpers (Suggest options, Draft framing, Suggest hypotheses, Sharpen, What would make this fail?, Design a test) ask Claude, after the viewer agrees.
+- **Outside Claude:** changes save only in the viewer's browser (`cistin:edits` in local storage), and the ✦ helpers copy a prompt to paste into Claude instead. "Copy all data as JSON" in the footer exports everything.
+- **Starting content** (themes, options, hypotheses and example tests) lives in the arrays near the top of the page's script. Scores are starting judgements, and notes on the Irish context are marked "To check".
+- Routes are plain `#name` hashes: `#themes`, `#frame-citizen`, `#opt-OPT-074`, `#hypotheses`, `#hyp-H-89`, `#tests`, `#test-T-03`, `#learning`.
 
 ## Schema explorer notes
 
