@@ -8,6 +8,9 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | --- | --- |
 | `index.html` | The lab's home page: a list of prototypes |
 | `assets/lab.css` | The shared lab design system (see `DESIGN.md`) |
+| `data/catalogue.xlsx` | Master copy of the schema explorer's catalogue |
+| `tools/build_catalogue.py` | Rebuilds the explorer's built-in data from the workbook |
+| `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
@@ -15,7 +18,25 @@ Every prototype is a single, self-contained HTML file, so the site needs no buil
 ## Add a prototype
 
 1. Make a folder named after it, such as `my-prototype/`, with an `index.html` inside that uses the lab design system (`DESIGN.md`).
-2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, status, date, one-line text).
+2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, topic, status, date, one-line summary, trust flags).
+3. Link back to the lab home page (`../`) from the project's header.
+
+## Move a project to beta
+
+A project stays in **Alpha** while its shape and contents are still being worked out. Move it to **Beta** when all of these are true:
+
+1. **Tested with real users.** At least three to five people from its intended audience have used it for their own tasks, and the main problems they hit are fixed.
+2. **Main tasks work end to end.** For the schema explorer: find a dataset, join two datasets, and test a scenario, with no known errors.
+3. **Contents checked.** Key facts marked "To confirm" have been checked with the source or custodian, or are clearly flagged as still unconfirmed. Nothing "Inferred" is presented as fact.
+4. **Someone owns it.** There is a named owner, a working feedback route (issues), and a plan for keeping its data up to date.
+
+To make the change:
+
+1. In the root `index.html`, change the project's entry in the `P` list to `status:'Beta'`, update `updated`, and update its `flags` (remove a flag once nothing in the project carries it).
+2. Note what changed and why in the project's own changelog or README section.
+3. Open a pull request, check the card on the branch preview, and merge.
+
+Beta projects keep the lab design system. A project leaves the lab when it graduates to an owner with its own design system and hosting.
 
 ## Publish with GitHub Pages
 
@@ -32,4 +53,13 @@ The explorer also runs as a Claude artifact. Outside Claude:
 - **Downloads** (catalogue CSV, scenario brief) use ordinary browser downloads.
 - **Copy link** uses the page's own address, with plain `#name` routes such as `#dataset-DS22`, `#link-DS22-DS09` or `#scenario-res`.
 
-The catalogue data is embedded in the page. The source workbook is versioned separately (currently v0.4).
+### Update the catalogue
+
+`data/catalogue.xlsx` is the master copy. The explorer page carries a built-in copy of its data, so after changing the workbook:
+
+```
+pip install openpyxl
+python3 tools/build_catalogue.py
+```
+
+Commit the workbook and the updated page together. `python3 tools/build_catalogue.py --check` tells you whether the page is out of date. Bump the version (README sheet, cell A1) and date (A2) for each new catalogue version.

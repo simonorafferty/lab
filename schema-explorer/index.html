@@ -174,6 +174,7 @@ main.full{padding:18px max(3vw,16px) 40px}
 .agcard dt{color:var(--quiet)}.agcard dd{margin:0}
 .steps code{font-size:12.5px;background:var(--plane);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
 #adds{max-height:none}
+.backlab{flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none;margin-bottom:-2px}.backlab:hover{color:var(--ink);text-decoration:underline}
 #scenOut{margin-bottom:0}
 .flag{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;border:1px dashed currentColor;color:light-dark(#8a5a00,#e0b060);white-space:nowrap}
 .flag.inf{color:light-dark(#a1260d,#ff9b85)}
@@ -204,6 +205,7 @@ main.full{padding:18px max(3vw,16px) 40px}
 </head>
 <body>
 <header>
+<a href="../" id="backLab" class="backlab" hidden>← Lab</a>
 <div class="hrow"><h1>Building and land schema explorer</h1>
 <div class="searchbox"><label for="q" class="vh">Search fields and datasets</label><input type="search" id="q" placeholder="Search fields and datasets" autocomplete="off"><ul id="results" hidden></ul></div></div>
 <p id="sub">Catalogue · loading</p>
@@ -1334,6 +1336,7 @@ ready = true;
 if (initHash) go(initHash); else showTab('start', true);
 
 if (SUGGEST) {
+  document.getElementById('backLab').hidden = false;
   document.getElementById('catCsv').hidden = false;
   document.getElementById('addDs').textContent = 'Suggest a dataset';
   document.getElementById('addField').textContent = 'Suggest a field';
