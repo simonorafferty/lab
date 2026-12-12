@@ -60,6 +60,19 @@ Type: Hanken Grotesk 400 to 700. Page title 26 to 40px, weight 600, line-height 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 ```
 
+## Project page header
+
+Every page follows the same order: a back link to the home page, the name with its status tag and the lab notice, a short introduction, pill navigation, a line, then the content. Meta information (versions, counts, save status, last updated) goes in the footer.
+
+| Class | What it is |
+| --- | --- |
+| `.backlab` | "← Córas" link to `../` above the name. Hidden when the page runs as a Claude artifact |
+| `.titlerow` | The name (`h1`), a `.status` tag and a `.notice`, on one line that wraps |
+| `.status.alpha` | Yellow pill (`--hi`) for Alpha |
+| `.status.beta` | Green pill (`--good` with `--bg` text) for Beta |
+| `.status.sm` | Smaller tag, for cards and legends |
+| `.notice` | The lab notice beside the tag: "Personal prototype, not an official position" |
+
 ## Additions from Cistin
 
 Cistin needed a few components the explorer didn't. They use only the existing tokens and are in `assets/lab.css`; Cistin inlines identical values so it can also run as a Claude artifact.

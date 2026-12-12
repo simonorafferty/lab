@@ -20,7 +20,7 @@ Every prototype is a single, self-contained HTML file, so the site needs no buil
 
 1. Make a folder named after it, such as `my-prototype/`, with an `index.html` inside that uses the lab design system (`DESIGN.md`).
 2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, topic, status, date, one-line summary, trust flags).
-3. Link back to the lab home page (`../`) from the project's header.
+3. Use the shared project page header: a "← Córas" link to `../` at the top, then the name with its Alpha or Beta tag (see "Project page header" in `DESIGN.md`).
 
 ## Move a project to beta
 
