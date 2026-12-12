@@ -34,8 +34,8 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 <div class="grid" id="list" aria-live="polite"></div>
 <div class="cols">
 <section class="panel"><h2>How to read a lab project</h2>
-<div class="keyrow"><span class="badge open">Alpha</span><span>Early: it works, but its shape and contents may change a lot.</span></div>
-<div class="keyrow"><span class="badge res">Beta</span><span>Settling: tested with a few people, still changing.</span></div>
+<div class="keyrow"><span class="status sm alpha">Alpha</span><span>Early: it works, but its shape and contents may change a lot.</span></div>
+<div class="keyrow"><span class="status sm beta">Beta</span><span>Settling: tested with a few people, still changing.</span></div>
 <div class="keyrow"><span class="flag">To confirm</span><span>Some details come from documentation or general knowledge and need checking.</span></div>
 <div class="keyrow"><span class="flag inf">Inferred</span><span>Some details are the project's own inference, not an official position.</span></div>
 </section>
@@ -68,7 +68,7 @@ function render() {
   document.getElementById('list').innerHTML = rows.map(p => `<article class="card">
 <div class="domain">${esc(p.topic)}</div>
 <h3><a href="${esc(p.slug)}/">${esc(p.title)}</a></h3>
-<div class="meta"><span class="badge ${p.status === 'Alpha' ? 'open' : 'res'}">${esc(p.status)}</span><span>Updated ${esc(p.updated)}</span>${(p.flags || []).map(f => `<span class="flag${f === 'Inferred' ? ' inf' : ''}">${esc(f)}</span>`).join('')}</div>
+<div class="meta"><span class="status sm ${p.status === 'Alpha' ? 'alpha' : 'beta'}">${esc(p.status)}</span><span>Updated ${esc(p.updated)}</span>${(p.flags || []).map(f => `<span class="flag${f === 'Inferred' ? ' inf' : ''}">${esc(f)}</span>`).join('')}</div>
 <p class="sum">${esc(p.summary)}</p>
 </article>`).join('') || '<p class="weak">No prototypes with this status yet.</p>';
 }

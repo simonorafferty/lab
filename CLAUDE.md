@@ -14,7 +14,7 @@ This repository is a personal lab of prototypes about land, building and public 
 ## Adding a project
 
 1. New folder named after it, with `index.html`, linking `../assets/lab.css` (or inlining identical values, see below).
-2. A "← Lab" link to `../` in its header.
+2. The shared project page header (see "Project page header" in `DESIGN.md`): a "← Córas" link to `../` at the top, the name with an Alpha or Beta status tag and the lab notice, a short introduction, pill navigation, then a line. Counts, versions and save status go in the footer.
 3. One entry in the `P` list in the root `index.html`: slug, title, topic, status (`Alpha` or `Beta`), updated date, one-line summary, trust flags. Cards show only those fields.
 4. Follow "Move a project to beta" in `README.md` when changing status. Do not move a project to beta unless the person asks.
 

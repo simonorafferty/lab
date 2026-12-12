@@ -25,6 +25,13 @@ header{padding:20px var(--gutter) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;
 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:600}
 header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
 header .lede{color:var(--ink);font-size:clamp(16px,1.4vw,18px);line-height:1.5;max-width:68ch}
+.backlab{display:inline-block;flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none;margin-bottom:-2px}.backlab:hover{color:var(--ink);text-decoration:underline}
+.titlerow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%}
+.status{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.status.sm{font-size:11.5px;padding:3px 8px}
+.status.alpha{background:var(--hi);color:var(--hi-ink)}
+.status.beta{background:var(--good);color:var(--bg)}
+.notice{font-size:14px;color:var(--quiet)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-top:14px}
 .tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;transition:background .15s,color .15s}
 .tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
@@ -71,9 +78,9 @@ th{font-weight:600}
 </head>
 <body>
 <header>
-<h1 lang="ga">Cistin</h1>
+<a href="../" id="home" class="backlab" hidden>← Córas</a>
+<div class="titlerow"><h1 lang="ga">Cistin</h1><span class="status alpha">Alpha</span><span class="notice">Personal prototype, not an official position</span></div>
 <p class="lede"><span lang="ga">Cistin</span> (“kish-tin”) is where ideas get tried out before anyone builds them. Start with a challenge, weigh up different ways to tackle it, say what you expect to happen, then test it on a small scale and keep a record of what you learn.</p>
-<p><span id="save">Not saved yet</span><a href="../" id="home" hidden> · ← Lab</a></p>
 <nav class="tabs" aria-label="Steps" id="tabs"></nav>
 </header>
 
@@ -126,7 +133,7 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 </style>
 
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
-<footer><span lang="ga">Cistin</span> · a personal prototype, not an official position · <button type="button" id="exp">Copy all data as JSON</button> <span id="expmsg" class="weak"></span></footer>
+<footer><span lang="ga">Cistin</span> · <span id="save">Not saved yet</span> · <button type="button" id="exp">Copy all data as JSON</button> <span id="expmsg" class="weak"></span></footer>
 
 <script>
 {
@@ -374,8 +381,7 @@ const themeChips=(cur,act,all=true)=>`<div class="chips" role="group" aria-label
 
 function vThemes(){
   const done=S.tests.filter(t=>t.status==='Done');
-  return `<div class="banner"><span>Lab prototype: personal work, not an official position. Scores are starting judgements: change them as you learn more.</span></div>
-<div class="steps">${[['Theme','Start from a challenge'],['Frame options','Compare ways forward'],['Hypotheses','Say what you believe and how you’d know'],['Experiments and pilots','Design the smallest test'],['Learning','Record what happened']].map(([a,b])=>`<div><b>${a}</b><span class="weak">${b}</span></div>`).join('')}</div>
+  return `<div class="steps">${[['Theme','Start from a challenge'],['Frame options','Compare ways forward'],['Hypotheses','Say what you believe and how you’d know'],['Experiments and pilots','Design the smallest test'],['Learning','Record what happened']].map(([a,b])=>`<div><b>${a}</b><span class="weak">${b}</span></div>`).join('')}</div>
 <div class="nums"><div><b>${S.themes.length}</b><span>themes</span></div><div><b>${S.opts.length}</b><span>options</span></div><div><b>${S.hyps.length}</b><span>hypotheses</span></div><div><b>${S.tests.length}</b><span>tests designed</span></div><div><b>${done.length}</b><span>learnings</span></div></div>
 <div class="grid">${S.themes.map(t=>{
   const o=S.opts.filter(x=>x.theme===t.id),h=S.hyps.filter(x=>x.theme===t.id),ts=S.tests.filter(x=>hyp(x.hyp)?.theme===t.id);
