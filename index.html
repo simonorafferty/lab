@@ -13,13 +13,8 @@
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px 24px;align-items:start}
 .card h3{font-size:19px;padding-top:6px}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.card .sum{padding:0 12px 12px;font-size:14.5px;line-height:1.5;margin:0}
-.card ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.card li a{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);text-decoration:none;font-size:13.5px}
-.card li:last-child a{border-bottom:0}
-.card li a span{color:var(--quiet);font-size:12px;white-space:nowrap}
-.card li a:hover,.card li a:focus-visible{background:var(--hi);color:var(--hi-ink)}.card li a:hover span{color:var(--hi-ink)}
-.card .foot{padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--quiet)}
+.card{position:relative}.card h3 a::after{content:"";position:absolute;inset:0}.card:hover{border-color:var(--ink)}
+.card .sum{padding:0 12px 14px;font-size:14.5px;line-height:1.5;margin:0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 24px;margin-top:28px}
 .keyrow{display:flex;gap:8px;align-items:baseline;font-size:14px;margin:8px 0}.keyrow>span:first-child{flex:none}
 .panel h2{font-size:18px;margin-bottom:8px}.panel p{font-size:14.5px;margin:6px 0}
@@ -54,13 +49,11 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 <script>
 {
 // Add a prototype: one entry here, and a folder with its own index.html.
-// tries: up to four [label, path] links into the prototype; flags: trust marks shown on the card.
+// status: 'Alpha' or 'Beta' (see README, "Move a project to beta"); flags: trust marks shown on the card.
 const P = [
   {slug:'schema-explorer', title:'Building and land schema explorer', topic:'Land and building data', status:'Alpha', updated:'12 December 2026',
    summary:'A catalogue of 57 Irish building and land datasets: who holds each one, how open it is, which identifiers join them, and which agreements let data move between bodies.',
-   flags:['To confirm', 'Inferred'],
-   tries:[['Trace Eircode across every dataset', '#trace-EIRCODE'], ['Join planning to building control', '#link-DS20-DS22'], ['Test conveyancing due diligence', '#scenario-conv'], ['Browse the catalogue', '#catalogue']],
-   foot:'Catalogue v0.4'},
+   flags:['To confirm', 'Inferred']},
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses = ['All', ...new Set(P.map(p => p.status))];
@@ -74,8 +67,6 @@ function render() {
 <h3><a href="${esc(p.slug)}/">${esc(p.title)}</a></h3>
 <div class="meta"><span class="badge ${p.status === 'Alpha' ? 'open' : 'res'}">${esc(p.status)}</span><span>Updated ${esc(p.updated)}</span>${(p.flags || []).map(f => `<span class="flag${f === 'Inferred' ? ' inf' : ''}">${esc(f)}</span>`).join('')}</div>
 <p class="sum">${esc(p.summary)}</p>
-${p.tries?.length ? `<ul>${p.tries.map(([l, h]) => `<li><a href="${esc(p.slug)}/${esc(h)}">${esc(l)}<span>Try it</span></a></li>`).join('')}</ul>` : ''}
-${p.foot ? `<div class="foot">${esc(p.foot)}</div>` : ''}
 </article>`).join('') || '<p class="weak">No prototypes with this status yet.</p>';
 }
 filters.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { cur = b.dataset.s; render(); } });

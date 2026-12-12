@@ -15,7 +15,25 @@ Every prototype is a single, self-contained HTML file, so the site needs no buil
 ## Add a prototype
 
 1. Make a folder named after it, such as `my-prototype/`, with an `index.html` inside that uses the lab design system (`DESIGN.md`).
-2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, status, date, one-line text).
+2. Add one entry to the `P` list near the bottom of the root `index.html` (slug, title, topic, status, date, one-line summary, trust flags).
+3. Link back to the lab home page (`../`) from the project's header.
+
+## Move a project to beta
+
+A project stays in **Alpha** while its shape and contents are still being worked out. Move it to **Beta** when all of these are true:
+
+1. **Tested with real users.** At least three to five people from its intended audience have used it for their own tasks, and the main problems they hit are fixed.
+2. **Main tasks work end to end.** For the schema explorer: find a dataset, join two datasets, and test a scenario, with no known errors.
+3. **Contents checked.** Key facts marked "To confirm" have been checked with the source or custodian, or are clearly flagged as still unconfirmed. Nothing "Inferred" is presented as fact.
+4. **Someone owns it.** There is a named owner, a working feedback route (issues), and a plan for keeping its data up to date.
+
+To make the change:
+
+1. In the root `index.html`, change the project's entry in the `P` list to `status:'Beta'`, update `updated`, and update its `flags` (remove a flag once nothing in the project carries it).
+2. Note what changed and why in the project's own changelog or README section.
+3. Open a pull request, check the card on the branch preview, and merge.
+
+Beta projects keep the lab design system. A project leaves the lab when it graduates to an owner with its own design system and hosting.
 
 ## Publish with GitHub Pages
 
