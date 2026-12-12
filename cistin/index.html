@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="suggest-url" content="https://github.com/simonorafferty/lab/issues/new">
+<title>Cistin</title>
+<meta name="claude:search" content="Cistin, Irish for kitchen, is a workspace for designing innovation experiments and pilots around Irish land, property and mapping themes. Pick a theme, frame the challenge and compare options, write testable hypotheses, design experiments or pilots with success and stop criteria, and record what was learned. Plain white lab style with yellow highlights, like a lean experiment board or test-and-learn log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--quiet:light-dark(#5c5c58,#a8a8a3);
+  --plane:light-dark(#d8d8d4,#2c2c2a);--card:light-dark(#ffffff,#222220);--line:light-dark(#b9b9b4,#4a4a46);
+  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
+  --good:light-dark(#2e7d4f,#5fbf86);--mid:light-dark(#b7791f,#e0a84a);--low:light-dark(#b3261e,#ff8a80);
+  --warn:light-dark(#8a5a00,#e0b060);--err:light-dark(#a1260d,#ff9b85);
+  --radius:8px;--font:"Hanken Grotesk",system-ui,sans-serif;--gutter:max(3vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:inherit}.weak{color:var(--quiet)}[hidden]{display:none!important}
+header{padding:20px var(--gutter) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
+header .lede{color:var(--ink);font-size:clamp(16px,1.4vw,18px);line-height:1.5;max-width:68ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-top:14px}
+.tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;transition:background .15s,color .15s}
+.tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
+.tabs [aria-current]{background:light-dark(#1a1a1a,#ededeb);color:light-dark(#ffffff,#111111);border-color:light-dark(#1a1a1a,#ededeb)}
+.tabs small{margin-left:6px;opacity:.7}
+main{padding:18px var(--gutter) 40px}
+button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+button:disabled{opacity:.5;cursor:default}
+input[type=search],input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical;line-height:1.45}
+label{font-size:13px;color:var(--quiet);display:block;margin-bottom:4px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px}
+.chips button small{color:var(--quiet);margin-left:4px}.chips button.on small{color:var(--hi-ink)}
+.badge{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.badge.open{color:var(--ink)}.badge.res{color:var(--res)}
+.flag{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;border:1px dashed currentColor;color:var(--warn);white-space:nowrap}
+.flag.inf{color:var(--err)}
+.tag{font-weight:600;background:var(--hi);color:var(--hi-ink);padding:0 5px;border-radius:3px;font-size:11px}
+.key{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12.5px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fc,var(--line));flex:none}
+.good{--fc:var(--good)}.mid{--fc:var(--mid)}.low{--fc:var(--low)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px max(2vw,14px)}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+.card .domain{font-size:12px;color:var(--quiet);padding:8px 12px 0}
+.card h3{margin:0;font-size:14.5px;line-height:1.25;font-weight:600;padding:10px 12px 2px}
+.card .meta{padding:0 12px 8px;color:var(--quiet);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-weight:600;font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px}
+.nums div{min-width:110px}.nums b{display:block;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--quiet)}
+.intro{font-size:14px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1 lang="ga">Cistin</h1>
+<p class="lede"><span lang="ga">Cistin</span> (“kish-tin”) is where ideas get tried out before anyone builds them. Start with a challenge, weigh up different ways to tackle it, say what you expect to happen, then test it on a small scale and keep a record of what you learn.</p>
+<p><span id="save">Not saved yet</span><a href="../" id="home" hidden> · ← Lab</a></p>
+<nav class="tabs" aria-label="Steps" id="tabs"></nav>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px 20px;align-items:start}
+.card.link{position:relative;cursor:pointer}.card.link:hover{border-color:var(--ink)}
+.card .sum{padding:0 12px 12px;margin:0;font-size:14px;line-height:1.5}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.pipe div{padding:8px 12px;border-right:1px solid var(--line)}.pipe div:last-child{border-right:0}
+.pipe b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.pipe span{font-size:12px;color:var(--quiet)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 22px}
+.steps div{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}.steps div:last-child{border-right:0}
+.steps b{display:block;font-size:15px}
+h2.sec{font-size:22px;margin:26px 0 10px;line-height:1.15}
+.bar{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
+</style>
+
+<main id="main" aria-live="polite"></main>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+dl.f{margin:8px 0 0;display:grid;gap:10px}dl.f dt{font-size:13px;color:var(--quiet)}dl.f dd{margin:0;font-size:15px;white-space:pre-wrap}
+.item{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);margin-bottom:10px}
+.item>.top{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.item>.top .id{font-size:12px;color:var(--quiet);flex:none;width:64px;padding-top:2px;font-variant-numeric:tabular-nums}
+.item>.top h3{margin:0 0 4px;font-size:15px;line-height:1.3;font-weight:600}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--quiet)}
+.item.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
+.item .body{padding:0 12px 14px 86px;font-size:14.5px}
+@media(max-width:600px){.item .body{padding-left:12px}.item>.top .id{width:auto}}
+.score{display:flex;gap:10px 18px;flex-wrap:wrap;margin:8px 0}
+.score .chips button{min-width:36px}
+.total{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.sugg{border:1px dashed var(--line);border-radius:var(--radius);padding:10px 12px;margin:8px 0;background:var(--soft)}
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.matrix .ax{color:var(--quiet);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.matrix .cell{border:1px solid var(--line);border-radius:6px;padding:8px;min-height:64px;background:var(--card)}
+.matrix .cell.hot{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+.matrix .cell b{font-size:20px;display:block;line-height:1}
+.matrix .cell button{min-height:28px;padding:2px 8px;font-size:12px;margin-top:6px;background:transparent;color:inherit;border-color:currentColor}
+.links{margin:6px 0;padding-left:18px;font-size:14px}.links li{padding:2px 0;overflow-wrap:anywhere}
+.checks{list-style:none;padding:0;margin:8px 0;font-size:14px}.checks li{display:flex;gap:8px;align-items:center;padding:2px 0}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgb(0 0 0/.35)}
+dialog form{padding:18px 20px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:20px}
+.note{font-size:13px;color:var(--quiet);margin:0}
+footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+</style>
+
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<footer><span lang="ga">Cistin</span> · a personal prototype, not an official position · <button type="button" id="exp">Copy all data as JSON</button> <span id="expmsg" class="weak"></span></footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ── Seed content ──────────────────────────────────────────────────────────
+// Themes replace the old 19 experiment + 17 hypothesis themes.
+const TH0=[
+ {id:'registration',name:'Registration and title',challenge:'How might we make the Land Register complete, current and easy to deal with?',problem:'',who:'',now:'',limits:''},
+ {id:'valuation',name:'Valuation',challenge:'How might we keep valuations fair and current without periodic mass revaluations?',problem:'',who:'',now:'',limits:''},
+ {id:'mapping',name:'Mapping and geospatial',challenge:'How might more people find and use Tailte’s mapping, imagery and height data?',problem:'',who:'',now:'',limits:''},
+ {id:'data',name:'Data and identifiers',challenge:'How might property data join up across agencies without one-off matching projects?',problem:'',who:'',now:'',limits:''},
+ {id:'citizen',name:'Citizen journeys and life events',challenge:'How might people get through a death, a sale or an inheritance without needing to know how Tailte is organised?',
+  problem:'Life events that touch land and property cross several bodies (GRO, Probate Office, Revenue, Tailte). Each publishes its own guidance; nobody owns the whole journey, so people default to paying a solicitor or stall part-way.',
+  who:'Bereaved families and executors; first-time buyers; people separating; Tailte contact centre staff who field the questions.',
+  now:'Guidance is organised by body and by form. Transmissions after death can stay unregistered for years. Phone enquiries repeat the same few questions.',
+  limits:'Education and signposting only, never legal advice. Personal data stays out of any prototype. Must work for people with low digital confidence.'},
+ {id:'archives',name:'Archives and heritage',challenge:'How might the historic record become usable alongside today’s land data?',problem:'',who:'',now:'',limits:''},
+ {id:'land',name:'Land, housing and policy',challenge:'How might land data help deliver housing and make land policy measurable?',problem:'',who:'',now:'',limits:''},
+ {id:'infra',name:'Planning and infrastructure',challenge:'How might planning and infrastructure decisions draw on shared, current data about land, underground assets and capacity?',problem:'',who:'',now:'',limits:''},
+ {id:'ops',name:'Operations and ways of working',challenge:'How might staff spend less time on paper, searching and rework, and more on judgement?',problem:'',who:'',now:'',limits:''},
+ {id:'commons',name:'Commons, governance and futures',challenge:'How might land be governed for the long term, beyond private ownership and today’s institutions?',problem:'',who:'',now:'',limits:''},
+];
+// Options. [number, theme, title, summary, horizon, status, value, feasibility, evidence, notes, links]
+const O0=[
+[48,'registration','Processing time transparency dashboard','Publish how long each type of application takes, by quarter, so buyers and solicitors can plan and delays become visible.','Now','Shortlisted',3,3,2,'',''],
+[54,'registration','Fuzzy search for the Registry of Deeds','Search deeds by party, townland or description with phonetic and fuzzy name matching, instead of exact index entries.','Next','Idea',2,2,1,'',''],
+[69,'registration','Digital conveyancing pathway','Map the smallest set of changes that would let a sale complete digitally end to end, learning from Australia, New Zealand and Scotland.','Next','Idea',3,1,2,'Comparable: PEXA (Australia), Landonline (New Zealand), ARTL (Scotland).','PEXA | https://www.pexa.com.au/'],
+[83,'registration','Conveyancing chain tracker','Solicitors in a chain share simple milestone updates, so a sale at risk is visible to everyone in time to act.','Now','Idea',2,2,2,'Chain-tracking services exist commercially in England and Wales; nothing equivalent in Ireland. To check.',''],
+[84,'registration','Pre-sale digital title pack','Sellers assemble title, maps and searches before a property is marketed, so defects surface before a buyer commits.','Next','Idea',3,2,2,'',''],
+[37,'valuation','Valuation age checker','Show how long since each commercial property was last valued, to reveal where rates rest on decade-old figures.','Now','Idea',2,3,2,'',''],
+[39,'valuation','Valuation vs market rent gap map','Compare rateable valuations with current market rents to find where valuations are furthest from reality.','Now','Idea',3,2,2,'',''],
+[85,'valuation','Continuous valuation from market evidence','Update valuations a little every year from rents and sales data, instead of waiting for a mass revaluation.','Future','Idea',3,1,2,'Comparable: annual mass appraisal for the Dutch WOZ property value. To check what applies to commercial rates.','Waarderingskamer (WOZ) | https://www.waarderingskamer.nl/'],
+[59,'mapping','Then-and-now map swipe','Swipe between the 1840s, 1890s and current maps for any place, to show 180 years of change in one gesture.','Now','Idea',2,3,2,'',''],
+[44,'mapping','Development monitor from aerial imagery','Detect new buildings and demolitions automatically by comparing aerial imagery over time.','Next','Idea',3,2,2,'',''],
+[43,'mapping','Land cover change detector','Show where land cover has changed: peat drainage, urban growth, afforestation and coastal change.','Next','Idea',2,2,2,'',''],
+[45,'mapping','Height data × flood risk × planning','Combine LiDAR height data, flood maps and planning permissions to find approvals on flood-prone low ground.','Now','Idea',3,2,2,'',''],
+[4,'data','Unique Property Identifier demonstrator','Link one property across folio, Eircode, LPT, planning and rates in a live demo, to show what a shared identifier would unlock.','Next','Idea',3,1,2,'',''],
+[10,'data','Does unclear title hold back investment?','Join energy ratings, sale prices and title age to see whether properties with old or unclear title get less investment.','Now','Idea',2,2,2,'',''],
+[72,'data','Digital twin of one Dublin block','Bring folio, planning, valuation, energy and census data for one street block into one model, and record every gap and conflict.','Future','Idea',2,1,1,'',''],
+[73,'citizen','DIY executor guide','Walk an executor through a small estate: death registration, probate, Revenue and Tailte transmission, in one flow.','Now','Pursuing',3,2,2,'',''],
+[63,'citizen','Conversational front door','Answer common enquiries from Tailte’s published guides, checked by staff before anything reaches the public.','Now','Pursuing',3,2,3,'',''],
+[62,'citizen','Life-event front door for tailte.ie','Organise the website around what is happening in someone’s life (a death, a sale, an inheritance), not around Tailte’s divisions.','Now','Idea',2,3,2,'',''],
+[6,'citizen','Death to register gap','Measure how many transmissions after a death go unregistered, and for how long.','Now','Shortlisted',3,2,1,'',''],
+[86,'citizen','Tell Us Once for property after a death','When a death is registered, executors are told what Tailte needs and how to transmit property, without having to find out themselves.','Future','Shortlisted',3,1,2,'Comparable: the UK’s Tell Us Once service notifies many government bodies from one death registration. Which bodies it covers needs checking.','Tell Us Once (UK) | https://www.gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once'],
+[78,'archives','AI extraction for Tailte records','Use AI to turn scanned maps, filed plans and handwritten records into structured, georeferenced data, with staff checking every output.','Now','Shortlisted',3,3,3,'Based on Extract (MHCLG and i.AI, UK): about 40 seconds per document against 1–2 hours by hand; around two thirds needed only minor edits; live for every council in England.\nTo check in Ireland: which legacy maps, Registry of Deeds memorials and valuation records are scanned and usable.','Extract | https://mhclgdigital.blog.gov.uk/2026/06/17/extract-is-here-ai-powered-planning-data-for-every-council-in-england/'],
+[9,'archives','1911 census to today’s buildings','Match 1911 census households to today’s buildings with AI-assisted address matching: who lived here, and what is here now?','Next','Idea',2,2,1,'',''],
+[16,'archives','Irish field name recovery','Extract Irish-language field names from 19th-century map annotations, and link them to today’s townlands.','Next','Idea',2,2,1,'',''],
+[66,'land','Vacant site levy non-compliance map','Map vacant site registers against ownership and planning history to see who is absorbing the levy instead of building.','Now','Idea',2,2,2,'',''],
+[8,'land','Land value capture simulator','Model what levies, betterment charges and site value tax would raise from land value uplift.','Next','Idea',3,2,1,'',''],
+[87,'land','Vacancy signal from everyday data','Estimate residential vacancy from postal delivery and utility activity, instead of self-declared exemptions.','Next','Idea',3,2,2,'',''],
+[68,'land','Holiday homes × local housing need','Map holiday home density against waiting lists, overcrowding and rents.','Now','Idea',2,2,2,'',''],
+[74,'infra','Irish underground asset register','One secure map of underground pipes and cables, shared by every asset owner and the contractors who dig near them.','Next','Shortlisted',3,1,3,'Based on NUAR (Ordnance Survey, UK): over 3.2 million km mapped from 400+ asset owners; accidental strikes cost the UK about £2.4bn a year; replaces an average six-day wait for records.\nTo check in Ireland: whether any shared register exists; owners would include Uisce Éireann, ESB Networks, Gas Networks Ireland, telecoms operators and local authorities.','NUAR | https://www.nuar.uk/'],
+[75,'infra','Growth-site infrastructure capacity tool','Show water, power and transport capacity against planned homes at priority growth sites, under different scenarios, before sites are zoned.','Next','Idea',3,1,1,'Based on ALIGN (MHCLG and NISTA, UK): combines energy, water, transport and environmental data to estimate what a development needs against capacity. Early stage, no outcomes reported yet.\nTo check in Ireland: Uisce Éireann capacity registers, EirGrid and ESB Networks data, LDA land bank, National Planning Framework growth areas.','ALIGN | https://mhclgdigital.blog.gov.uk/2026/09/29/align-a-new-national-infrastructure-spatial-tool-for-evidence-based-planning-and-growth-decisions/'],
+[76,'infra','AI first assessment for householder planning applications','Draft a first assessment of routine applications against policy and site constraints, for a planning officer to check and decide.','Now','Shortlisted',3,2,3,'Based on PlanAssist (MHCLG, i.AI and Google DeepMind, UK): pilots in Barnet, Camden and Dorset cut officer time on householder assessment tasks by up to 58%; officers keep the final say.\nTo check in Ireland: development plan policies and constraints in usable form; a route into local authority ePlanning; a pilot authority.','PlanAssist | https://deepmind.google/blog/speeding-up-planning-decisions-with-ai/'],
+[77,'infra','Shared open planning system','An open-source planning case system, guidance and public register co-owned by local authorities, producing structured application data.','Future','Idea',2,1,2,'Based on Open Digital Planning (UK): back-office case management, PlanX for guidance and submissions, and a register that collects structured community feedback.\nTo check in Ireland: fit with the existing national ePlanning portal and the LGMA.','Open Digital Planning | https://opendigitalplanning.org/products'],
+[79,'ops','AI assistant for staff, organised by role','A secure assistant that shows staff how colleagues in the same role use AI for core work, connected to internal guidance.','Now','Idea',3,2,3,'Based on Pair (Open Government Products, Singapore): about 94,600 monthly active public officers; OGP estimates 75 minutes saved per task; satisfaction 4.1 out of 5.\nTo check: Irish public service AI guidance and approved tools.','Pair | https://reports.open.gov.sg/pair'],
+[80,'ops','Search across Irish law, practice directions and decisions','Plain-language search over the Irish Statute Book, Tailte practice directions, court judgments and Valuation Tribunal decisions, also usable by AI agents.','Now','Idea',3,3,2,'Based on Lex (i.AI, UK), live, covering UK law back to 1267 with an MCP server for AI agents; and Pair Search (Singapore) across debates, legislation and judgments.\nTo check: reuse terms for irishstatutebook.ie and courts.ie judgments.','Lex | https://lex.lab.i.ai.gov.uk/\nPair Search | https://reports.open.gov.sg/pairsearch'],
+[81,'ops','Shared digital forms platform','Let staff build secure online forms that replace paper, route submissions to the right team and export the data.','Next','Idea',2,2,3,'Based on FormSG (Open Government Products, Singapore): live since 2019; 12 cents per submission; satisfaction 4.73 out of 5.\nTo check: fit with MyGovID and Tailte’s existing online services.','FormSG | https://reports.open.gov.sg/formsg'],
+[82,'ops','No-code map maker for public servants','Any officer can turn a list of places into a clear, shareable map on Tailte basemaps, without GIS skills.','Now','Idea',1,3,2,'Based on Maps (Open Government Products, Singapore): 70 maps deployed; viewer satisfaction 3.09 out of 5 and falling, so ease of making isn’t enough on its own.\nTo check: licensing for wide public sector use.','Maps | https://reports.open.gov.sg/maps'],
+[19,'ops','AI consultation analysis','Sort public consultation responses into themes, concerns and requests in hours, with staff checking the themes.','Now','Idea',2,3,3,'Comparable: the UK government’s Consult tool, reported to have sorted over 50,000 responses into themes in around two hours.',''],
+[21,'commons','Community land trust opportunity map','Find parcels suited to community land trusts using zoning, public ownership, vacancy and transport access.','Next','Idea',2,2,1,'',''],
+[34,'commons','Intergenerational land wealth calculator','Enter a birth year and see housing cost against income at age 30, then and now.','Now','Idea',2,3,2,'',''],
+[35,'commons','2040 land governance scenarios','Four plausible 2040 futures for land in Ireland, and what each would ask of Tailte.','Future','Idea',2,2,1,'',''],
+];
+// Hypotheses. [number, theme, status, statement, options, we believe, for, will lead to, we'll know when, importance, evidence]
+const H0=[
+[24,'registration','Open','Late-found title defects are the biggest cause of sale collapses.',[84],'a digital title pack prepared before a property is marketed','sellers, buyers and their solicitors','fewer sales collapsing late over title','solicitors report title-related collapses at under half the rate of comparable sales without a pack',3,1],
+[27,'registration','Open','Chain collapses are found too late because nobody can see the whole chain.',[83],'shared milestone updates across a conveyancing chain','solicitors and buyers in chains','risks spotted early enough to act on','in a trial with 20 chains, risks are flagged a median of two weeks earlier than today',2,1],
+[30,'registration','Testable','Most of the delay in a sale now happens before completion, not in registration.',[48,69],'publishing processing times alongside pre-completion milestones','buyers, solicitors and policymakers','effort aimed at the stage where time is actually lost','pre-completion stages account for over 70% of elapsed time in a sample of 30 sales',2,2],
+[99,'registration','Open','Fuzzy name matching finds deeds that exact index searches miss.',[54],'phonetic and fuzzy matching over the Registry of Deeds index','researchers, solicitors and genealogists','more relevant deeds found per search','across 50 test searches, at least 20% more relevant deeds than exact matching',2,1],
+[45,'valuation','Testable','Many commercial valuations are over a decade old, which makes rates unfair.',[37,85],'valuations updated continuously from rent and sales evidence','ratepayers and local authorities','a fairer rates burden between old and new properties','a model on rent evidence lands within 10% of tribunal-confirmed values for most property types',3,2],
+[46,'valuation','Testable','Data centres and logistics warehouses are undervalued compared with older property types.',[39],'comparing valuations with market rents by sector','the Valuation Office and local authorities','a clear case for sector-specific valuation methods','the valuation-to-rent ratio for these sectors is at least 25% below offices and shops',2,2],
+[100,'mapping','Open','Aerial imagery records new building faster and more completely than planning and registration records.',[44],'automated change detection on successive aerial imagery','Tailte, local authorities and the Valuation Office','an earlier, fuller record of what has been built','in one county, imagery finds 90% of new buildings within a year and flags ones missing from records',2,2],
+[51,'mapping','Testable','The National Land Cover Map has systematic errors in urban fringe areas.',[43],'ground-truthing land cover classes in fringe areas','planners and environmental analysts','known, published accuracy by land type','field checks in five fringe areas find error rates above 15% for at least two classes',1,2],
+[84,'mapping','Testable','LiDAR height data is underused in flood and climate adaptation planning.',[45],'putting height data beside flood maps and planning permissions','local authorities and OPW','fewer permissions on flood-prone low ground','in one county, over 10% of recent residential permissions sit on ground the height data flags as low-lying',2,2],
+[101,'mapping','Open','Seeing their own place change over time is what gets people to use historic maps.',[59],'a then-and-now swipe for any location','the general public','far wider use of Tailte’s historic map archive','a public test reaches 10,000 uses in a month, with most people looking at more than one place',1,1],
+[5,'data','Open','A Unique Property Identifier would save the public sector over €50m a year.',[4],'a live demonstration of one property linked across agencies','policymakers and agency data teams','a funded case for a national property identifier','staff time spent reconciling property records across three agencies extrapolates to over €50m a year',3,1],
+[87,'data','Open','The biggest gap is not any one dataset but the lack of a way to link them.',[4,72],'a shared spine of property and parcel identifiers','every agency holding property data','joining datasets in days, not one-off projects','in the one-block digital twin, most conflicts trace back to missing or mismatched identifiers',3,1],
+[6,'data','Testable','Properties with old or unclear title sell for less than equivalent properties.',[10],'measuring a price discount for old title','buyers, lenders and policymakers','a market reason to resolve title','a regression across sales shows a discount of over 3% for title untouched in 30 years, controlling for location and size',2,2],
+[89,'citizen','Testable','Most small estates could be administered without a solicitor, but there is no joined-up guide.',[73,6],'a joined-up guide covering probate, Revenue and Tailte transmission in one flow','executors of small, straightforward estates','more executors completing the steps themselves without a solicitor','at least 6 of 10 test executors say they would do every step themselves, and can name the next form at each stage',3,1],
+[1,'citizen','Open','Death is the largest single driver of unregistered title changes.',[6,86],'measuring transmissions against deaths of registered owners','policymakers and Tailte','a clear case for a death-triggered prompt','transmissions within two years are under 60% of estimated deaths of registered owners',3,1],
+[102,'citizen','Open','A single death notification that reaches Tailte would cut the number of transmissions left unregistered.',[86],'a tell-us-once notification that tells executors what Tailte needs','executors and families','more transmissions lodged within two years','in a pilot area, transmissions within two years rise by a quarter against a comparison area',3,2],
+[63,'citizen','Testable','Most phone enquiries could be answered by a well-designed self-service tool.',[63],'a conversational front door built only on Tailte’s published guides','people phoning with routine questions','more questions answered first time without a call','80% of a sample of real enquiry types answered correctly, checked by contact centre staff',2,2],
+[65,'citizen','Testable','Website navigation follows the organisation chart, not how people think about their problem.',[62],'navigation organised by life event and user type','citizens and professionals using tailte.ie','people finding the right service faster','in a test with 10 tasks, success rises from under half to over 80%',2,2],
+[94,'archives','Open','AI can turn legacy Tailte maps and records into structured data needing only minor edits in most cases.',[78],'AI extraction checked by staff','Tailte records and mapping teams','legacy records usable as data at a fraction of the manual effort','on 50 scanned sheets, at least 60% need only minor edits, at under 5 minutes each including checking',3,2],
+[103,'archives','Open','AI address matching can link most 1911 census households to today’s buildings.',[9],'AI-assisted matching of historic addresses to current buildings','genealogists and local historians','house histories that connect people to places','at least 70% of a sample of 200 households matched with high confidence',1,1],
+[74,'archives','Open','Map digitisation preserves pixels but loses the meaning in map annotations.',[16,78],'extracting names and symbols from scanned maps as data','Tailte, heritage bodies and researchers','historic map content that can be searched and linked','on 20 sample sheets, AI recovers over 80% of named features a person can read',2,1],
+[21,'land','Testable','Postal delivery activity is the most accurate legal signal of residential vacancy.',[87],'vacancy estimated from aggregated delivery and utility activity','local authorities and Vacant Homes Officers','a far more accurate vacancy count without inspections','in a sample area, the signal matches inspection results for at least 85% of properties',3,2],
+[17,'land','Testable','Urban vacancy and dereliction are concentrated among a small number of owners.',[66],'mapping vacant and derelict sites against ownership','local authorities and policymakers','enforcement aimed at concentrated holders','in two Dublin areas, the top 10 owners hold over a third of registered vacant sites',2,1],
+[9,'land','Testable','Land value uplift near new transport escapes capture because unregistered land is invisible to policy.',[8],'mapping registration gaps inside transport corridors','policymakers and transport bodies','capture schemes that reach all the land that benefits','over 15% of land within planned corridors is unregistered',2,1],
+[66,'land','Testable','Holiday homes in high-demand coastal areas are a hidden pressure on local housing.',[68],'mapping holiday home density against local housing need','local authorities and housing policymakers','policy aimed where holiday homes displace local supply','areas in the top tenth for holiday homes also rank in the top quarter for housing need',2,2],
+[90,'infra','Open','A single underground asset register would cut the time contractors wait for asset records from days to minutes.',[74],'one shared register of underground assets','contractors, utilities and local authorities','fewer strikes and faster digs','surveyed contractors report a typical wait of three days or more and contact four or more owners per job today',3,2],
+[91,'infra','Open','Infrastructure capacity, not zoning, is the binding constraint at most priority housing sites.',[75],'showing capacity against planned homes before sites are zoned','planners and infrastructure bodies','constraints found early, not late in planning','at over half of a sample of 20 priority sites, water or power capacity is the first blocker',3,1],
+[92,'infra','Open','AI-drafted first assessments could cut officer time on householder applications by a third without changing decisions.',[76],'AI-drafted first assessments checked by officers','local authority planning officers','faster decisions on routine applications','on 100 past applications, officer time falls by a third and decisions match in at least 95% of cases',3,3],
+[93,'infra','Open','Local authorities that share one open planning system get structured data that separate procurements never produce.',[77],'a co-owned, open planning system','local authorities and the public','planning data that can be compared and reused nationally','structured fields captured for over 90% of applications in a pilot authority',2,2],
+[95,'ops','Open','Staff take up AI for core work faster when they see how colleagues in the same role use it.',[79],'role-based examples built into a staff assistant','Tailte staff','AI used for core work, not just rewriting emails','in a pilot team, weekly use for core tasks doubles within six weeks against a team given general training',3,3],
+[96,'ops','Open','Finding the right statute, practice direction or decision takes too long; semantic search would halve it.',[80],'plain-language search across Irish law and Tailte guidance','staff and solicitors','faster, more consistent answers','in a timed test of 20 real questions, search time halves with no loss of accuracy',3,2],
+[97,'ops','Open','A shared forms platform would retire paper forms faster and more cheaply than separate digital projects.',[81],'a shared platform staff can build forms on','teams that still rely on paper forms','paper forms retired in weeks, not projects','a team converts its first paper form in under a week without developer help',2,3],
+[98,'ops','Open','Officers would replace lists and tables in reports with maps if making one needed no GIS skills.',[82],'a no-code map maker on Tailte basemaps','officers writing reports','location information that readers understand at a glance','in a trial, officers make 20 maps in a month, and readers rate them above 4 out of 5',1,2],
+[104,'ops','Open','AI can sort consultation responses into themes as accurately as staff, in a fraction of the time.',[19],'AI theme-sorting checked by staff','teams running public consultations','consultation reports produced in days, not weeks','on a past consultation, themes agree with staff coding for at least 85% of responses',2,3],
+[34,'commons','Open','Community land trusts could make thousands of homes permanently affordable if land were made available.',[21],'mapping public land suited to community land trusts','housing bodies and community groups','a pipeline of viable sites','at least 50 publicly owned sites in five urban areas meet basic suitability tests',2,1],
+[41,'commons','Testable','Land value gains since 1990 shifted wealth between generations more than any deliberate policy.',[34],'showing the change in housing cost at age 30 by birth year','the public and policymakers','an intergenerational framing for land policy','housing cost at 30 relative to income at least doubles between those born in 1960 and 1995',2,2],
+[43,'commons','Open','Today’s land data can’t support the decisions Ireland will need to make by 2040.',[35],'working back from the decisions each 2040 scenario requires','Tailte leadership and policymakers','a data roadmap based on future decisions','fewer than half of the decisions named across the scenarios can be answered with today’s data',1,1],
+];
+const OSTAT={};
+const T0=[
+ {id:'T-01',hyp:'H-89',type:'User test',status:'Designed',title:'Walk ten recent executors through a paper prototype of the guide',
+  method:'Recruit 10 people who administered an estate in the last two years (Citizens Information, bereavement groups). Each talks through their own case using a paper prototype of the joined-up guide.',
+  measure:'Steps they say they would now do themselves; whether they can name the next form at each stage.',success:'6 of 10 would do every step themselves.',stop:'Fewer than 3 of 10, or most need tailored legal advice the guide can’t give.',timebox:'2 weeks',data:'Courts Service probate guidance; Revenue CAT guidance; Tailte forms AS1, 17',ethics:'Bereavement: consent, opt-out at any point, no case details recorded beyond step counts.'},
+ {id:'T-02',hyp:'H-01',type:'Data analysis',status:'Running',title:'Compare annual death registrations with transmission applications',
+  method:'Take GRO death registrations by year and Tailte transmission applications from annual reports, 2015–2024. Estimate the share of deaths of property owners that lead to a transmission within two years.',
+  measure:'Ratio of transmissions to estimated deaths of registered owners, by year.',success:'Ratio below 0.6 sustained over the period supports the hypothesis.',stop:'Transmission figures not published at a usable level of detail.',timebox:'1 week',data:'GRO death registrations; Tailte annual reports',ethics:'Aggregate published figures only.'},
+ {id:'T-03',hyp:'H-63',type:'Pilot',status:'Designed',title:'Four-week assisted pilot of a conversational front door with contact centre staff',
+  method:'Staff use the assistant alongside their normal answers for four weeks. Every suggested answer is checked before anything reaches a caller.',
+  measure:'Share of enquiries where the assistant’s answer is accepted unchanged; time to answer.',success:'80% accepted unchanged on routine categories.',stop:'Any answer that would have given wrong legal effect if sent; staff reject the tool.',timebox:'4 weeks',data:'Tailte published guides and FAQs',ethics:'No caller personal data enters the tool. DPIA before start.',
+  owner:'Customer service lead',partners:'Contact centre team; digital team',governance:'Fortnightly check-in with service owner; stop decision at week 2.',exit:'Write-up for the digital team; tool switched off unless a production route is agreed.'},
+ {id:'T-04',hyp:'H-94',type:'Prototype',status:'Designed',title:'Run AI extraction on 50 scanned legacy map sheets',
+  method:'Pick 50 scanned legacy map sheets and filed plans from three counties. Run them through a multimodal AI extraction pipeline that pulls out references, boundaries and annotations; staff check every output against the original.',
+  measure:'Share of sheets needing only minor edits; minutes per sheet including checking, against current manual time.',success:'At least 60% need only minor edits, at under 5 minutes per sheet.',stop:'Most outputs need full rework, or scans are not good enough to read.',timebox:'2 weeks',data:'Scanned legacy map sheets and filed plans (Tailte)',ethics:'Only approved AI tools; no personal data leaves Tailte systems.'},
+];
+
+// ── Model ────────────────────────────────────────────────────────────────
+const EV={o:1,t:2};
+const oid=n=>'OPT-'+String(n).padStart(3,'0');
+const hid=n=>'H-'+String(n).padStart(2,'0');
+const OSTATUSES=['Idea','Shortlisted','Pursuing','Parked'];
+const HSTATUSES=['Open','Testable','Supported','Refuted','Inconclusive'];
+const TTYPES=['Desk research','Data analysis','Prototype','User test','Pilot'];
+const TSTATUSES=['Designed','Running','Done','Stopped'];
+const HOR=['Now','Next','Future'];
+function seed(){
+  const opts=O0.map(([n,theme,title,summary,horizon,status,value,feas,evid,notes,links])=>({id:oid(n),theme,title,summary,horizon,status,value,feas,evid,notes,links}));
+  const hyps=H0.map(([n,theme,status,statement,os,believe,who,outcome,signal,importance,evidence])=>({id:hid(n),theme,status,statement,options:os.map(oid),believe,who,outcome,signal,importance,evidence,notes:''}));
+  return {themes:TH0.map(t=>({...t})),opts,hyps,tests:T0.map(t=>({result:'',learned:'',next:'',...t}))};
+}
+// Earlier versions seeded more items. Saved changes to items that have since been retired are ignored.
+const RETIRED=id=>{const m=id.match(/^(OPT|H)-(\d+)$/);if(!m)return false;const n=+m[2];return m[1]==='OPT'?n<=82&&!O0.some(o=>o[0]===n):n<=98&&!H0.some(h=>h[0]===n)};
+let S=seed();
+let edits={};
+const KIND={theme:'themes',opt:'opts',hyp:'hyps',test:'tests'};
+function applyEdits(){
+  S=seed();
+  for(const [k,v] of Object.entries(edits)){
+    const kind=k.split('~')[0],list=S[KIND[kind]];if(!list||(kind!=='test'&&kind!=='theme'&&RETIRED(v.id)))continue;
+    const i=list.findIndex(x=>x.id===v.id);
+    if(v._del){if(i>=0)list.splice(i,1)}else if(i>=0)list[i]=v;else list.push(v);
+  }
+  for(const o of S.opts){if(o.links==null)o.links='';if(o.notes==null)o.notes=''}
+}
+const themeOf=id=>S.themes.find(t=>t.id===id)||{name:id};
+const opt=id=>S.opts.find(o=>o.id===id);
+const hyp=id=>S.hyps.find(h=>h.id===id);
+const nextId=(list,p,w)=>p+String(Math.max(0,...list.map(x=>+x.id.split('-')[1]||0))+1).padStart(w,'0');
+const score=o=>o.value+o.feas+o.evid;
+const newHyp=(o,x)=>({id:nextId(S.hyps,'H-',2),theme:o.theme,status:'Open',statement:String(x.statement||x.outcome||'Untitled hypothesis'),believe:String(x.believe||''),who:String(x.who||''),outcome:String(x.outcome||''),signal:String(x.signal||''),options:[o.id],importance:0,evidence:1,notes:x.assumption?'Tests the assumption: '+x.assumption:''});
+const parseLinks=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('|');const url=(i>=0?l.slice(i+1):l).trim(),label=(i>=0?l.slice(0,i):'').trim();return {url,label:label||url.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'')}}).filter(x=>/^https:\/\/[^\s]+$/.test(x.url));
+const linkList=t=>{const ls=parseLinks(t);return ls.length?`<ul class="links">${ls.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul>`:''};
+
+
+// ── Saving: Claude storage when inside Claude, this browser otherwise ─────
+let db=null,mode='none';
+const saveEl=document.getElementById('save');
+function setSave(t){saveEl.textContent=t}
+function loadLocal(){try{edits=JSON.parse(localStorage.getItem('cistin:edits')||localStorage.getItem('innovation-lab:edits')||'{}');mode='local';setSave('Changes saved in this browser')}catch{mode='none';setSave('Changes are not saved')}}
+function persist(kind,obj){
+  const key=kind+'~'+obj.id;edits[key]=obj;applyEdits();render();
+  if(mode==='db'){setSave('Saving…');db.doc('items/'+key).set({k:key,v:JSON.stringify(obj)}).then(()=>setSave('Saved to Claude')).catch(()=>setSave('Could not save: try again'))}
+  else if(mode==='local'){try{localStorage.setItem('cistin:edits',JSON.stringify(edits));setSave('Changes saved in this browser')}catch{setSave('Changes are not saved')}}
+}
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+let sample=null;
+if(IN_CLAUDE){
+  setSave('Connecting…');
+  const timer=setTimeout(()=>{if(mode==='none'){loadLocal();applyEdits();render()}},10000);
+  claude.use('db').then(d=>{
+    if(!d){clearTimeout(timer);loadLocal();applyEdits();render();return}
+    d.collection('items').get().then(snap=>{
+      clearTimeout(timer);db=d;mode='db';edits={};
+      for(const doc of snap.docs){try{const x=doc.data();edits[x.k]=JSON.parse(x.v)}catch{}}
+      setSave('Saved to Claude');applyEdits();render();
+    }).catch(()=>{clearTimeout(timer);loadLocal();applyEdits();render()});
+  }).catch(()=>{clearTimeout(timer);loadLocal();applyEdits();render()});
+  claude.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
+}else{document.getElementById('home').hidden=false;loadLocal();applyEdits()}
+
+// ── Claude helpers ───────────────────────────────────────────────────────
+const CONTEXT='You are helping design innovation work for Tailte Éireann, Ireland’s land registration, valuation and mapping authority (formed 2023 from PRAI, OSi and the Valuation Office). Ground everything in real Irish datasets, services and policy problems. Be specific and concise. Use Irish/UK spelling.';
+const helperState={};
+async function ask(key,prompt,onOk){
+  if(!sample){
+    try{await navigator.clipboard.writeText(CONTEXT+'\n\n'+prompt);helperState[key]={msg:'Prompt copied. Paste it into Claude with the lab skill.'}}catch{helperState[key]={msg:'Claude isn’t available here, and the prompt couldn’t be copied.'}}
+    render();return;
+  }
+  helperState[key]={busy:true};render();
+  try{const v=await sample.json(CONTEXT+'\n\n'+prompt+'\n\nReply with JSON only.');helperState[key]={res:v};onOk&&onOk(v)}
+  catch(e){helperState[key]={msg:e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude isn’t allowed on this page.':'Claude couldn’t answer that. Try again.'}}
+  render();
+}
+const helperBtn=(key,label,act,extra='')=>{const h=helperState[key]||{};return `<button type="button" data-act="${act}" ${extra} ${h.busy?'disabled':''}>✦ ${h.busy?'Thinking…':esc(label)}</button>`};
+const helperMsg=key=>{const h=helperState[key];return h&&h.msg?`<p class="note">${esc(h.msg)}</p>`:''};
+
+// ── Routing ──────────────────────────────────────────────────────────────
+const VIEWS=[['themes','Themes'],['frame','Frame options'],['hypotheses','Hypotheses'],['tests','Experiments and pilots'],['learning','Learning']];
+let route={view:'themes',arg:''};
+let theme='citizen',hfilter='citizen',tfilter='citizen',open=null;
+function parse(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let m;
+  if(m=h.match(/^frame-([a-z]+)$/)){if(theme!==m[1])hfilter=tfilter=m[1];theme=m[1];route={view:'frame'}}
+  else if(m=h.match(/^opt-(OPT-\d+)$/)){const o=opt(m[1]);if(o){theme=o.theme;hfilter=tfilter=o.theme}open=m[1];route={view:'frame'}}
+  else if(m=h.match(/^hyp-(H-\d+)$/)){open=m[1];route={view:'hypotheses'};const x=hyp(m[1]);if(x&&hfilter!=='all'&&hfilter!==x.theme){hfilter=tfilter=theme=x.theme}}
+  else if(m=h.match(/^test-(T-\d+)$/)){open=m[1];route={view:'tests'};const x=hyp((S.tests.find(t=>t.id===m[1])||{}).hyp);if(x&&tfilter!=='all'&&tfilter!==x.theme){hfilter=tfilter=theme=x.theme}}
+  else route={view:VIEWS.some(v=>v[0]===h)?h:'themes'};
+}
+function go(hash){if(location.hash.slice(1)===hash){parse();render()}else location.hash=hash}
+addEventListener('hashchange',()=>{parse();render();const el=open&&document.getElementById('i-'+open);if(el)el.scrollIntoView({block:'nearest'})});
+
+// ── Views ────────────────────────────────────────────────────────────────
+const main=document.getElementById('main');
+function tabs(){
+  const n={frame:S.opts.length,hypotheses:S.hyps.length,tests:S.tests.length,learning:S.tests.filter(t=>t.status==='Done').length};
+  document.getElementById('tabs').innerHTML=VIEWS.map(([id,l],i)=>`<a href="#${id==='frame'?'frame-'+theme:id}" ${route.view===id?'aria-current="page"':''}>${i+1}. ${l}${n[id]!=null?`<small>${n[id]}</small>`:''}</a>`).join('');
+}
+const hstatus=s=>`<span class="badge ${s==='Open'||s==='Testable'?'res':'open'}">${esc(s)}</span>`;
+const rdot=r=>r==='Supported'?'good':r==='Refuted'?'low':'mid';
+const themeChips=(cur,act,all=true)=>`<div class="chips" role="group" aria-label="Theme">${[...(all?[['all','All themes']]:[]),...S.themes.map(t=>[t.id,t.name])].map(([id,l])=>`<button type="button" data-act="${act}" data-v="${id}" class="${cur===id?'on':''}" aria-pressed="${cur===id}">${esc(l)}</button>`).join('')}</div>`;
+
+function vThemes(){
+  const done=S.tests.filter(t=>t.status==='Done');
+  return `<div class="banner"><span>Lab prototype: personal work, not an official position. Scores are starting judgements: change them as you learn more.</span></div>
+<div class="steps">${[['Theme','Start from a challenge'],['Frame options','Compare ways forward'],['Hypotheses','Say what you believe and how you’d know'],['Experiments and pilots','Design the smallest test'],['Learning','Record what happened']].map(([a,b])=>`<div><b>${a}</b><span class="weak">${b}</span></div>`).join('')}</div>
+<div class="nums"><div><b>${S.themes.length}</b><span>themes</span></div><div><b>${S.opts.length}</b><span>options</span></div><div><b>${S.hyps.length}</b><span>hypotheses</span></div><div><b>${S.tests.length}</b><span>tests designed</span></div><div><b>${done.length}</b><span>learnings</span></div></div>
+<div class="grid">${S.themes.map(t=>{
+  const o=S.opts.filter(x=>x.theme===t.id),h=S.hyps.filter(x=>x.theme===t.id),ts=S.tests.filter(x=>hyp(x.hyp)?.theme===t.id);
+  return `<article class="card link" data-act="theme" data-v="${t.id}"><div class="domain">${t.problem?'Framed':'Not framed yet'}</div>
+<h3><a href="#frame-${t.id}">${esc(t.name)}</a></h3><p class="sum">${esc(t.challenge)}</p>
+<div class="pipe"><div><b>${o.length}</b><span>options</span></div><div><b>${h.length}</b><span>hypotheses</span></div><div><b>${ts.length}</b><span>tests</span></div><div><b>${ts.filter(x=>x.status==='Done').length}</b><span>learned</span></div></div></article>`}).join('')}</div>`;
+}
+
+function vFrame(){
+  const t=themeOf(theme);if(!t.id){theme='citizen';return vFrame()}
+  const os=S.opts.filter(o=>o.theme===theme).sort((a,b)=>(b.status==='Pursuing')-(a.status==='Pursuing')||score(b)-score(a));
+  const hs=helperState['opts-'+theme];
+  return `<div class="bar">${themeChips(theme,'frame',false)}</div>
+<div class="two"><section class="panel" aria-labelledby="fh"><h2 id="fh">${esc(t.name)}</h2>
+<dl class="f"><dt>Challenge</dt><dd>${esc(t.challenge)}</dd>
+${[['problem','Problem'],['who','Who it affects'],['now','What happens now'],['limits','Constraints']].map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="weak">Not written yet</span>'}</dd>`).join('')}</dl>
+${(()=>{const fr=helperState['fr-'+theme]&&helperState['fr-'+theme].res;return helperMsg('fr-'+theme)+(fr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f">${[['problem','Problem'],['who','Who it affects'],['now','What happens now'],['limits','Constraints']].map(([k,l])=>`<dt>${l}</dt><dd>${esc(fr[k])}</dd>`).join('')}</dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-frame">Use this</button></div></div>`:'')})()}
+<div class="row" style="margin-top:12px"><button type="button" data-act="edit-theme">Edit framing</button>${t.problem?'':helperBtn('fr-'+theme,'Draft framing','draft-frame')}</div></section>
+<section aria-labelledby="oh"><div class="bar"><h2 class="sec" id="oh" style="margin:0">Options <span class="weak" style="font-size:15px">${os.length} · highest score first</span></h2>
+<div class="row"><button type="button" class="on" data-act="add-opt">Add option</button>${helperBtn('opts-'+theme,'Suggest options','suggest-opts')}</div></div>
+${helperMsg('opts-'+theme)}
+${hs&&hs.res&&Array.isArray(hs.res.options)?hs.res.options.map((s,i)=>`<div class="sugg"><span class="tag">Suggested</span> <b>${esc(s.title)}</b> <span class="badge res">${esc(s.horizon||'Now')}</span><p style="margin:6px 0">${esc(s.summary)}</p>${s.hypothesis&&s.hypothesis.statement?`<p class="note" style="margin:0 0 6px">Starter hypothesis: ${esc(s.hypothesis.statement)}</p>`:''}<div class="row"><button type="button" data-act="take-opt" data-v="${i}">Add this option${s.hypothesis&&s.hypothesis.statement?' and hypothesis':''}</button></div></div>`).join(''):''}
+<p class="note" style="margin-bottom:10px">Score each option 1–3 on value, feasibility and strength of evidence. Then choose which to pursue.</p>
+${os.map(vOpt).join('')||'<p class="weak">No options yet. Add one, or ask Claude to suggest some.</p>'}</section></div>`;
+}
+const scale=(o,k,l)=>`<div><label>${l}</label><div class="chips" role="group" aria-label="${l}">${[1,2,3].map(v=>`<button type="button" data-act="score" data-id="${o.id}" data-k="${k}" data-v="${v}" class="${o[k]===v?'on':''}" aria-pressed="${o[k]===v}">${v}</button>`).join('')}</div></div>`;
+function vOpt(o){
+  const sel=open===o.id,hs=S.hyps.filter(h=>h.options.includes(o.id));
+  return `<article class="item ${sel?'sel':''}" id="i-${o.id}"><div class="top" data-act="toggle" data-v="${o.id}" data-h="opt-${o.id}">
+<span class="id">${esc(o.id)}</span><div style="flex:1"><h3>${esc(o.title)}</h3><div class="meta"><span class="${o.status==='Pursuing'?'tag':'badge '+(o.status==='Parked'?'res':'open')}">${esc(o.status)}</span><span>${esc(o.horizon)}</span><span>Score <b>${score(o)}</b>/9</span><span>${hs.length} hypothes${hs.length===1?'is':'es'}</span>${parseLinks(o.links).length?`<span>${parseLinks(o.links).length} link${parseLinks(o.links).length===1?'':'s'}</span>`:''}</div></div></div>
+${sel?`<div class="body"><p style="margin:0 0 8px">${esc(o.summary)}</p>
+<div class="score">${scale(o,'value','Value')}${scale(o,'feas','Feasibility')}${scale(o,'evid','Evidence')}<div><label>Total</label><span class="total">${score(o)}/9</span></div></div>
+<p class="note">Value: 1 nice to have, 3 a big public benefit · Feasibility: 1 major data or legal blockers, 3 doable in weeks · Evidence: 1 a hunch, 3 proven elsewhere or in the data.</p>
+<div class="row" style="margin:10px 0"><label for="os-${o.id}" style="margin:0">Status</label><select id="os-${o.id}" data-act="ostatus" data-id="${o.id}" style="width:auto">${OSTATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+<div><b style="font-size:14px">Hypotheses from this option</b>${hs.length?`<ul style="margin:6px 0;padding-left:18px">${hs.map(h=>`<li><a href="#hyp-${h.id}">${esc(h.id)}</a> ${esc(h.statement)}</li>`).join('')}</ul>`:'<p class="note">None yet. Ask Claude to suggest some, or add your own.</p>'}
+${helperMsg('sh-'+o.id)}${(()=>{const r=helperState['sh-'+o.id]&&helperState['sh-'+o.id].res;return r&&Array.isArray(r.hypotheses)?r.hypotheses.map((x,i)=>`<div class="sugg"><span class="tag">Suggested</span>${x.assumption?` <span class="weak">Tests: ${esc(x.assumption)}</span>`:''}<p style="margin:6px 0"><b>${esc(x.statement)}</b></p><dl class="f"><dt>We believe</dt><dd>${esc(x.believe)}</dd><dt>for</dt><dd>${esc(x.who)}</dd><dt>will lead to</dt><dd>${esc(x.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(x.signal)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-hyp" data-v="${o.id}" data-i="${i}">Use this</button></div></div>`).join(''):''})()}</div>
+<div style="margin-top:8px"><b style="font-size:14px">Sources and notes</b>${o.notes?`<p style="margin:4px 0;white-space:pre-wrap;font-size:14px">${esc(o.notes)}</p>`:'<p class="note">None yet. Use Edit to note where the idea came from or similar work elsewhere.</p>'}</div>
+<div style="margin-top:8px"><b style="font-size:14px">Links to examples</b>${linkList(o.links)||'<p class="note">None yet.</p>'}</div>
+<div class="row" style="margin-top:10px">${helperBtn('sh-'+o.id,'Suggest hypotheses','suggest-hyps',`data-v="${o.id}"`)}<button type="button" class="${hs.length?'on':''}" data-act="add-hyp" data-v="${o.id}">Add a hypothesis</button><button type="button" data-act="edit-opt" data-v="${o.id}">Edit</button><button type="button" data-act="del" data-k="opt" data-v="${o.id}">Delete</button></div></div>`:''}</article>`;
+}
+
+function checks(h){
+  const ts=S.tests.filter(t=>t.hyp===h.id);
+  const txt=(h.believe+' '+h.statement+' '+h.signal).toLowerCase();
+  return [[!!(h.believe&&h.who&&h.outcome),'Says what changes, for whom, with what outcome'],[!!h.signal,'Names a signal you could measure'],[/\d/.test(h.signal+h.statement),'Has a number or threshold that could prove it wrong'],[h.options.length>0,'Linked to an option'],[!!h.importance,'Importance rated'],[ts.length>0,'Has a test designed']];
+}
+function vHyps(){
+  let hs=S.hyps.filter(h=>hfilter==='all'||h.theme===hfilter);
+  const unr=hs.filter(h=>!h.importance).length;
+  const cell=(i,e)=>hs.filter(h=>h.importance===i&&h.evidence===e);
+  const lab=['Low','Medium','High'];
+  return `<div class="bar">${themeChips(hfilter,'hfilter')}<button type="button" class="on" data-act="add-hyp">Add hypothesis</button></div>
+<div class="two"><section class="panel" aria-labelledby="mh"><h2 id="mh">What to test first</h2>
+<p class="note" style="margin:4px 0 10px">Important beliefs with little evidence are the riskiest. Test those first (yellow).</p>
+<div class="matrix" role="table" aria-label="Hypotheses by importance and evidence">
+<div class="ax"></div>${lab.map(l=>`<div class="ax">${l} evidence</div>`).join('')}
+${[3,2,1].map(i=>`<div class="ax">${lab[i-1]} importance</div>${[1,2,3].map(e=>{const c=cell(i,e);return `<div class="cell ${i===3&&e===1?'hot':''}"><b>${c.length}</b>${c.slice(0,3).map(h=>`<div><a href="#hyp-${h.id}">${h.id}</a></div>`).join('')}${c.length>3?`<div>+${c.length-3} more</div>`:''}</div>`}).join('')}`).join('')}
+</div><p class="note" style="margin-top:10px">${unr} of ${hs.length} not rated for importance yet. Open one and rate it to place it here.</p></section>
+<section aria-label="Hypothesis list">${hs.map(vHyp).join('')||'<p class="weak">No hypotheses for this theme yet.</p>'}</section></div>`;
+}
+function vHyp(h){
+  const sel=open===h.id,ts=S.tests.filter(t=>t.hyp===h.id),k='h-'+h.id,hr=helperState[k]&&helperState[k].res,fk='f-'+h.id,fr=helperState[fk]&&helperState[fk].res;
+  return `<article class="item ${sel?'sel':''}" id="i-${h.id}"><div class="top" data-act="toggle" data-v="${h.id}" data-h="hyp-${h.id}"><span class="id">${esc(h.id)}</span>
+<div style="flex:1"><h3>${esc(h.statement)}</h3><div class="meta">${hstatus(h.status)}<span>${esc(themeOf(h.theme).name)}</span>${h.importance?`<span>Importance ${h.importance}</span>`:'<span>Not rated</span>'}<span>${ts.length} test${ts.length===1?'':'s'}</span></div></div></div>
+${sel?`<div class="body">
+${h.believe?`<dl class="f"><dt>We believe</dt><dd>${esc(h.believe)}</dd><dt>for</dt><dd>${esc(h.who)}</dd><dt>will lead to</dt><dd>${esc(h.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(h.signal)}</dd></dl>`:'<p class="note">Not in the template yet. Use “Sharpen” or Edit to restate it as we believe / for / will lead to / we’ll know when.</p>'}
+<div class="score">${[['importance','Importance'],['evidence','Evidence']].map(([kk,l])=>`<div><label>${l}</label><div class="chips" role="group" aria-label="${l}">${[1,2,3].map(v=>`<button type="button" data-act="hscore" data-id="${h.id}" data-k="${kk}" data-v="${v}" class="${h[kk]===v?'on':''}" aria-pressed="${h[kk]===v}">${['Low','Med','High'][v-1]}</button>`).join('')}</div></div>`).join('')}</div>
+<ul class="checks">${checks(h).map(([ok,l])=>`<li><span class="dot ${ok?'good':''}" aria-hidden="true"></span>${ok?'':'<span class="vh">Missing: </span>'}${esc(l)}</li>`).join('')}</ul>
+<p class="note">From option${h.options.length===1?'':'s'}: ${h.options.map(o=>`<a href="#opt-${o}">${esc(o)}</a> ${esc(opt(o)?.title||'')}`).join(' · ')||'none'}</p>
+${ts.length?`<p class="note">Tests: ${ts.map(t=>`<a href="#test-${t.id}">${t.id}</a> ${esc(t.title)}`).join(' · ')}</p>`:''}
+${helperMsg(k)}${hr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f"><dt>We believe</dt><dd>${esc(hr.believe)}</dd><dt>for</dt><dd>${esc(hr.who)}</dd><dt>will lead to</dt><dd>${esc(hr.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(hr.signal)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-sharpen" data-v="${h.id}">Use this</button></div></div>`:''}
+${helperMsg(fk)}${fr&&Array.isArray(fr.risks)?`<div class="sugg"><span class="tag">Suggested</span> <b>What would make this fail</b><ul style="margin:6px 0;padding-left:18px">${fr.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><button type="button" data-act="take-risks" data-v="${h.id}">Add to notes</button></div>`:''}
+${h.notes?`<p class="note" style="white-space:pre-wrap">Notes: ${esc(h.notes)}</p>`:''}
+<div class="row" style="margin-top:10px"><button type="button" class="on" data-act="add-test" data-v="${h.id}">Design a test</button>${helperBtn(k,'Sharpen','sharpen',`data-v="${h.id}"`)}${helperBtn(fk,'What would make this fail?','fail',`data-v="${h.id}"`)}<button type="button" data-act="edit-hyp" data-v="${h.id}">Edit</button><button type="button" data-act="del" data-k="hyp" data-v="${h.id}">Delete</button></div></div>`:''}</article>`;
+}
+
+function vTests(){
+  const ts=S.tests.filter(t=>tfilter==='all'||hyp(t.hyp)?.theme===tfilter);
+  return `<div class="bar">${themeChips(tfilter,'tfilter')}<button type="button" class="on" data-act="add-test">Design a test</button></div>
+<p class="intro">Each test checks one hypothesis, with a measure, a success threshold and a point at which you stop. A pilot also needs a service owner, governance and an exit plan.</p>
+${TSTATUSES.map(st=>{const g=ts.filter(t=>t.status===st);return g.length?`<h2 class="sec">${st} <span class="weak" style="font-size:15px">${g.length}</span></h2>${g.map(vTest).join('')}`:''}).join('')||'<p class="weak">No tests yet. Open a hypothesis and choose “Design a test”.</p>'}`;
+}
+function vTest(t){
+  const sel=open===t.id,h=hyp(t.hyp);
+  const F=[['method','Method'],['measure','Measure'],['success','Success threshold'],['stop','Stop criteria'],['timebox','Timebox'],['data','Data sources'],['ethics','Data protection and ethics']];
+  const P=[['owner','Service owner'],['partners','Partners'],['governance','Governance'],['exit','Exit plan']];
+  return `<article class="item ${sel?'sel':''}" id="i-${t.id}"><div class="top" data-act="toggle" data-v="${t.id}" data-h="test-${t.id}"><span class="id">${esc(t.id)}</span>
+<div style="flex:1"><h3>${esc(t.title)}</h3><div class="meta"><span class="badge ${t.type==='Pilot'?'open':'res'}">${esc(t.type)}</span><span>Tests <a href="#hyp-${esc(t.hyp)}">${esc(t.hyp)}</a></span><span>${esc(t.timebox)}</span>${t.result?`<span class="dot ${rdot(t.result)}" aria-hidden="true"></span><span>${esc(t.result)}</span>`:''}</div></div></div>
+${sel?`<div class="body"><p class="note" style="margin-bottom:8px">Hypothesis: ${esc(h?.statement||'missing')}</p>
+<dl class="f">${F.map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="weak">Not set</span>'}</dd>`).join('')}
+${t.type==='Pilot'?P.map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="flag">Needed for a pilot</span>'}</dd>`).join(''):''}
+${t.result?`<dt>Result</dt><dd><span class="dot ${rdot(t.result)}" aria-hidden="true"></span> ${esc(t.result)}</dd><dt>What we learned</dt><dd>${esc(t.learned)}</dd><dt>Next step</dt><dd>${esc(t.next)}</dd>`:''}</dl>
+<div class="row" style="margin-top:12px">${t.status!=='Done'?`<button type="button" class="on" data-act="result" data-v="${t.id}">Record result</button>`:''}${t.status==='Designed'?`<button type="button" data-act="start" data-v="${t.id}">Mark as running</button>`:''}<button type="button" data-act="edit-test" data-v="${t.id}">Edit</button><button type="button" data-act="del" data-k="test" data-v="${t.id}">Delete</button></div></div>`:''}</article>`;
+}
+
+function vLearning(){
+  const done=S.tests.filter(t=>t.status==='Done'||t.status==='Stopped');
+  const c=r=>done.filter(t=>t.result===r).length;
+  return `<div class="nums"><div><b>${done.length}</b><span>tests finished</span></div><div><b>${c('Supported')}</b><span>supported</span></div><div><b>${c('Refuted')}</b><span>refuted</span></div><div><b>${c('Inconclusive')}</b><span>inconclusive</span></div></div>
+${done.length?S.themes.map(th=>{const g=done.filter(t=>hyp(t.hyp)?.theme===th.id);return g.length?`<h2 class="sec">${esc(th.name)}</h2>${g.map(t=>`<article class="panel" style="margin-bottom:10px"><div class="row"><span class="dot ${rdot(t.result)}" aria-hidden="true"></span><b>${esc(t.result||t.status)}</b><span class="weak">· <a href="#test-${t.id}">${t.id}</a> tested <a href="#hyp-${esc(t.hyp)}">${esc(t.hyp)}</a></span></div>
+<p style="margin:6px 0 4px"><b>${esc(hyp(t.hyp)?.statement||'')}</b></p><p style="margin:0 0 4px">${esc(t.learned)}</p>${t.next?`<p class="note">Next: ${esc(t.next)}</p>`:''}</article>`).join('')}`:''}).join(''):`<section class="panel"><h2>Nothing learned yet</h2><p>When a test finishes, choose “Record result” on it. Say whether the hypothesis was supported, refuted or inconclusive, what you learned and what to do next. The hypothesis updates to match, and the result shows here by theme.</p><div class="row"><a href="#tests">Go to experiments and pilots</a></div></section>`}`;
+}
+
+function render(){
+  tabs();
+  main.innerHTML=({themes:vThemes,frame:vFrame,hypotheses:vHyps,tests:vTests,learning:vLearning})[route.view]();
+}
+
+// ── Forms ────────────────────────────────────────────────────────────────
+const dlg=document.getElementById('dlg'),frm=document.getElementById('frm');
+let onSave=null;
+function form(title,fields,vals,save,note=''){
+  frm.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${fields.map(f=>{const id='f-'+f.k,v=vals[f.k]??'';
+    if(f.t==='select')return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+    if(f.t==='area')return `<div><label for="${id}">${esc(f.l)}</label><textarea id="${id}" name="${f.k}" rows="3">${esc(v)}</textarea>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
+    return `<div${f.p?' data-pilot':''}><label for="${id}">${esc(f.l)}</label><input type="text" id="${id}" name="${f.k}" value="${esc(v)}"${f.req?' required':''}>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`}).join('')}
+<p id="ferr" class="note" style="color:var(--err)" hidden></p><div class="row"><button type="submit" class="on" value="save">Save</button><button type="button" data-act="close">Cancel</button></div>`;
+  onSave=save;pilotFields();dlg.showModal();
+}
+function pilotFields(){const t=frm.querySelector('[name=type]');for(const el of frm.querySelectorAll('[data-pilot]'))el.hidden=!t||t.value!=='Pilot'}
+frm.addEventListener('change',e=>{if(e.target.name==='type')pilotFields()});
+frm.addEventListener('submit',e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(frm));
+  const req=[...frm.querySelectorAll('[required]')].find(x=>!x.value.trim());
+  if(req){const er=document.getElementById('ferr');er.textContent='Fill in '+frm.querySelector(`label[for="${req.id}"]`).textContent.toLowerCase()+' first.';er.hidden=false;req.focus();return}
+  dlg.close();onSave&&onSave(d);
+});
+const OF=[{k:'title',l:'Option',req:1},{k:'summary',l:'What it is',t:'area'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'horizon',l:'Horizon',t:'select',o:HOR},{k:'status',l:'Status',t:'select',o:OSTATUSES},{k:'notes',l:'Sources and notes',t:'area',h:'Where the idea came from, similar work elsewhere, things to check'},{k:'links',l:'Links to examples',t:'area',h:'One link per line, starting https://. Add a label before a | if you like, e.g. NUAR | https://www.nuar.uk/'}];
+const HF=[{k:'believe',l:'We believe…',t:'area',h:'The change or intervention'},{k:'who',l:'for…',h:'Who it is for'},{k:'outcome',l:'will lead to…',t:'area'},{k:'signal',l:'We’ll know when…',t:'area',h:'A measure and a threshold that could prove it wrong'},{k:'statement',l:'Short statement',req:1,h:'One sentence shown in lists'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'status',l:'Status',t:'select',o:HSTATUSES},{k:'options',l:'From options',h:'Option IDs, comma-separated, e.g. OPT-073'},{k:'notes',l:'Notes',t:'area'}];
+const TF=[{k:'title',l:'Test',req:1},{k:'hyp',l:'Hypothesis tested',req:1,h:'e.g. H-89'},{k:'type',l:'Type',t:'select',o:TTYPES},{k:'status',l:'Status',t:'select',o:TSTATUSES},{k:'method',l:'Method',t:'area'},{k:'measure',l:'Measure',t:'area'},{k:'success',l:'Success threshold'},{k:'stop',l:'Stop criteria'},{k:'timebox',l:'Timebox'},{k:'data',l:'Data sources',h:'Name each dataset, or use schema explorer IDs such as DS22'},{k:'ethics',l:'Data protection and ethics',t:'area'},{k:'owner',l:'Service owner',p:1},{k:'partners',l:'Partners',p:1},{k:'governance',l:'Governance',p:1},{k:'exit',l:'Exit plan',p:1}];
+const withThemes=F=>F.map(f=>f.k==='theme'?{...f,o:S.themes.map(t=>t.name)}:f);
+const themeId=name=>(S.themes.find(t=>t.name===name)||{}).id||theme;
+
+function editOpt(o){form(o?'Edit option':'New option',withThemes(OF),o?{...o,theme:themeOf(o.theme).name}:{theme:themeOf(theme).name,horizon:'Now',status:'Idea',links:''},d=>{
+  const base=o||{id:nextId(S.opts,'OPT-',3),value:2,feas:2,evid:1};const n={...base,...d,theme:themeId(d.theme)};open=n.id;persist('opt',n)})}
+function editHyp(h,pre={}){form(h?'Edit hypothesis':'New hypothesis',withThemes(HF),h?{...h,theme:themeOf(h.theme).name,options:h.options.join(', ')}:{theme:themeOf(pre.theme||theme).name,status:'Open',options:pre.option||''},d=>{
+  const base=h||{id:nextId(S.hyps,'H-',2),importance:0,evidence:1};
+  const n={...base,...d,theme:themeId(d.theme),options:d.options.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean)};open=n.id;persist('hyp',n);go('hyp-'+n.id)})}
+function editTest(t,pre={}){form(t?'Edit test':'Design a test',TF,t||{type:'Desk research',status:'Designed',...pre},d=>{
+  const base=t||{id:nextId(S.tests,'T-',2),result:'',learned:'',next:''};const n={...base,...d,hyp:d.hyp.trim().toUpperCase()};open=n.id;persist('test',n);go('test-'+n.id)},pre._note||'')}
+function editTheme(){const t=themeOf(theme);form('Frame: '+t.name,[{k:'challenge',l:'Challenge (How might we…)',t:'area',req:1},{k:'problem',l:'Problem',t:'area'},{k:'who',l:'Who it affects',t:'area'},{k:'now',l:'What happens now',t:'area'},{k:'limits',l:'Constraints',t:'area'}],t,d=>persist('theme',{...t,...d}))}
+function recordResult(t){form('Record result: '+t.id,[{k:'result',l:'Result',t:'select',o:['Supported','Refuted','Inconclusive']},{k:'learned',l:'What we learned',t:'area',req:1},{k:'next',l:'Next step',t:'area',h:'Reframe an option, sharpen the hypothesis, or design a follow-up test'}],{result:'Inconclusive'},d=>{
+  persist('test',{...t,...d,status:'Done'});const h=hyp(t.hyp);if(h)persist('hyp',{...h,status:d.result});go('learning')},'The linked hypothesis will change to the result you choose.')}
+
+// ── Events ───────────────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||e.target.closest('a'))return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(a==='close'){dlg.close();return}
+  if(a==='theme'){hfilter=tfilter=v;go('frame-'+v);return}
+  if(a==='frame'){hfilter=tfilter=v;go('frame-'+v);return}
+  if(a==='hfilter'){hfilter=tfilter=v;if(v!=='all')theme=v;render();return}
+  if(a==='tfilter'){tfilter=hfilter=v;if(v!=='all')theme=v;render();return}
+  if(a==='toggle'){if(open===v){open=null;render();history.replaceState(null,'','#'+(route.view==='frame'?'frame-'+theme:route.view))}else go(b.dataset.h);return}
+  if(a==='score'){const o=opt(b.dataset.id);persist('opt',{...o,[b.dataset.k]:+v});return}
+  if(a==='hscore'){const h=hyp(b.dataset.id);persist('hyp',{...h,[b.dataset.k]:+v});return}
+  if(a==='add-opt'){editOpt();return}
+  if(a==='edit-opt'){editOpt(opt(v));return}
+  if(a==='edit-theme'){editTheme();return}
+  if(a==='add-hyp'){editHyp(null,v?{option:v,theme:opt(v).theme}:{theme:hfilter!=='all'?hfilter:theme});return}
+  if(a==='edit-hyp'){editHyp(hyp(v));return}
+  if(a==='add-test'){if(v&&sample){const h=hyp(v);ask('t-'+v,`Design the smallest useful test for this hypothesis.\nHypothesis: ${h.statement}\n${h.believe?`We believe ${h.believe} for ${h.who} will lead to ${h.outcome}. We’ll know when ${h.signal}.`:''}\nReturn {"title","type" (one of ${TTYPES.join(', ')}),"method","measure","success","stop","timebox","data","ethics"}. Prefer desk research, data analysis or a user test over a pilot unless real service use is essential.`,r=>editTest(null,{...r,type:TTYPES.includes(r.type)?r.type:'Desk research',hyp:v,status:'Designed',_note:'Drafted by Claude. Check every field before saving.'}))}else editTest(null,{hyp:v||''});return}
+  if(a==='edit-test'){editTest(S.tests.find(t=>t.id===v));return}
+  if(a==='start'){const t=S.tests.find(x=>x.id===v);persist('test',{...t,status:'Running'});return}
+  if(a==='result'){recordResult(S.tests.find(t=>t.id===v));return}
+  if(a==='del'){const k=b.dataset.k,list=S[KIND[k]],x=list.find(y=>y.id===v);if(b.dataset.sure){open=null;persist(k,{id:v,_del:1})}else{b.dataset.sure='1';b.textContent='Delete '+v+'? Click again'};return}
+  if(a==='suggest-opts'){const t=themeOf(theme);ask('opts-'+theme,`Theme: ${t.name}\nChallenge: ${t.challenge}\nProblem: ${t.problem}\nWho: ${t.who}\nNow: ${t.now}\nConstraints: ${t.limits}\nExisting options: ${S.opts.filter(o=>o.theme===theme).map(o=>o.title).join('; ')}\nSuggest 4 new, distinct options for tackling this challenge, from a small fix to a redesign. Lean towards innovative ideas; where a proven tool from another government fits (UK i.AI, Singapore Open Government Products, Estonia, Netherlands Kadaster and similar), say so in "notes". Give each option one starter hypothesis that tests its riskiest assumption. Return {"options":[{"title","summary","horizon" (Now, Next or Future),"notes","hypothesis":{"statement","believe","who","outcome","signal" (a measure with a threshold)}}]}. `);return}
+  if(a==='take-opt'){const s=helperState['opts-'+theme].res.options[+v];const n={id:nextId(S.opts,'OPT-',3),theme,title:s.title,summary:s.summary,horizon:HOR.includes(s.horizon)?s.horizon:'Now',status:'Idea',links:'',value:2,feas:2,evid:1,notes:s.notes?String(s.notes):''};helperState['opts-'+theme].res.options.splice(+v,1);open=n.id;persist('opt',n);if(s.hypothesis&&s.hypothesis.statement)persist('hyp',newHyp(n,s.hypothesis));return}
+  if(a==='suggest-hyps'){const o=opt(v),t=themeOf(o.theme),hs=S.hyps.filter(h=>h.options.includes(o.id));ask('sh-'+v,`Suggest 2 or 3 testable hypotheses for this innovation option. Each should test a different risky assumption (for example: people would use it, the data exists and is good enough, it would change the outcome), not restate the idea.\nTheme: ${t.name}\nChallenge: ${t.challenge}\nOption: ${o.title}\nWhat it is: ${o.summary}\nSources and notes: ${o.notes}\nExisting hypotheses: ${hs.map(h=>h.statement).join('; ')||'none'}\nReturn {"hypotheses":[{"assumption" (a few words),"statement" (one sentence),"believe","who","outcome","signal" (a measure with a threshold that could prove it wrong)}]}.`);return}
+  if(a==='take-hyp'){const o=opt(v),st=helperState['sh-'+v],x=st.res.hypotheses[+b.dataset.i];st.res.hypotheses.splice(+b.dataset.i,1);if(!st.res.hypotheses.length)delete helperState['sh-'+v];persist('hyp',newHyp(o,x));return}
+  if(a==='draft-frame'){const t=themeOf(theme);ask('fr-'+theme,`Draft a short problem framing for this challenge.\nTheme: ${t.name}\nChallenge: ${t.challenge}\nOptions being considered: ${S.opts.filter(o=>o.theme===theme).map(o=>o.title).join('; ')}\nReturn {"problem","who","now","limits"}: two or three plain sentences each. "now" is what happens today; "limits" are constraints such as law, data protection and budget.`);return}
+  if(a==='take-frame'){const t=themeOf(theme),r=helperState['fr-'+theme].res;delete helperState['fr-'+theme];persist('theme',{...t,problem:r.problem,who:r.who,now:r.now,limits:r.limits});return}
+  if(a==='sharpen'){const h=hyp(v);ask('h-'+v,`Restate this hypothesis so it can be tested and proven wrong.\nHypothesis: ${h.statement}\nTheme: ${themeOf(h.theme).name}\nReturn {"believe","who","outcome","signal"} where signal names a measure and a threshold.`);return}
+  if(a==='take-sharpen'){const h=hyp(v),r=helperState['h-'+v].res;delete helperState['h-'+v];persist('hyp',{...h,believe:r.believe,who:r.who,outcome:r.outcome,signal:r.signal});return}
+  if(a==='fail'){const h=hyp(v);ask('f-'+v,`List the 3 to 5 most likely reasons this hypothesis is wrong, or a test of it would mislead.\nHypothesis: ${h.statement}\nReturn {"risks":["…"]}.`);return}
+  if(a==='take-risks'){const h=hyp(v),r=helperState['f-'+v].res;delete helperState['f-'+v];persist('hyp',{...h,notes:(h.notes?h.notes+'\n':'')+'Could fail because: '+r.risks.join('; ')});return}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-act=ostatus]');if(s){const o=opt(s.dataset.id);persist('opt',{...o,status:s.value})}});
+document.getElementById('exp').addEventListener('click',async()=>{
+  const m=document.getElementById('expmsg');
+  try{await navigator.clipboard.writeText(JSON.stringify({version:1,themes:S.themes,options:S.opts,hypotheses:S.hyps,tests:S.tests},null,2));m.textContent='Copied.'}catch{m.textContent='Couldn’t copy here.'}
+});
+parse();render();
+}
+</script>
+</body>
+</html>
