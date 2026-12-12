@@ -24,6 +24,7 @@ header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
 .tabs button,.tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;transition:background .15s,color .15s}
 .tabs button:hover,.tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
 .tabs [aria-selected=true],.tabs [aria-current]{background:light-dark(#1a1a1a,#ededeb);color:light-dark(#ffffff,#111111);border-color:light-dark(#1a1a1a,#ededeb)}
+.tabs small{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums}
 main{padding:18px var(--gutter) 40px}
 
 /* Controls */
