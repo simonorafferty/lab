@@ -8,6 +8,9 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | --- | --- |
 | `index.html` | The lab's home page: a list of prototypes |
 | `assets/lab.css` | The shared lab design system (see `DESIGN.md`) |
+| `data/catalogue.xlsx` | Master copy of the schema explorer's catalogue |
+| `tools/build_catalogue.py` | Rebuilds the explorer's built-in data from the workbook |
+| `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
@@ -50,4 +53,13 @@ The explorer also runs as a Claude artifact. Outside Claude:
 - **Downloads** (catalogue CSV, scenario brief) use ordinary browser downloads.
 - **Copy link** uses the page's own address, with plain `#name` routes such as `#dataset-DS22`, `#link-DS22-DS09` or `#scenario-res`.
 
-The catalogue data is embedded in the page. The source workbook is versioned separately (currently v0.4).
+### Update the catalogue
+
+`data/catalogue.xlsx` is the master copy. The explorer page carries a built-in copy of its data, so after changing the workbook:
+
+```
+pip install openpyxl
+python3 tools/build_catalogue.py
+```
+
+Commit the workbook and the updated page together. `python3 tools/build_catalogue.py --check` tells you whether the page is out of date. Bump the version (README sheet, cell A1) and date (A2) for each new catalogue version.
