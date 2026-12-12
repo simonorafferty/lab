@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab</title>
+<meta name="description" content="Experiments and prototypes for exploring, designing and testing ideas about land, buildings and public data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--quiet:light-dark(#4f5f66,#9fb0b5);--line:light-dark(#d9d8c8,#26404c);--acc:#d6127e;--sea:light-dark(#bfe3ee,#123542)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif}
+header{background:var(--sea);padding:56px 20px 40px}
+.w{max-width:1000px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0 0 10px}
+header p{margin:0;max-width:60ch;font-size:18px}
+main{padding:32px 20px 64px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.p h2{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.p h2 a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:4px}
+.p p{margin:0;grid-column:1;max-width:70ch}
+.meta{font-size:14px;color:var(--quiet);grid-column:1}
+.st{grid-column:2;grid-row:1;align-self:start;font-size:13px;font-weight:600;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;padding:1px 10px}
+footer{padding:24px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet)}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Lab</h1><p>Experiments, prototypes and propositions for exploring how land, building and public data fit together. Work in progress: personal projects, not official positions.</p></div></header>
+<main><div class="w" id="list"></div></main>
+<footer><div class="w">Each prototype says how far to trust its contents. Spotted something wrong? Use the suggestion links inside each prototype.</div></footer>
+<script>
+{
+// Add a prototype: one entry here, and a folder with its index.html.
+const P = [
+  {slug:'schema-explorer', title:'Building and land schema explorer', status:'Alpha', date:'December 2026',
+   text:'A catalogue of Irish building and land datasets: who holds each one, how open it is, which identifiers join them, and which agreements let data move. Includes a join planner and a scenario feasibility checker.'},
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('list').innerHTML = P.map(p => `<article class="p"><h2><a href="${esc(p.slug)}/">${esc(p.title)}</a></h2><span class="st">${esc(p.status)}</span><p>${esc(p.text)}</p><span class="meta">${esc(p.date)}</span></article>`).join('');
+}
+</script>
+</body>
+</html>
