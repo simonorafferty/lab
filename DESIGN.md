@@ -42,7 +42,7 @@ Type: Hanken Grotesk 400 to 700. Page title 26 to 40px, weight 600, line-height 
 | Class | What it is |
 | --- | --- |
 | `header`, `h1`, `header p` | Page title with a one-line context below |
-| `.tabs` | Pill navigation; mark the current one with `aria-selected="true"` or `aria-current` |
+| `.tabs` | Pill navigation; mark the current one with `aria-selected="true"` or `aria-current`. Add a count with a `<small>` inside the pill |
 | `button`, `button.on` | Standard button; `.on` is the primary (yellow) action |
 | `.chips` | Small toggle buttons, with an optional `<small>` count |
 | `.badge.open`, `.badge.res` | Status: solid ink or muted |

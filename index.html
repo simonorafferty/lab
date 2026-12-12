@@ -9,7 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/lab.css">
 <style>
-.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;max-width:62ch;margin:6px 0 18px}
+header .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;max-width:62ch;margin:6px 0 0}
+header .banner{flex-basis:100%;margin:6px 0 0}
+header h1{flex-basis:100%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px 24px;align-items:start}
 .card h3{font-size:19px;padding-top:6px}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -24,13 +26,11 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 <body>
 <header>
 <h1 lang="ga">Córas</h1>
-<p id="sub">Prototypes · loading</p>
+<p class="lede">Experiments in how land, property and public data could work differently. Each project is a small, working prototype that tests one idea before anyone invests in building it.</p>
+<div class="banner"><span>These are early prototypes: personal work, not official positions. Check anything important with the source.</span></div>
 <nav class="tabs" aria-label="Filter prototypes" id="filters"></nav>
 </header>
 <main>
-<div class="banner"><span>Lab projects are early prototypes: personal work, not official positions. Check anything important with the source.</span></div>
-<p class="lede">Experiments in how land, property and public data could work differently. Each project is a small, working prototype that tests one idea before anyone invests in building it.</p>
-<div class="nums" id="nums"></div>
 <div class="grid" id="list" aria-live="polite"></div>
 <div class="cols">
 <section class="panel"><h2>How to read a lab project</h2>
@@ -45,7 +45,7 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 </section>
 </div>
 </main>
-<footer><span lang="ga">Córas</span> · prototypes for testing ideas · <span id="year"></span></footer>
+<footer><span lang="ga">Córas</span> · prototypes for testing ideas · <span id="updated"></span></footer>
 <script>
 {
 // Add a prototype: one entry here, and a folder with its own index.html.
@@ -63,7 +63,7 @@ const statuses = ['All', ...new Set(P.map(p => p.status))];
 let cur = 'All';
 const filters = document.getElementById('filters');
 function render() {
-  filters.innerHTML = statuses.map(s => `<button type="button" data-s="${esc(s)}" aria-selected="${s === cur}">${esc(s)}</button>`).join('');
+  filters.innerHTML = statuses.map(s => `<button type="button" data-s="${esc(s)}" aria-selected="${s === cur}">${esc(s)}<small>${s === 'All' ? P.length : P.filter(p => p.status === s).length}</small></button>`).join('');
   const rows = P.filter(p => cur === 'All' || p.status === cur);
   document.getElementById('list').innerHTML = rows.map(p => `<article class="card">
 <div class="domain">${esc(p.topic)}</div>
@@ -73,11 +73,11 @@ function render() {
 </article>`).join('') || '<p class="weak">No prototypes with this status yet.</p>';
 }
 filters.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { cur = b.dataset.s; render(); } });
-const n = P.length;
-document.getElementById('sub').textContent = `${n} prototype${n === 1 ? '' : 's'} · updated ${P[0]?.updated || ''}`;
-document.getElementById('nums').innerHTML = [[n, n === 1 ? 'prototype' : 'prototypes'], [P.filter(p => p.status === 'Alpha').length, 'in alpha'], [P.filter(p => p.status === 'Beta').length, 'in beta']]
-  .filter(([v], i) => i === 0 || v > 0).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-document.getElementById('year').textContent = new Date().getFullYear();
+// Footer: month and year of the most recently updated project, e.g. "Updated December 2026"
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const latest = P.map(p => (p.updated || '').match(/([A-Za-z]+)\s+(\d{4})\s*$/)).filter(m => m && MONTHS.includes(m[1]))
+  .sort((a, b) => (b[2] * 12 + MONTHS.indexOf(b[1])) - (a[2] * 12 + MONTHS.indexOf(a[1])))[0];
+document.getElementById('updated').textContent = latest ? `Updated ${latest[1]} ${latest[2]}` : '';
 render();
 }
 </script>
