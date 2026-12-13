@@ -566,8 +566,8 @@ function draw() {
       // arc over the cards in between, through the space above them
       const L = A.left < B.left, [P, Q, py, qy] = L ? [A, B, ay, by] : [B, A, by, ay];
       ax = P.right - box.left; bx = Q.left - box.left; ay = py; by = qy;
-      const h = (10 - 0.25 * (ay + by) / 2) / 0.75;
-      c1 = [ax + 60, h]; c2 = [bx - 60, h];
+      const cls = ['hot', kind(g) !== 'key' ? 'weak' : ''].join(' '), top = 12, gx = 22;
+      return `<path class="${cls}" d="M${ax} ${ay}C${ax + gx} ${ay} ${ax + gx} ${top} ${ax + gx + 10} ${top}L${bx - gx - 10} ${top}C${bx - gx} ${top} ${bx - gx} ${by} ${bx} ${by}"/>`;
     } else if (Math.abs(A.left - B.left) < 20) {
       ax = A.right - box.left; bx = B.right - box.left;
       const off = 30 + Math.min(60, Math.abs(by - ay) / 8);
