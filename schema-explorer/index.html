@@ -189,7 +189,7 @@ main.full{padding:18px max(3vw,16px) 40px}
 #grid.cols .grp{width:268px;flex:none;margin:0}
 #grid.cols .grpcards{display:flex;flex-direction:column;gap:18px}
 #canvas.colsc{width:max-content;min-width:100%}
-#grid.lineup{display:flex;gap:44px;align-items:flex-start;width:max-content;min-width:100%}
+#grid.lineup{display:flex;gap:44px;align-items:flex-start;width:max-content;min-width:100%;padding-top:28px}
 #grid.lineup .card{width:250px;flex:none}
 .card ul.pin{border-top:0;border-bottom:2px solid var(--ink)}
 .card ul.pin li{font-weight:600;padding-block:7px}
@@ -488,7 +488,10 @@ function lineupFor(a) {
     if (a.involved) for (const id of [...a.involved].sort(byOpen)) if (!order.includes(id)) order.push(id);
     const pins = {};
     for (const [u, v, g] of edges) for (const id of [u, v]) (pins[id] ??= new Set()).add(g);
-    return {sig:a.mode + ':' + order.join(',') + ':' + edges.map(e => e.join('|')).join(','), order:order.filter(id => byId[id]), pins, edges};
+    // draw each join from the nearest card before it that holds the same key, so lines stay short
+    const at = id => order.indexOf(id);
+    const shown = edges.map(([u, v, g]) => { const near = order.slice(0, at(v)).reverse().find(id => pins[id]?.has(g)); return [near || u, v, g]; });
+    return {sig:a.mode + ':' + order.join(',') + ':' + edges.map(e => e.join('|')).join(','), order:order.filter(id => byId[id]), pins, edges:shown};
   }
   return null;
 }
@@ -558,7 +561,14 @@ function draw() {
     const A = ra.getBoundingClientRect(), B = rb.getBoundingClientRect();
     let ax, bx, ay = A.top + A.height / 2 - box.top, by = B.top + B.height / 2 - box.top;
     let c1, c2;
-    if (Math.abs(A.left - B.left) < 20) {
+    const skip = lineup && Math.abs(lineup.order.indexOf(a) - lineup.order.indexOf(b)) > 1;
+    if (skip) {
+      // arc over the cards in between, through the space above them
+      const L = A.left < B.left, [P, Q, py, qy] = L ? [A, B, ay, by] : [B, A, by, ay];
+      ax = P.right - box.left; bx = Q.left - box.left; ay = py; by = qy;
+      const h = (10 - 0.25 * (ay + by) / 2) / 0.75;
+      c1 = [ax + 60, h]; c2 = [bx - 60, h];
+    } else if (Math.abs(A.left - B.left) < 20) {
       ax = A.right - box.left; bx = B.right - box.left;
       const off = 30 + Math.min(60, Math.abs(by - ay) / 8);
       c1 = [ax + off, ay]; c2 = [bx + off, by];
