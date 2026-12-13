@@ -61,7 +61,7 @@ The explorer also runs as a Claude artifact. Outside Claude:
 
 - **Contribute** prepares a suggestion instead of saving it. Set the `suggest-url` meta tag near the top of `schema-explorer/index.html` to this repository's new-issue address (`https://github.com/simonorafferty/lab/issues/new`) to open suggestions as pre-filled issues. It is set to this repository, which is public. Leave it empty to copy suggestions to the clipboard instead.
 - **Downloads** (catalogue CSV, scenario brief) use ordinary browser downloads.
-- **Copy link** uses the page's own address, with plain `#name` routes such as `#dataset-DS22`, `#link-DS22-DS09` or `#scenario-res`.
+- **Copy link** uses the page's own address, with plain `#name` routes such as `#dataset-DS22`, `#map-key-EIRCODE` or `#scenario-res`. `#link-A-B` (from the removed Link two datasets page) still works and lines up that route on the map.
 
 ### Update the catalogue
 
