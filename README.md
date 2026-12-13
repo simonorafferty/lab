@@ -53,6 +53,7 @@ Cistin also runs as a Claude artifact, from the same single file.
 - **Inside Claude:** changes save to the artifact's shared storage, and the ✦ helpers (Suggest options, Draft framing, Suggest hypotheses, Sharpen, What would make this fail?, Design with Claude) ask Claude, after the viewer agrees.
 - **Outside Claude:** changes save only in the viewer's browser (`cistin:edits` in local storage), and the ✦ helpers copy a prompt to paste into Claude instead. "Copy all data as JSON" in the footer exports everything.
 - **Starting content** (themes, options, hypotheses and example tests) lives in the arrays near the top of the page's script. Scores are starting judgements, and notes on the Irish context are marked "To check".
+- **Tests have a plan step.** Each experiment or pilot can carry a plan (phases, tasks, owners, weeks and go/stop checkpoints), drafted by Claude or built by hand. A test with a plan moves from Designed to Planned.
 - Routes are plain `#name` hashes: `#themes`, `#frame-citizen`, `#opt-OPT-074`, `#hypotheses`, `#hyp-H-89`, `#tests`, `#test-T-03`, `#learning`.
 
 ## Schema explorer notes
