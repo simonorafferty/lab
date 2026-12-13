@@ -189,7 +189,7 @@ main.full{padding:18px max(3vw,16px) 40px}
 #grid.cols .grp{width:268px;flex:none;margin:0}
 #grid.cols .grpcards{display:flex;flex-direction:column;gap:18px}
 #canvas.colsc{width:max-content;min-width:100%}
-#grid.lineup{display:flex;gap:44px;align-items:flex-start;width:max-content;min-width:100%}
+#grid.lineup{display:flex;gap:44px;align-items:flex-start;width:max-content;min-width:100%;padding-top:28px}
 #grid.lineup .card{width:250px;flex:none}
 .card ul.pin{border-top:0;border-bottom:2px solid var(--ink)}
 .card ul.pin li{font-weight:600;padding-block:7px}
@@ -249,7 +249,6 @@ footer.pagefoot #sub{margin:0}
 <button type="button" role="tab" id="tab-start" data-tab="start" aria-controls="view-start" aria-selected="true">Start here</button>
 <button type="button" role="tab" id="tab-map" data-tab="map" aria-controls="view-map" aria-selected="false" tabindex="-1">Map</button>
 <button type="button" role="tab" id="tab-trace" data-tab="trace" aria-controls="view-trace" aria-selected="false" tabindex="-1">Trace an identifier</button>
-<button type="button" role="tab" id="tab-link" data-tab="link" aria-controls="view-link" aria-selected="false" tabindex="-1">Link two datasets</button>
 <button type="button" role="tab" id="tab-scen" data-tab="scen" aria-controls="view-scen" aria-selected="false" tabindex="-1">Scenario finder</button>
 <button type="button" role="tab" id="tab-cat" data-tab="cat" aria-controls="view-cat" aria-selected="false" tabindex="-1">Catalogue</button>
 <button type="button" role="tab" id="tab-agr" data-tab="agr" aria-controls="view-agr" aria-selected="false" tabindex="-1">Agreements</button>
@@ -261,7 +260,7 @@ footer.pagefoot #sub{margin:0}
 <div class="nums" id="startNums"></div>
 <div class="tasks">
 <button type="button" class="task" data-go="catalogue"><b>Find a dataset</b><span>Filter every dataset by domain, access and EU High Value status, then open its full schema. Or type in the search box at the top.</span><i>Open the catalogue</i></button>
-<button type="button" class="task" data-go="link"><b>Join two datasets</b><span>Get the shortest route between any two datasets, the fields to match at each step, and the agreements that cover restricted data.</span><i>Link two datasets</i></button>
+<button type="button" class="task" data-go="map-key-EIRCODE"><b>Line up an identifier</b><span>See every dataset that holds an identifier such as Eircode, folio or planning reference side by side on the map, with the matching fields lined up.</span><i>Line up Eircode</i></button>
 <button type="button" class="task" data-go="scenario"><b>Test a use case</b><span>Pick a scenario such as mass valuation, conveyancing or flood screening. See where each item comes from, a join plan, and what makes it harder.</span><i>Open the scenario finder</i></button>
 </div>
 <div class="cols2">
@@ -290,10 +289,9 @@ footer.pagefoot #sub{margin:0}
 <main class="full">
 <div class="mapctl" role="group" aria-label="Map layout">
 <div class="seg" id="mapGroup" role="group" aria-label="Group by"><span class="lab">Group by</span><button type="button" data-g="none" aria-pressed="true">None</button><button type="button" data-g="org" aria-pressed="false">Organisation</button><button type="button" data-g="type" aria-pressed="false">Type</button><button type="button" data-g="access" aria-pressed="false">Access</button></div>
-<div class="seg" id="mapLayout" role="group" aria-label="Layout"><span class="lab">Layout</span><button type="button" data-l="rows" aria-pressed="true">Linear</button><button type="button" data-l="cols" aria-pressed="false">Side by side</button></div>
 </div>
 <div class="maptools"><div class="row"><button id="all" type="button">All key links</button><button id="clear" type="button">Clear</button></div><div class="legend"><span><i></i>shared identifier</span><span><i class="d"></i>spatial or address match</span></div></div>
-<p class="maphint weak"><b>Open a dataset:</b> click its title. <b>Line up an identifier:</b> click a field such as Eircode or Planning reference, and every dataset that holds it lines up side by side. Clear goes back to all datasets.</p>
+<p class="maphint weak"><b>Open a dataset:</b> click its title. <b>Line up an identifier:</b> click a field such as Eircode or Planning reference, and every dataset that holds it lines up side by side. Show on the map from Trace or the scenario finder lines up those datasets too. Clear goes back to all datasets.</p>
 <div id="banner" class="banner" hidden><span id="bannerText"></span><button id="bannerClear" type="button">Clear</button></div>
 <div class="mapscroll" id="mapScroll"><div id="canvas"><svg id="links" aria-hidden="true"></svg><div id="grid"></div></div></div>
 </main>
@@ -303,18 +301,6 @@ footer.pagefoot #sub{margin:0}
 <section><h2>Trace an identifier</h2><p class="weak intro">Pick a key to see every dataset that carries it, the field name in each, and how open it is. The number is how many datasets carry it.</p>
 <div class="chips" id="traceList"></div></section>
 </aside><main><section id="traceOut" class="panel"></section></main></div>
-</div>
-<div id="view-link" role="tabpanel" aria-labelledby="tab-link" hidden>
-<div class="wrap"><aside>
-<section><h2>Link two datasets</h2><p class="weak intro">Find the shortest way to join two datasets, with the fields to match at each step.</p>
-<label for="from">From</label><select id="from"></select>
-<label for="to" style="margin-top:8px">To</label><select id="to"></select>
-<div style="margin-top:8px">
-<label class="check"><input type="checkbox" id="useLoc" checked> Allow spatial joins (coordinates, geometry)</label>
-<label class="check"><input type="checkbox" id="useAddr"> Allow address-text matching</label>
-<label class="check"><input type="checkbox" id="openOnly"> Open and licensed data only</label>
-</div></section>
-</aside><main><section id="path" class="panel"></section></main></div>
 </div>
 <div id="view-scen" role="tabpanel" aria-labelledby="tab-scen" hidden>
 <div class="wrap">
@@ -451,9 +437,8 @@ function rebuild() {
 }
 
 const grid = document.getElementById('grid');
-const fromS = document.getElementById('from'), toS = document.getElementById('to');
 // ---------- map grouping and layout
-let mapGroup = 'none', mapLayout = 'rows', mapCard = null, lineupK = null, lineupOrder = [];
+let mapGroup = 'none', mapCard = null, lineup = null;
 const orgOf = d => {
   const c = String(d['Custodian'] || 'Unknown').replace(/\s*\([^)]*\)/g, '').replace('Parks and Wildlife', 'Parks & Wildlife').split(/,| and | for | from |;/)[0].trim();
   return /^(each local authority|local authorities)/i.test(c) ? 'Local authorities' : /^revenue/i.test(c) ? 'Revenue' : c || 'Unknown';
@@ -464,15 +449,15 @@ const ACCESS_ORDER = ['Open', 'Licensed', 'Restricted', 'Confidential', 'Planned
 function renderMap() {
   if (!mapCard) return;
   const cardHtml = d => mapCard(d);
-  if (lineupK && carriers[lineupK]) {
-    lineupOrder = [...carriers[lineupK]].filter(id => byId[id]).sort((a, b) => (isOpen(byId[b]) - isOpen(byId[a])) || byId[a]['Title'].localeCompare(byId[b]['Title']));
+  for (const b of document.querySelectorAll('#mapGroup button')) b.setAttribute('aria-pressed', !lineup && b.dataset.g === mapGroup);
+  if (lineup) {
     grid.className = 'lineup'; canvas.classList.add('colsc');
-    grid.innerHTML = lineupOrder.map(id => mapCard(byId[id], lineupK)).join('');
+    grid.innerHTML = lineup.order.map(id => mapCard(byId[id], lineup.pins[id])).join('');
     return;
   }
-  const cols = mapLayout === 'cols', by = GROUPERS[mapGroup];
-  grid.className = by ? (cols ? 'grouped cols' : 'grouped') : '';
-  canvas.classList.toggle('colsc', !!by && cols);
+  const by = GROUPERS[mapGroup];
+  grid.className = by ? 'grouped cols' : '';
+  canvas.classList.toggle('colsc', !!by);
   if (!by) { grid.innerHTML = ds.map(cardHtml).join(''); }
   else {
     const groups = new Map();
@@ -480,17 +465,37 @@ function renderMap() {
     const keys = [...groups.keys()].sort((a, b) => mapGroup === 'access' ? ACCESS_ORDER.indexOf(a) - ACCESS_ORDER.indexOf(b) : groups.get(b).length - groups.get(a).length || a.localeCompare(b));
     grid.innerHTML = keys.map(k => `<section class="grp"><h3 class="grph">${esc(k)} <small>${groups.get(k).length}</small></h3><div class="grpcards">${groups.get(k).map(cardHtml).join('')}</div></section>`).join('');
   }
-  for (const b of document.querySelectorAll('#mapGroup button')) b.setAttribute('aria-pressed', b.dataset.g === mapGroup);
-  for (const b of document.querySelectorAll('#mapLayout button')) { b.setAttribute('aria-pressed', b.dataset.l === mapLayout); b.disabled = !by; }
 }
-function setMap(g, l) {
-  if (lineupK) { active = {mode:'default'}; lineupK = null; }
+function setMap(g) {
+  if (lineup) { active = {mode:'default'}; lineup = null; }
   if (g && (g === 'none' || GROUPERS[g])) mapGroup = g;
-  if (l === 'rows' || l === 'cols') mapLayout = l;
   renderAll(); syncHash();
 }
+// Line datasets up side by side: an identifier's carriers, a route, or a scenario's join plan.
+function lineupFor(a) {
+  const byOpen = (x, y) => (isOpen(byId[y]) - isOpen(byId[x])) || byId[x]['Title'].localeCompare(byId[y]['Title']);
+  if (a.mode === 'id' && carriers[a.k]) {
+    const order = [...carriers[a.k]].filter(id => byId[id]).sort(byOpen);
+    const pins = Object.fromEntries(order.map(id => [id, new Set([a.k])]));
+    return {sig:'id:' + a.k, order, pins, edges:order.slice(1).map((id, i) => [order[i], id, a.k])};
+  }
+  if ((a.mode === 'path' || a.mode === 'scen') && a.edges) {
+    const seen = new Set(), edges = [];
+    for (const e of a.edges) { const k = e.join('|'); if (!seen.has(k)) { seen.add(k); edges.push(e); } }
+    const start = a.mode === 'path' ? a.from : a.base;
+    const order = [start];
+    for (const [u, v] of edges) for (const id of [u, v]) if (!order.includes(id)) order.push(id);
+    if (a.involved) for (const id of [...a.involved].sort(byOpen)) if (!order.includes(id)) order.push(id);
+    const pins = {};
+    for (const [u, v, g] of edges) for (const id of [u, v]) (pins[id] ??= new Set()).add(g);
+    // draw each join from the nearest card before it that holds the same key, so lines stay short
+    const at = id => order.indexOf(id);
+    const shown = edges.map(([u, v, g]) => { const near = order.slice(0, at(v)).reverse().find(id => pins[id]?.has(g)); return [near || u, v, g]; });
+    return {sig:a.mode + ':' + order.join(',') + ':' + edges.map(e => e.join('|')).join(','), order:order.filter(id => byId[id]), pins, edges:shown};
+  }
+  return null;
+}
 document.getElementById('mapGroup').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) setMap(b.dataset.g); });
-document.getElementById('mapLayout').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) setMap(null, b.dataset.l); });
 
 function renderAll() {
   const nAdd = ds.filter(d => d._added || d._edited).length + fields.filter(f => f.docId).length;
@@ -498,7 +503,7 @@ function renderAll() {
   const cardHtml = (d, pin) => {
     const id = d['Dataset ID'];
     const all = fields.filter(f => f.ds === id);
-    const pinned = pin ? all.filter(f => f.link && groupKey(f.link) === pin) : [];
+    const pinned = pin ? all.filter(f => f.link && pin.has(groupKey(f.link))) : [];
     const ks = all.filter(f => keyRole(f) && !pinned.includes(f));
     const row = f => `<li class="${/Primary/.test(f.role) ? 'pk' : ''}${f.avail && f.avail !== 'Published' ? ' held' : ''}" data-ds="${esc(id)}" data-link="${esc(f.link)}" data-g="${esc(groupKey(f.link))}"${f.link && carriers[groupKey(f.link)]?.size > 1 ? ' tabindex="0" role="button"' : ''}><span class="n">${esc(f.name)}</span><span class="r">${esc(f.link ? label(groupKey(f.link)) : f.role)}</span></li>`;
     const rest = all.length - ks.length - pinned.length;
@@ -512,10 +517,6 @@ ${rest > 0 ? `<div class="more">+ ${rest} other fields${heldN ? ` · ${heldN} he
 </article>`;
   };
   mapCard = cardHtml; renderMap();
-  const fv = fromS.value || 'DS22', tv = toS.value || 'DS09';
-  const opts = ds.map(d => `<option value="${esc(d['Dataset ID'])}">${esc(d['Title'])}</option>`).join('');
-  fromS.innerHTML = opts; toS.innerHTML = opts;
-  fromS.value = byId[fv] ? fv : 'DS22'; toS.value = byId[tv] ? tv : 'DS09';
   renderAdditions(); renderTrace(); renderCatalogue(); renderAgreements(); renderStart();
   if (typeof fillBase === 'function' && baseSel) fillBase();
   if (dlg.open && openId && byId[openId]) openDlg(openId, true);
@@ -534,7 +535,8 @@ function pairs(g) {
   return out;
 }
 function edgesToDraw() {
-  if (active.mode === 'id') return lineupK === active.k ? lineupOrder.slice(1).map((id, i) => [lineupOrder[i], id, active.k]) : pairs(active.k);
+  if (lineup) return lineup.edges;
+  if (active.mode === 'id') return pairs(active.k);
   if (active.mode === 'path' || active.mode === 'scen') return active.edges;
   if (active.mode === 'ds') {
     const out = [];
@@ -546,8 +548,8 @@ function edgesToDraw() {
   return Object.keys(carriers).filter(g => kind(g) === 'key').flatMap(pairs);
 }
 function draw() {
-  const want = active.mode === 'id' && carriers[active.k] ? active.k : null;
-  if (want !== lineupK) { lineupK = want; renderMap(); document.getElementById('mapScroll').scrollLeft = 0; }
+  const want = lineupFor(active);
+  if (want?.sig !== lineup?.sig) { lineup = want; renderMap(); document.getElementById('mapScroll').scrollLeft = 0; }
   if (ready && curTab === 'map') syncHash();
   const box = canvas.getBoundingClientRect();
   const E = edgesToDraw();
@@ -559,7 +561,14 @@ function draw() {
     const A = ra.getBoundingClientRect(), B = rb.getBoundingClientRect();
     let ax, bx, ay = A.top + A.height / 2 - box.top, by = B.top + B.height / 2 - box.top;
     let c1, c2;
-    if (Math.abs(A.left - B.left) < 20) {
+    const skip = lineup && Math.abs(lineup.order.indexOf(a) - lineup.order.indexOf(b)) > 1;
+    if (skip) {
+      // arc over the cards in between, through the space above them
+      const L = A.left < B.left, [P, Q, py, qy] = L ? [A, B, ay, by] : [B, A, by, ay];
+      ax = P.right - box.left; bx = Q.left - box.left; ay = py; by = qy;
+      const cls = ['hot', kind(g) !== 'key' ? 'weak' : ''].join(' '), top = 12, gx = 22;
+      return `<path class="${cls}" d="M${ax} ${ay}C${ax + gx} ${ay} ${ax + gx} ${top} ${ax + gx + 10} ${top}L${bx - gx - 10} ${top}C${bx - gx} ${top} ${bx - gx} ${by} ${bx} ${by}"/>`;
+    } else if (Math.abs(A.left - B.left) < 20) {
       ax = A.right - box.left; bx = B.right - box.left;
       const off = 30 + Math.min(60, Math.abs(by - ay) / 8);
       c1 = [ax + off, ay]; c2 = [bx + off, by];
@@ -609,8 +618,8 @@ function updateBanner() {
   const b = document.getElementById('banner'), t = document.getElementById('bannerText');
   const m = active.mode;
   const txt = m === 'id' ? `Lined up: ${label(active.k)} in ${carriers[active.k]?.size || 0} datasets, open data first`
-    : m === 'path' ? `Route from ${byId[active.from]?.['Title']} to ${byId[active.to]?.['Title']}, ${active.edges.length} join${active.edges.length === 1 ? '' : 's'}`
-    : m === 'scen' ? `Scenario joins starting from ${byId[active.base]?.['Title']}`
+    : m === 'path' ? `Lined up: route from ${byId[active.from]?.['Title']} to ${byId[active.to]?.['Title']}, ${active.edges.length} join${active.edges.length === 1 ? '' : 's'}`
+    : m === 'scen' ? `Lined up: the join plan starting from ${byId[active.base]?.['Title']}, ${lineup?.order.length || 0} datasets in join order`
     : m === 'ds' ? `Links for ${byId[active.id]?.['Title']}`
     : m === 'search' ? `Search: “${active.t}”` : '';
   b.hidden = !txt; t.textContent = txt;
@@ -668,7 +677,7 @@ document.getElementById('traceOut').addEventListener('click', e => {
 
 // ---------- path finder
 function route(a, b, force, pre = '') {
-  const chk = id => document.getElementById(pre + id).checked;
+  const chk = id => document.getElementById(pre + id)?.checked ?? (id === 'useLoc');
   const useLoc = force?.loc || chk('useLoc'), useAddr = force?.addr || chk('useAddr'), openOnly = force ? false : chk('openOnly');
   const cost = g => g === 'LOCATION' ? (useLoc ? 3 : null) : g === 'ADDRESS_TEXT' ? (useAddr ? 6 : null) : 1;
   const ok = id => !openOnly || isOpen(byId[id]) || id === a || id === b;
@@ -693,35 +702,6 @@ function route(a, b, force, pre = '') {
   while (v !== a) { const [u, g] = prev[v]; steps.unshift([u, v, g]); v = u; }
   return steps;
 }
-let lastLink = null;
-function findPath() {
-  const a = fromS.value, b = toS.value;
-  const out = document.getElementById('path');
-  if (a === b) { out.innerHTML = '<p>Pick two different datasets.</p>'; return; }
-  const steps = route(a, b);
-  if (!steps) { lastLink = null; out.innerHTML = '<h2>No route with these settings</h2><p>Try allowing spatial joins or address matching on the left, or add the missing link with the Contribute page.</p>'; return; }
-  const restricted = [...new Set(steps.flatMap(s => s.slice(0, 2)).filter(id => !isOpen(byId[id])))];
-  const fn = (id, g) => fields.filter(f => f.ds === id && f.link && groupKey(f.link) === g).map(f => f.name);
-  const T = id => `<a href="#" data-open="${esc(id)}">${esc(byId[id]['Title'])}</a>`;
-  const how = (u, v, g) => {
-    const fu = fn(u, g).map(esc).join(' or '), fv = fn(v, g).map(esc).join(' or ');
-    if (g === 'LOCATION') return `Spatial join: put ${T(u)} (<code>${fu}</code>) and ${T(v)} (<code>${fv}</code>) in the same coordinate system (ITM, EPSG:2157) and join points to the polygons they fall in, or to the nearest feature.`;
-    if (g === 'ADDRESS_TEXT') return `Address matching: standardise ${T(u)} <code>${fu}</code> and ${T(v)} <code>${fv}</code> against ECAD or GeoDirectory, then join on the matched Eircode. Expect some records not to match.`;
-    return `Exact match: ${T(u)} <code>${fu}</code> = ${T(v)} <code>${fv}</code>.`;
-  };
-  const ags = (raw.agreements || []).filter(x => String(x[7]).split('; ').some(id => restricted.includes(id)));
-  out.innerHTML = `<div class="scenhead"><div><h2>${esc(byId[a]['Title'])} → ${esc(byId[b]['Title'])}</h2>
-<p class="weak">${steps.length} join${steps.length > 1 ? 's' : ''} · ${restricted.length ? `touches restricted data: ${restricted.map(id => esc(byId[id]['Title'])).join(', ')}` : 'all open or licensed'}</p></div><div class="share"><button type="button" data-map="link">Show on the map</button><button type="button" data-copy="1">Copy link</button><span class="msg" role="status"></span></div></div>
-<ol class="plan steps">${steps.map(([u, v, g]) => `<li><b>${esc(byId[u]['Title'])} → ${esc(byId[v]['Title'])}</b> <span class="key">${esc(label(g))}</span> <span class="weak">${g === 'LOCATION' ? 'spatial join' : g === 'ADDRESS_TEXT' ? 'address matching' : 'exact key'}</span><br>${how(u, v, g)}${isOpen(byId[v]) ? '' : `<br><span class="gapt">${esc(byId[v]['Title'])} is ${esc(byId[v]['Access'].toLowerCase())}: you need an agreement or a request to ${esc(byId[v]['Custodian'])}.</span>`}</li>`).join('')}</ol>
-${ags.length ? `<h3 class="agh">Agreements and gateways for the restricted datasets</h3><ul class="ags">${ags.map(x => `<li><a href="${esc(x[9])}" target="_blank" rel="noopener">${esc(x[1])}</a><span class="agm">${esc(x[2])} · ${esc(x[6])}</span><span>${esc(x[8])}</span></li>`).join('')}</ul>` : ''}`;
-  lastLink = {mode:'path', edges:steps, from:a, to:b};
-  syncHash();
-}
-document.getElementById('path').addEventListener('click', e => {
-  if (e.target.closest('[data-map]') && lastLink) { active = lastLink; showTab('map'); return; }
-  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openDlg(o.dataset.open); }
-});
-for (const el of [fromS, toS, document.getElementById('useLoc'), document.getElementById('useAddr'), document.getElementById('openOnly')]) el.addEventListener('change', findPath);
 
 // ---------- dataset dialog
 const dlg = document.getElementById('dlg'), dlgMsg = document.getElementById('dlgMsg');
@@ -1277,15 +1257,16 @@ scenOut.addEventListener('click', async e => {
 
 // ---------- links you can share (plain #name routes)
 const ART = IN_CLAUDE ? 'https://claude.ai/artifact/7QPwcTg3oU5CQQgyXBaNWA' : location.href.split('#')[0];
-const TABNAME = {start:'start', map:'map', trace:'trace', link:'link', scen:'scenario', cat:'catalogue', agr:'agreements', contrib:'contribute'};
+const TABNAME = {start:'start', map:'map', trace:'trace', scen:'scenario', cat:'catalogue', agr:'agreements', contrib:'contribute'};
 const TABKEY = Object.fromEntries(Object.entries(TABNAME).map(([k, v]) => [v, k]));
 let curTab = 'start', curHash = initHash, ready = false;
 function stateHash() {
   if (dlgHash) return dlgHash;
-  if (curTab === 'map' && active.mode === 'id' && lineupK) return 'map-key-' + lineupK.replace(/_/g, '-');
-  if (curTab === 'map' && mapGroup !== 'none') return 'map-' + mapGroup + (mapLayout === 'cols' ? '-cols' : '');
+  if (curTab === 'map' && active.mode === 'id' && lineup) return 'map-key-' + active.k.replace(/_/g, '-');
+  if (curTab === 'map' && active.mode === 'path' && lineup) return `link-${active.from}-${active.to}`;
+  if (curTab === 'map' && lineup) return 'map';
+  if (curTab === 'map' && mapGroup !== 'none') return 'map-' + mapGroup;
   if (curTab === 'trace' && traceK) return 'trace-' + traceK.replace(/_/g, '-');
-  if (curTab === 'link' && lastLink) return `link-${lastLink.from}-${lastLink.to}`;
   if (curTab === 'scen' && scenHash) return scenHash;
   return TABNAME[curTab];
 }
@@ -1300,9 +1281,10 @@ function go(h) {
   const [p, ...rest] = String(h || '').split('-');
   if (p === 'dataset' && byId[rest[0]]) { if (curTab === 'start') showTab('cat', true); openDlg(rest[0]); return; }
   if (p === 'map' && rest[0] === 'key') { const k = rest.slice(1).join('_'); if (carriers[k]) active = {mode:'id', k}; }
-  else if (p === 'map' && rest.length) { mapGroup = GROUPERS[rest[0]] ? rest[0] : 'none'; mapLayout = rest[1] === 'cols' ? 'cols' : 'rows'; renderAll(); }
+  else if (p === 'map' && rest.length) { mapGroup = GROUPERS[rest[0]] ? rest[0] : 'none'; active = {mode:'default'}; renderAll(); }
   if (p === 'trace' && rest.length) { const k = rest.join('_'); if (carriers[k]) showTrace(k); }
-  if (p === 'link' && byId[rest[0]] && byId[rest[1]]) { fromS.value = rest[0]; toS.value = rest[1]; findPath(); }
+  // #link-A-B (from the old Link two datasets page) now lines up the route on the map
+  if (p === 'link') { const st = byId[rest[0]] && byId[rest[1]] && rest[0] !== rest[1] ? route(rest[0], rest[1]) : null; active = st ? {mode:'path', edges:st, from:rest[0], to:rest[1]} : {mode:'default'}; if (dlg.open) { dlgHash = ''; dlg.close(); } showTab('map'); return; }
   if (p === 'scenario' && SCENARIOS[rest[0]]) {
     scenSel.value = rest[0];
     const base = /^DS\d+$/.test(rest[rest.length - 1] || '') && byId[rest[rest.length - 1]] ? rest.pop() : 'auto';
@@ -1421,7 +1403,7 @@ document.getElementById('agList').addEventListener('click', e => { const b = e.t
 // ---------- start
 rebuild(); renderAll();
 loadScenario();
-findPath(); active = {mode:'default'}; draw();
+active = {mode:'default'}; draw();
 showTrace('EIRCODE');
 ready = true;
 if (initHash) go(initHash); else showTab('start', true);
