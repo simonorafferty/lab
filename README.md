@@ -12,7 +12,7 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | `tools/build_catalogue.py` | Rebuilds the explorer's built-in data from the workbook |
 | `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
-| `cistin/` | Cistin (Irish for kitchen): frame challenges, compare options, write testable hypotheses, design experiments and pilots, and record what was learned |
+| `cistin/` | Cistin (Irish for kitchen): frame challenges with evidence and coaching, find ideas, and take each through a hypothesis, a safe-to-fail test, a plan and a decision |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
 
@@ -48,13 +48,23 @@ GitHub Pages on a private repository needs a paid GitHub plan. On a free plan, m
 
 ## Cistin notes
 
-Cistin also runs as a Claude artifact, from the same single file.
+Cistin also runs as a Claude artifact, from the same single file. It is organised around challenges and ideas:
 
-- **Inside Claude:** changes save to the artifact's shared storage, and the ✦ helpers (Suggest options, Draft framing, Suggest hypotheses, Sharpen, What would make this fail?, Design with Claude) ask Claude, after the viewer agrees.
-- **Outside Claude:** changes save only in the viewer's browser (`cistin:edits` in local storage), and the ✦ helpers copy a prompt to paste into Claude instead. "Copy all data as JSON" in the footer exports everything.
-- **Starting content** (themes, options, hypotheses and example tests) lives in the arrays near the top of the page's script. Scores are starting judgements, and notes on the Irish context are marked "To check".
-- **Tests have a plan step.** Each experiment or pilot can carry a plan (phases, tasks, owners, weeks and go/stop checkpoints), drafted by Claude or built by hand. A test with a plan moves from Designed to Planned.
-- Routes are plain `#name` hashes: `#themes`, `#frame-citizen`, `#opt-OPT-074`, `#hypotheses`, `#hyp-H-89`, `#tests`, `#test-T-03`, `#learning`.
+- **Challenges** (the start page): each challenge as a card with its progress, and “Waiting on you” (tests needing a decision, tests running, shortlisted ideas gone quiet).
+- **A challenge page** (`#challenge-registration`): the framing, an **evidence** shelf (upload a file, paste notes, or add a Google Drive or web link), and the ideas, with a Shortlist toggle and Now/Next/Future horizon. Text files (.txt, .md, .csv, .json, .html) are read in the browser; for PDFs, slide decks and Word files you add a summary and key passages. Files themselves aren’t stored.
+- **An idea workspace** (`#idea-OPT-084`): one page carries the idea through its hypothesis (usually one), a safe-to-fail test, a plan, and learning, with a stage bar.
+- **All ideas** (`#ideas`): a portfolio review: balance by layer of the system × horizon, coverage by challenge, links between ideas, and a filterable list.
+- **Learning** (`#learning`): tests waiting for a decision (Scale, Change course, Test again or Compost), the learning log, ideas gone quiet for 90 days, and portfolio reviews.
+- **Coach panels** on each page ask questions from an editable bank (`#questions`). Answers and evidence feed the prompts. “✦ … with Claude” asks Claude inside Claude; “Copy prompt for Copilot or another assistant” copies the same prompt anywhere; “Paste its answer back” turns a JSON answer into a suggestion, or keeps plain text as notes.
+
+Saving:
+
+- **Inside Claude:** changes save to the artifact’s shared storage.
+- **Outside Claude:** changes save only in the viewer’s browser (`cistin:edits` in local storage), and the ✦ buttons copy the prompt instead. “Copy all data as JSON” in the footer exports everything.
+
+Starting content (challenges, ideas, hypotheses, example tests and the coach questions) lives in the arrays near the top of the page’s script. Edits saved by the earlier version still load: Shortlisted or Pursuing options become shortlisted ideas.
+
+Routes are plain `#name` hashes: `#challenges`, `#challenge-<id>`, `#idea-OPT-084`, `#ideas`, `#learning`, `#questions`. Old links (`#themes`, `#frame-…`, `#opt-…`, `#hyp-…`, `#test-…`, `#hypotheses`, `#tests`) still work and open the matching page.
 
 ## Schema explorer notes
 

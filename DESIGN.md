@@ -31,6 +31,7 @@ A project that must also run as a single file elsewhere (for example as a Claude
 | `--line` | #b9b9b4 | #4a4a46 | Borders, rules |
 | `--soft` | #fbfaf7 | #232321 | Unselected pills, boxes |
 | `--hi` / `--hi-ink` | #ffe600 / #111111 | same | Accent, selection, focus |
+| `--hi-soft` | #fffbd6 | #2b2814 | Pale yellow ground for coach panels and empty “gap” cells |
 | `--res` | #8a8a85 | #77776f | Restricted or secondary status |
 | `--good` `--mid` `--low` | #2e7d4f #b7791f #b3261e | #5fbf86 #e0a84a #ff8a80 | Ratings |
 | `--warn` / `--err` | #8a5a00 / #a1260d | #e0b060 / #ff9b85 | "To confirm" / "Inferred" and errors |
@@ -89,6 +90,22 @@ Cistin needed a few components the explorer didn't. They use only the existing t
 | `.choices`, `.choice` | Radio choices as bordered cards, each with a bold name and a one-line explanation. The chosen card gets the yellow inner edge |
 | `.gantt`, `.g-head`, `.g-phase`, `.g-row`, `.g-task`, `.g-track`, `.g-bar`, `.g-bar.ms` | A simple plan timeline: tasks grouped by phase, each with a tick box, owner and weeks, and a bar across a week grid (`--n` weeks). Checkpoints are yellow diamonds. On phones the bars hide and the weeks show as text |
 | `dialog` with `form` | Edit forms. Bordered like `.panel`. The backdrop is black at 35% opacity, the only colour outside the tokens |
+
+Added in the Cistin redesign (December 2026):
+
+| Class | What it is |
+| --- | --- |
+| `.layout`, `.col`, `.side` | Main column plus a 280–360px side column (used for the coach). One column below 960px, with the side column after the main one |
+| `.head`, `h2.title`, `p.q`, `.crumbs` | Page heading for a record: breadcrumbs, title, the question or summary, and counts (`.nums`) on the right |
+| `.coach`, `.qs` | Coach panel: `--hi` border on `--hi-soft`, question groups in `details`, numbered questions as full-width 44px buttons (the chosen one gets the yellow inner edge), an answer box, and buttons for Claude, copying the prompt for another assistant, and pasting an answer back |
+| `.stagebar` | Five steps in one bordered strip; done steps in ink with a tick, the current step in `--hi` |
+| `.stage`, `.stage.go` | Small pill for an idea’s stage or a decision; yellow once there’s a hypothesis or more |
+| `.tog`, `.tog.on` | Pill toggle (for example Shortlist); ink when on, with `aria-pressed` |
+| `.decide` | A grid of decision buttons, each with a bold name and one-line explanation |
+| `.balance`, `.br`, `.cell`, `.cell.gap` | Layer × horizon grid of counts as buttons; empty cells are dashed in `--warn` on `--hi-soft` |
+| `ul.cover`, `.meter` | Name, bar and counts per row; stacks on phones |
+| `ul.plain`, `ul.ideas`, `.grow` | Ruled lists; idea rows wrap so the stage and toggle drop under the title on phones |
+| `button.dark`, `button.linkish`, `button.small`, `.btnlike`, `.vh` | Ink button for the main assistant action, a button that looks like a link, a compact button, a label styled as a button (for file inputs), visually hidden |
 
 ## Leaving the lab
 

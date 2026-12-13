@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="suggest-url" content="https://github.com/simonorafferty/lab/issues/new">
 <title>Cistin</title>
-<meta name="claude:search" content="Cistin, Irish for kitchen, is a workspace for designing innovation experiments and pilots around Irish land, property and mapping themes. Pick a theme, frame the challenge and compare options, write testable hypotheses, design experiments or pilots with success and stop criteria, and record what was learned. Plain white lab style with yellow highlights, like a lean experiment board or test-and-learn log.">
+<meta name="claude:search" content="Cistin, Irish for kitchen, is a workspace for innovation around Irish land, property and mapping challenges. Frame a challenge with research evidence and coaching questions, find and shortlist ideas, then take each idea through a hypothesis, a safe-to-fail test, a delivery plan and a decision to scale, change course, test again or compost. Includes a portfolio view of balance and gaps. Plain white lab style with yellow highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--quiet:light-dark(#5c5c58,#a8a8a3);
   --plane:light-dark(#d8d8d4,#2c2c2a);--card:light-dark(#ffffff,#222220);--line:light-dark(#b9b9b4,#4a4a46);
-  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
+  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-soft:light-dark(#fffbd6,#2b2814);--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
   --good:light-dark(#2e7d4f,#5fbf86);--mid:light-dark(#b7791f,#e0a84a);--low:light-dark(#b3261e,#ff8a80);
   --warn:light-dark(#8a5a00,#e0b060);--err:light-dark(#a1260d,#ff9b85);
   --radius:8px;--font:"Hanken Grotesk",system-ui,sans-serif;--gutter:max(3vw,16px)}
@@ -81,7 +81,7 @@ th{font-weight:600}
 <a href="../" id="home" class="backlab" hidden>← Córas</a>
 <div class="titlerow"><h1 lang="ga">Cistin</h1><span class="status alpha">Alpha</span><span class="notice">Personal prototype, not an official position</span></div>
 <p class="lede"><span lang="ga">Cistin</span> (“kish-tin”) is where ideas get tried out before anyone builds them. Start with a challenge, weigh up different ways to tackle it, say what you expect to happen, then test it on a small scale and keep a record of what you learn.</p>
-<nav class="tabs" aria-label="Steps" id="tabs"></nav>
+<nav class="tabs" aria-label="Cistin" id="tabs"></nav>
 </header>
 
 <style>
@@ -147,6 +147,75 @@ dialog form{padding:18px 20px;display:grid;gap:12px}
 dialog h2{margin:0;font-size:20px}
 .note{font-size:13px;color:var(--quiet);margin:0}
 footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+</style>
+
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:24px;align-items:start}
+.col{display:grid;gap:20px;align-content:start}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.crumbs{font-size:14px;color:var(--quiet);margin:0 0 6px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 28px;margin:0 0 18px}
+.head>div:first-child{max-width:760px}
+.head .nums{margin:0}.head .nums div{min-width:0}
+h2.title{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600}
+p.q{margin:0;font-size:clamp(16px,1.4vw,18px);line-height:1.45}
+.panel .bar{margin:0 0 6px}.panel .bar h2{margin:0}
+.panel h2 small{font-size:15px;font-weight:400}
+ol.steps{list-style:none;padding:0}ol.steps li{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}ol.steps li:last-child{border-right:0}ol.steps b{display:block;font-size:15px}
+.card .prog{padding:8px 12px;margin:0;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.coach{border:2px solid var(--hi);border-radius:10px;padding:16px 18px;background:var(--hi-soft)}
+.coach h2{margin:0 0 4px;font-size:18px;line-height:1.2}
+.coach details{margin-top:8px}.coach summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.coach summary small{color:var(--quiet);font-weight:400}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:q}
+.qs li{counter-increment:q}
+.qs button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.45;color:var(--ink);min-height:44px}
+.qs button::before{content:counter(q) ". ";color:var(--quiet)}
+.qs button:hover{border-color:var(--line)}
+.qs button.on{border-color:var(--ink);background:var(--card);box-shadow:inset 4px 0 0 var(--hi)}
+.coach label{margin-top:10px}
+button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.linkish{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}
+button.small{min-height:32px;padding:2px 10px;font-size:12.5px}
+.btnlike{display:inline-flex;align-items:center;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input.vh:focus-visible+*,.btnlike:has(+input.vh:focus-visible){outline:3px solid var(--hi);outline-offset:1px}
+.stage{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.stage.go{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}.stage.res{color:var(--quiet)}
+.tog{border-radius:999px;font-size:13px;min-height:36px;white-space:nowrap}.tog.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul.plain{list-style:none;margin:8px 0 0;padding:0}
+ul.plain li{padding:10px 2px;border-top:1px solid var(--line);font-size:14.5px}
+ul.plain li .note{display:block;margin-top:2px}
+ul.ideas li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.grow{flex:1 1 320px}
+ul.ideas .grow .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+h3.sub{font-size:14px;margin:14px 0 0}
+dl.f.wide{grid-template-columns:150px minmax(0,1fr);column-gap:16px}
+@media(max-width:600px){dl.f.wide{grid-template-columns:minmax(0,1fr)}}
+dl.clamp dd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.stagebar{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stagebar li{padding:10px 12px;font-size:14px;font-weight:600;color:var(--quiet);border-right:1px solid var(--line);text-align:center}.stagebar li:last-child{border-right:0}
+.stagebar li.done{color:var(--ink)}.stagebar li.now{background:var(--hi);color:var(--hi-ink)}
+@media(max-width:600px){.stagebar li{font-size:12px;padding:8px 4px}}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.decide button{text-align:left;min-height:56px}.decide .note{display:block}
+.panel.strong{border:2px solid var(--ink)}
+.wait{padding:8px 0;border-top:1px solid var(--line)}.wait:first-of-type{border-top:0}
+.logrow{padding:12px 0;border-top:1px solid var(--line)}
+details.rev{border-top:1px solid var(--line);padding:8px 0}details.rev summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.balance{display:grid;gap:8px;margin-top:12px}
+.br{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:14px}
+.br .ax{text-align:center;font-weight:600}
+.balance .cell{width:100%;min-height:56px;font-size:20px;font-weight:600;line-height:1.1;display:block}
+.balance .cell small{display:block;font-size:11.5px;font-weight:500;color:var(--quiet)}
+.balance .cell.gap{border:2px dashed var(--warn);color:var(--warn);background:var(--hi-soft)}
+.balance .cell.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+ul.cover li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center}
+ul.cover li .note{margin:0}
+.meter{display:block;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:3px;overflow:hidden}.meter span{display:block;height:100%;background:var(--ink)}
+@media(max-width:600px){ul.cover li{grid-template-columns:minmax(0,1fr)}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
 </style>
 
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
@@ -305,8 +374,8 @@ const T0=[
   measure:'Share of sheets needing only minor edits; minutes per sheet including checking, against current manual time.',success:'At least 60% need only minor edits, at under 5 minutes per sheet.',stop:'Most outputs need full rework, or scans are not good enough to read.',timebox:'2 weeks',data:'Scanned legacy map sheets and filed plans (Tailte)',ethics:'Only approved AI tools; no personal data leaves Tailte systems.'},
 ];
 
+
 // ── Model ────────────────────────────────────────────────────────────────
-const EV={o:1,t:2};
 const oid=n=>'OPT-'+String(n).padStart(3,'0');
 const hid=n=>'H-'+String(n).padStart(2,'0');
 const OSTATUSES=['Idea','Shortlisted','Pursuing','Parked'];
@@ -323,42 +392,112 @@ const DEPTHS=[
 const AUDIENCES=['Just me or my team','A service owner','Senior leadership or a funding decision','Policymakers or the public'];
 const TIMES=['A few days','1–2 weeks','About a month','2–3 months','Longer'];
 const HOR=['Now','Next','Future'];
+const LAYERS=['Services and tools','Data and standards','Rules and law','Money and procurement','Governance and relationships'];
+// Which layer of the system each seed idea works on (index into LAYERS).
+const SEEDLAYER={48:0,54:0,69:2,83:0,84:0,88:0,89:1,90:1,91:1,37:1,39:1,85:2,96:1,97:2,98:2,59:0,44:1,43:1,45:1,92:0,93:0,94:1,95:0,4:1,10:1,72:1,73:0,63:0,62:0,6:1,86:4,78:1,9:1,16:1,99:1,100:1,101:1,102:1,66:1,8:3,87:1,68:1,74:1,75:1,76:0,77:4,79:0,80:0,81:0,82:0,19:0,21:4,34:0,35:4};
+const STAGES=['Idea','Hypothesis','Test','Plan','Learning'];
+const DECISIONS=[{v:'Scale',d:'Make the case to scale'},{v:'Change course',d:'Change the idea and test again'},{v:'Test again',d:'Same idea, a bigger or better test'},{v:'Compost',d:'Stop, keep the lessons, free the budget'}];
+const EVKINDS=['Research paper','Notes','Slide deck','Data','Web page','Other'];
+const LINKTYPES=['Overlap','Shared infrastructure','Depends on','Coalition'];
+const QUIET=90;
+const QSTAGES={frame:'Frame the challenge',ideas:'Find ideas',test:'Design the test',portfolio:'Review the portfolio',learning:'Learning and exits'};
+// Coach question bank: [number, stage, group, short name, question]. Add or change questions on the Questions page.
+const Q0=[
+[1,'frame','Reframing and root causes','The symptom vs. the system','If we fixed this tomorrow, what rule, contract or incentive would bring it back next year?'],
+[2,'frame','Reframing and root causes','Invisible infrastructure','Which contracts, data standards, legal definitions or governance keep things as they are?'],
+[3,'frame','Reframing and root causes','Who carries the cost','Who pays when this goes wrong, and are they in the room?'],
+[4,'frame','Reframing and root causes','Challenge inversion','Forget making it 20% faster. What if this process didn’t need to exist?'],
+[5,'frame','Reframing and root causes','Boundary testing','Have we drawn the edges of this challenge to suit the organisation, or the people who live with it?'],
+[6,'frame','Mental models and habits','Sacred cows','Which ‘hard’ legal or technical constraint is really a habit, an assumption or a fear of pushback?'],
+[7,'frame','Mental models and habits','Power and permission','Who could quietly block this, and what would they need to feel safe letting us try?'],
+[8,'frame','Mental models and habits','Relational friction','Did past attempts stall on skills, or on trust and shared language between teams?'],
+[9,'frame','Mental models and habits','The cost of inaction','What is the risk of carrying on as we are, and are we counting it?'],
+[10,'ideas','Generating and diverging','Portfolio balance (OPSI facets)','Most ideas improve what we already do. Add one that adapts to a change happening now, and one that anticipates a shift five years out.'],
+[11,'ideas','Generating and diverging','Edge cases','Design for the person who struggles most with the current system. What changes for everyone else?'],
+[12,'ideas','Generating and diverging','Positive deviance','Who is already solving part of this with workarounds or unofficial fixes?'],
+[13,'ideas','Generating and diverging','Constraint removal','With 80% less budget, or a working version due Friday, what would we protect?'],
+[14,'ideas','Generating and diverging','Second-order effects','If this works at scale, who could it leave worse off?'],
+[15,'test','Designing safe-to-fail experiments','The riskiest assumption','Which single assumption, if wrong, brings the whole idea down?'],
+[16,'test','Designing safe-to-fail experiments','Minimum viable evidence','What can we do in the next 14 days to see what people actually do, not just what they say?'],
+[17,'test','Designing safe-to-fail experiments','De-risking governance','What sandbox or temporary exemption would let us test this legally and ethically now?'],
+[18,'test','Designing safe-to-fail experiments','Kill criteria','What result will tell us to stop or change course? Agree it before we start.'],
+[19,'test','Designing safe-to-fail experiments','Learning capture','If this fails completely, what must we record now so we still learn from it?'],
+[20,'portfolio','Balance and coverage','Horizon and facet spread','How much of our slate just tunes today’s work, and how much adapts or anticipates?'],
+[21,'portfolio','Balance and coverage','Leverage points','Are all our bets on apps and campaigns, or do some target procurement, legal definitions, financing and governance?'],
+[22,'portfolio','Balance and coverage','Risk appetite','If 90% of our projects succeed, are we taking enough real risk?'],
+[23,'portfolio','Balance and coverage','Blind spots','Which group, place or root cause has no experiment at all?'],
+[24,'portfolio','Links and shared foundations','Duplication and conflict','Where are two teams solving the same problem, or undoing each other’s work?'],
+[25,'portfolio','Links and shared foundations','Shared infrastructure','What one shared capability, such as a data standard, a trust network or a regulatory sandbox, would speed up five other bets?'],
+[26,'portfolio','Links and shared foundations','Relational bridges','Which projects need unusual coalitions to work, and are we coaching those relationships, not just the deliverables?'],
+[27,'portfolio','Links and shared foundations','Value stacking','Can one investment deliver several kinds of value at once, such as lower carbon, better health and lower costs?'],
+[28,'learning','Sense-making and exit rules','Collective intelligence','When do project leads meet to ask what we are learning together about how the system is shifting?'],
+[29,'learning','Sense-making and exit rules','Zombie projects','Which projects survive on sponsorship or sunk cost rather than fresh evidence?'],
+[30,'learning','Sense-making and exit rules','Scale or compost','When a test ends, can we compost it (keep the lessons, thank the team, free the budget) as well as scale it?'],
+[31,'learning','Sense-making and exit rules','Adaptive rebalancing','What outside signal, like a new regulation or a shock, would make us pause 30% of the portfolio and back something else?'],
+];
 function seed(){
   const opts=O0.map(([n,theme,title,summary,horizon,status,value,feas,evid,notes,links])=>({id:oid(n),theme,title,summary,horizon,status,value,feas,evid,notes,links}));
   const hyps=H0.map(([n,theme,status,statement,os,believe,who,outcome,signal,importance,evidence])=>({id:hid(n),theme,status,statement,options:os.map(oid),believe,who,outcome,signal,importance,evidence,notes:''}));
-  return {themes:TH0.map(t=>({...t})),opts,hyps,tests:T0.map(t=>({result:'',learned:'',next:'',...t}))};
+  return {themes:TH0.map(t=>({...t})),opts,hyps,tests:T0.map(t=>({result:'',learned:'',next:'',...t})),
+    evs:[],qs:Q0.map(([n,stage,group,name,q])=>({id:'Q-'+String(n).padStart(2,'0'),stage,group,name,q})),links:[],reviews:[],coach:[]};
 }
 // Earlier versions seeded more items. Saved changes to items that have since been retired are ignored.
-const RETIRED=id=>{const m=id.match(/^(OPT|H)-(\d+)$/);if(!m)return false;const n=+m[2];return m[1]==='OPT'?n<=82&&!O0.some(o=>o[0]===n):n<=98&&!H0.some(h=>h[0]===n)};
+const RETIRED=id=>{const m=String(id).match(/^(OPT|H)-(\d+)$/);if(!m)return false;const n=+m[2];return m[1]==='OPT'?n<=82&&!O0.some(o=>o[0]===n):n<=98&&!H0.some(h=>h[0]===n)};
 let S=seed();
 let edits={};
-const KIND={theme:'themes',opt:'opts',hyp:'hyps',test:'tests'};
+const KIND={theme:'themes',opt:'opts',hyp:'hyps',test:'tests',ev:'evs',q:'qs',link:'links',review:'reviews',coach:'coach'};
 function applyEdits(){
   S=seed();
   for(const [k,v] of Object.entries(edits)){
-    const kind=k.split('~')[0],list=S[KIND[kind]];if(!list||(kind!=='test'&&kind!=='theme'&&RETIRED(v.id)))continue;
+    const kind=k.split('~')[0],list=S[KIND[kind]];if(!list||!v||(kind!=='test'&&kind!=='theme'&&RETIRED(v.id)))continue;
     const i=list.findIndex(x=>x.id===v.id);
     if(v._del){if(i>=0)list.splice(i,1)}else if(i>=0)list[i]=v;else list.push(v);
   }
-  for(const o of S.opts){if(o.links==null)o.links='';if(o.notes==null)o.notes=''}
+  for(const o of S.opts){
+    if(o.links==null)o.links='';if(o.notes==null)o.notes='';
+    if(o.short==null)o.short=o.status==='Shortlisted'||o.status==='Pursuing';
+    if(!LAYERS.includes(o.layer))o.layer=LAYERS[SEEDLAYER[+o.id.slice(4)]??0];
+    if(!HOR.includes(o.horizon))o.horizon='Now';
+  }
+  for(const h of S.hyps)if(!Array.isArray(h.options))h.options=[];
 }
 const themeOf=id=>S.themes.find(t=>t.id===id)||{name:id};
 const opt=id=>S.opts.find(o=>o.id===id);
 const hyp=id=>S.hyps.find(h=>h.id===id);
-const nextId=(list,p,w)=>p+String(Math.max(0,...list.map(x=>+x.id.split('-')[1]||0))+1).padStart(w,'0');
-const score=o=>o.value+o.feas+o.evid;
+const testById=id=>S.tests.find(t=>t.id===id);
+const nextId=(list,p,w)=>p+String(Math.max(0,...list.map(x=>+String(x.id).split('-')[1]||0))+1).padStart(w,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysSince=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');if(!m)return null;return Math.floor((Date.now()-new Date(+m[1],+m[2]-1,+m[3]).getTime())/864e5)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:''};
+const hypsOf=o=>S.hyps.filter(h=>h.options.includes(o.id));
+const testsOf=o=>{const hs=hypsOf(o).map(h=>h.id);return S.tests.filter(t=>hs.includes(t.hyp))};
+const ideaOfTest=t=>{const h=hyp(t.hyp);return h&&h.options.map(opt).find(Boolean)};
+const finished=t=>t.status==='Done'||t.status==='Stopped';
+function stageOf(o){
+  const ts=testsOf(o);
+  if(ts.some(t=>finished(t)||t.decision))return 'Learning';
+  if(ts.some(t=>t.plan&&t.plan.tasks&&t.plan.tasks.length))return 'Plan';
+  if(ts.length)return 'Test';
+  if(hypsOf(o).length)return 'Hypothesis';
+  return 'Idea';
+}
+const lastActivity=o=>[o.updated,...hypsOf(o).map(h=>h.updated),...testsOf(o).map(t=>t.updated)].filter(Boolean).sort().pop()||'';
+const quietIdeas=()=>S.opts.filter(o=>o.short&&!o.composted&&(daysSince(lastActivity(o))??0)>=QUIET);
 const newHyp=(o,x)=>({id:nextId(S.hyps,'H-',2),theme:o.theme,status:'Open',statement:String(x.statement||x.outcome||'Untitled hypothesis'),believe:String(x.believe||''),who:String(x.who||''),outcome:String(x.outcome||''),signal:String(x.signal||''),options:[o.id],importance:0,evidence:1,notes:x.assumption?'Tests the assumption: '+x.assumption:''});
 const parseLinks=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('|');const url=(i>=0?l.slice(i+1):l).trim(),label=(i>=0?l.slice(0,i):'').trim();return {url,label:label||url.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'')}}).filter(x=>/^https:\/\/[^\s]+$/.test(x.url));
 const linkList=t=>{const ls=parseLinks(t);return ls.length?`<ul class="links">${ls.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ul>`:''};
-
+const safeUrl=u=>/^https:\/\/[^\s]+$/.test(String(u||'').trim())?String(u).trim():'';
+const coachOf=key=>S.coach.find(c=>c.id===key)||{id:key,answers:{},notes:''};
 
 // ── Saving: Claude storage when inside Claude, this browser otherwise ─────
 let db=null,mode='none';
 const saveEl=document.getElementById('save');
 function setSave(t){saveEl.textContent=t}
 function loadLocal(){try{edits=JSON.parse(localStorage.getItem('cistin:edits')||localStorage.getItem('innovation-lab:edits')||'{}');mode='local';setSave('Changes saved in this browser')}catch{mode='none';setSave('Changes are not saved')}}
-function persist(kind,obj){
-  const key=kind+'~'+obj.id;edits[key]=obj;applyEdits();render();
+function persist(kind,obj,quiet){
+  if(!obj._del&&(kind==='opt'||kind==='hyp'||kind==='test'))obj={...obj,updated:today()};
+  const key=kind+'~'+obj.id;edits[key]=obj;applyEdits();if(!quiet)render();
   if(mode==='db'){setSave('Saving…');db.doc('items/'+key).set({k:key,v:JSON.stringify(obj)}).then(()=>setSave('Saved to Claude')).catch(()=>setSave('Could not save: try again'))}
   else if(mode==='local'){try{localStorage.setItem('cistin:edits',JSON.stringify(edits));setSave('Changes saved in this browser')}catch{setSave('Changes are not saved')}}
 }
@@ -378,12 +517,14 @@ if(IN_CLAUDE){
   claude.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
 }else{document.getElementById('home').hidden=false;loadLocal();applyEdits()}
 
-// ── Claude helpers ───────────────────────────────────────────────────────
+// ── Claude and other assistants ──────────────────────────────────────────
 const CONTEXT='You are helping design innovation work for Tailte Éireann, Ireland’s land registration, valuation and mapping authority (formed 2023 from PRAI, OSi and the Valuation Office). Ground everything in real Irish datasets, services and policy problems. Be specific and concise. Use Irish/UK spelling.';
+const COPYTAIL='\n\nReply with JSON only. If you can’t, answer under the same headings in plain text.';
 const helperState={};
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{return false}}
 async function ask(key,prompt,onOk,opts){
   if(!sample){
-    try{await navigator.clipboard.writeText(CONTEXT+'\n\n'+prompt);helperState[key]={msg:'Prompt copied. Paste it into Claude with the lab skill.'}}catch{helperState[key]={msg:'Claude isn’t available here, and the prompt couldn’t be copied.'}}
+    helperState[key]={msg:await copyText(CONTEXT+'\n\n'+prompt+COPYTAIL)?'Claude isn’t available here, so the prompt was copied. Paste it into Copilot, Claude or another assistant, then use “Paste its answer back”.':'Claude isn’t available here, and the prompt couldn’t be copied.'};
     render();return;
   }
   helperState[key]={busy:true};render();
@@ -392,145 +533,302 @@ async function ask(key,prompt,onOk,opts){
   render();
 }
 const helperBtn=(key,label,act,extra='')=>{const h=helperState[key]||{};return `<button type="button" data-act="${act}" ${extra} ${h.busy?'disabled':''}>✦ ${h.busy?'Thinking…':esc(label)}</button>`};
-const helperMsg=key=>{const h=helperState[key];return h&&h.msg?`<p class="note">${esc(h.msg)}</p>`:''};
+const helperMsg=key=>{const h=helperState[key];return h&&h.msg?`<p class="note" role="status">${esc(h.msg)}</p>`:h&&h.busy?`<p class="note" role="status">✦ Working on it. This can take a minute.</p>`:''};
+const arr=x=>Array.isArray(x)?x:[];
+const str=x=>x==null?'':typeof x==='string'?x:Array.isArray(x)?x.map(str).join('; '):typeof x==='object'?Object.values(x).map(str).join('; '):String(x);
+
+// What each coach panel asks an assistant. The same prompt goes to Claude here, or is copied for Copilot or another assistant.
+function answersText(key){const c=coachOf(key);return S.qs.filter(q=>c.answers&&c.answers[q.id]).map(q=>`- ${q.name}: ${q.q}\n  Answer: ${c.answers[q.id]}`).join('\n')+(c.notes?`\n- Notes from another assistant: ${c.notes}`:'')||'- none yet'}
+function evidenceText(tid){
+  let left=12000;
+  return S.evs.filter(e=>e.theme===tid).map(e=>{const body=(e.summary?'Summary: '+e.summary:'')+(e.text?'\nKey passages: '+e.text.slice(0,Math.max(0,Math.min(3000,left))):'');left-=Math.min(3000,(e.text||'').length);return `- ${e.title} (${e.kind}${e.url?', '+e.url:''})\n  ${body.replace(/\n/g,'\n  ')}`}).join('\n')||'- none added yet';
+}
+const frameText=t=>`CHALLENGE: ${t.name}\nHow might we: ${t.challenge}\nProblem: ${t.problem||'not written'}\nWho it affects: ${t.who||'not written'}\nWhat happens now: ${t.now||'not written'}\nConstraints: ${t.limits||'not written'}`;
+function balanceNote(){const a=S.opts.filter(o=>!o.composted),c=l=>a.filter(o=>o.layer===l).length;return LAYERS.map(l=>l+': '+c(l)).join(', ')+'; horizons: '+HOR.map(h=>h+' '+a.filter(o=>o.horizon===h).length).join(', ')}
+const PROMPTS={
+  'coach-frame':v=>{const t=themeOf(v);return `Draft a sharper framing for this challenge, using the coach answers and the evidence.
+
+${frameText(t)}
+
+COACH ANSWERS
+${answersText('theme-'+v)}
+
+EVIDENCE (papers, notes and slides the team added)
+${evidenceText(v)}
+
+Look past symptoms to the rules, contracts, data standards and incentives that keep the problem in place (the invisible infrastructure). Name who carries the cost. Keep it plain and specific to Ireland, and mark anything you are unsure of “to check”.
+Return {"challenge" (one “How might we…” question),"problem","who","now","limits"}: two to four plain sentences each, except the challenge.`},
+  'suggest-opts':v=>ideasPrompt(v,false),
+  'suggest-ev':v=>ideasPrompt(v,true),
+  'coach-test':v=>{const o=opt(v),t=themeOf(o.theme),hs=hypsOf(o),ts=testsOf(o);return `Help design a safe-to-fail test for this idea.
+
+${frameText(t)}
+
+IDEA ${o.id}: ${o.title}
+What it is: ${o.summary}
+Sources and notes: ${o.notes||'none'}
+Hypotheses: ${hs.map(h=>`${h.id} ${h.statement}${h.signal?' (we’ll know when '+h.signal+')':''}`).join('; ')||'none yet'}
+Tests so far: ${ts.map(x=>`${x.title} (${x.type}, ${x.status})`).join('; ')||'none'}
+
+COACH ANSWERS
+${answersText('idea-'+v)}
+
+Return {"assumption" (the single assumption that, if wrong, sinks the idea),"evidence" (the smallest action in the next 14 days that shows what people actually do, not what they say),"sandbox" (a sandbox or temporary exemption that would let it be tested legally and ethically now, or “none needed”),"kill" (the result that would make us stop or change course),"capture" (what to record now so we learn even if it fails)}. One or two plain sentences each.`},
+  'coach-portfolio':()=>`Review this innovation portfolio as a whole.
+
+IDEAS (id | challenge | layer of the system | horizon | stage | shortlisted)
+${S.opts.filter(o=>!o.composted).map(o=>`${o.id} | ${themeOf(o.theme).name} | ${o.layer} | ${o.horizon} | ${stageOf(o)} | ${o.short?'yes':'no'} | ${o.title}`).join('\n')}
+
+KNOWN LINKS BETWEEN IDEAS
+${S.links.map(l=>`${l.a} ${l.type} ${l.b}${l.note?': '+l.note:''}`).join('\n')||'none'}
+
+COACH ANSWERS
+${answersText('portfolio')}
+
+Look at balance across layers and horizons, challenges with no tested ideas, ideas that overlap or could share infrastructure, and groups, places or root causes nobody is working on.
+Return {"observations":["3 to 5 short points"],"gaps":["2 to 4 gaps worth an idea"],"links":[{"a" (idea id),"b" (idea id),"type" (one of ${LINKTYPES.join(', ')}),"note" (one sentence)}]}. Use only idea ids from the list.`,
+  'coach-learning':()=>`Help a team of project leads review what they are learning across their experiments.
+
+DECISIONS AND RESULTS
+${S.tests.filter(t=>finished(t)||t.decision).map(t=>`- ${t.title} (idea: ${ideaOfTest(t)?.title||'none'}): result ${t.result||'not recorded'}; learned: ${t.learned||'not recorded'}; decision: ${t.decision||'waiting'}${t.next?'; next: '+t.next:''}`).join('\n')||'- none yet'}
+
+SHORTLISTED IDEAS WITH NO NEW EVIDENCE FOR ${QUIET} DAYS
+${quietIdeas().map(o=>'- '+o.title).join('\n')||'- none'}
+
+PORTFOLIO BALANCE: ${balanceNote()}
+
+COACH ANSWERS
+${answersText('learning')}
+
+Return {"learning" (patterns across tests: what keeps working, what keeps failing),"shifting" (signals that the wider system is changing),"change" (ideas to pause, back or compost, and why)}. Two to four plain sentences each.`,
+};
+function ideasPrompt(v,fromEv){const t=themeOf(v);return `Suggest 4 new, distinct ideas for tackling this challenge, from a small fix to a redesign.${fromEv?' Base every idea on the evidence below, and in "notes" say which evidence item it comes from.':''}
+
+${frameText(t)}
+
+EXISTING IDEAS: ${S.opts.filter(o=>o.theme===v).map(o=>o.title).join('; ')||'none'}
+PORTFOLIO BALANCE (all challenges): ${balanceNote()}
+
+COACH ANSWERS
+${answersText('theme-'+v)}
+${answersText('ideas-'+v)}
+
+EVIDENCE
+${evidenceText(v)}
+
+Lean towards innovative ideas. Where a proven tool from another government fits (UK i.AI, Singapore Open Government Products, Estonia, Netherlands Kadaster and similar), say so in "notes". Include at least one idea that works on rules, money or governance rather than a new service, and one for the Future horizon. Give each a starter hypothesis that tests its riskiest assumption.
+Return {"options":[{"title","summary","horizon" (Now, Next or Future),"layer" (one of ${LAYERS.join(', ')}),"notes","hypothesis":{"statement","believe","who","outcome","signal" (a measure with a threshold)}}]}.`}
+const HK={'coach-frame':v=>'fr-'+v,'suggest-opts':v=>'opts-'+v,'suggest-ev':v=>'opts-'+v,'coach-test':v=>'ct-'+v,'coach-portfolio':()=>'pf','coach-learning':()=>'lr'};
 
 // ── Routing ──────────────────────────────────────────────────────────────
-const VIEWS=[['themes','Themes'],['frame','Frame options'],['hypotheses','Hypotheses'],['tests','Experiments and pilots'],['learning','Learning']];
-let route={view:'themes',arg:''};
-let theme='citizen',hfilter='citizen',tfilter='citizen',open=null;
+let route={view:'challenges',arg:''};
+let theme='citizen',open=null,lastView='';
+const UI={frameAll:{},ideaFilter:'All',coachSel:{},F:{short:false,theme:'',layer:'',stage:'',hor:''},logFilter:'All'};
 function parse(){
-  const h=decodeURIComponent(location.hash.slice(1));
-  let m;
-  if(m=h.match(/^frame-([a-z]+)$/)){if(theme!==m[1])hfilter=tfilter=m[1];theme=m[1];route={view:'frame'}}
-  else if(m=h.match(/^opt-(OPT-\d+)$/)){const o=opt(m[1]);if(o){theme=o.theme;hfilter=tfilter=o.theme}open=m[1];route={view:'frame'}}
-  else if(m=h.match(/^hyp-(H-\d+)$/)){open=m[1];route={view:'hypotheses'};const x=hyp(m[1]);if(x&&hfilter!=='all'&&hfilter!==x.theme){hfilter=tfilter=theme=x.theme}}
-  else if(m=h.match(/^test-(T-\d+)$/)){open=m[1];route={view:'tests'};const x=hyp((S.tests.find(t=>t.id===m[1])||{}).hyp);if(x&&tfilter!=='all'&&tfilter!==x.theme){hfilter=tfilter=theme=x.theme}}
-  else route={view:VIEWS.some(v=>v[0]===h)?h:'themes'};
+  const h=decodeURIComponent(location.hash.slice(1));let m;
+  if(m=h.match(/^(?:challenge|frame)-([a-z0-9-]+)$/))route={view:'challenge',arg:m[1]};
+  else if(m=h.match(/^(?:idea|opt)-(OPT-\d+)$/))route={view:'idea',arg:m[1]};
+  else if(m=h.match(/^hyp-(H-\d+)$/)){const x=hyp(m[1]),o=x&&x.options.map(opt).find(Boolean);route=o?{view:'idea',arg:o.id,focus:'i-'+m[1]}:{view:'ideas'}}
+  else if(m=h.match(/^test-(T-\d+)$/)){const t=testById(m[1]),o=t&&ideaOfTest(t);route=o?{view:'idea',arg:o.id,focus:'i-'+m[1]}:{view:'learning'}}
+  else if(['ideas','hypotheses','tests'].includes(h))route={view:'ideas'};
+  else if(h==='learning'||h==='questions')route={view:h};
+  else route={view:'challenges'};
+  if(route.view==='challenge')theme=route.arg;
+  if(route.view==='idea'&&opt(route.arg))theme=opt(route.arg).theme;
 }
 function go(hash){if(location.hash.slice(1)===hash){parse();render()}else location.hash=hash}
-addEventListener('hashchange',()=>{parse();render();const el=open&&document.getElementById('i-'+open);if(el)el.scrollIntoView({block:'nearest'})});
+addEventListener('hashchange',()=>{parse();render()});
 
-// ── Views ────────────────────────────────────────────────────────────────
+// ── Shared pieces ────────────────────────────────────────────────────────
 const main=document.getElementById('main');
 function tabs(){
-  const n={frame:S.opts.length,hypotheses:S.hyps.length,tests:S.tests.length,learning:S.tests.filter(t=>t.status==='Done').length};
-  document.getElementById('tabs').innerHTML=VIEWS.map(([id,l],i)=>`<a href="#${id==='frame'?'frame-'+theme:id}" ${route.view===id?'aria-current="page"':''}>${i+1}. ${l}${n[id]!=null?`<small>${n[id]}</small>`:''}</a>`).join('');
+  const v=route.view,cur=v==='ideas'?'ideas':v==='learning'?'learning':v==='questions'?'':'challenges';
+  const n={ideas:S.opts.filter(o=>!o.composted).length,learning:S.tests.filter(t=>t.decision).length};
+  document.getElementById('tabs').innerHTML=[['challenges','Challenges'],['ideas','All ideas'],['learning','Learning']].map(([id,l])=>`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${l}${n[id]!=null?`<small>${n[id]}</small>`:''}</a>`).join('');
 }
-const hstatus=s=>`<span class="badge ${s==='Open'||s==='Testable'?'res':'open'}">${esc(s)}</span>`;
+const crumbs=parts=>`<p class="crumbs">${parts.map(([l,h])=>h?`<a href="#${h}">${esc(l)}</a>`:esc(l)).join(' / ')}</p>`;
+const stageChip=s=>`<span class="stage ${s==='Idea'?'':s==='Composted'?'res':'go'}">${esc(s)}</span>`;
+const shortBtn=o=>`<button type="button" class="tog ${o.short?'on':''}" data-act="short" data-v="${o.id}" aria-pressed="${!!o.short}">${o.short?'✓ Shortlisted':'Shortlist'}</button>`;
+const nums=list=>`<div class="nums">${list.map(([n,l])=>`<div><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 const rdot=r=>r==='Supported'?'good':r==='Refuted'?'low':'mid';
-const themeChips=(cur,act,all=true)=>`<div class="chips" role="group" aria-label="Theme">${[...(all?[['all','All themes']]:[]),...S.themes.map(t=>[t.id,t.name])].map(([id,l])=>`<button type="button" data-act="${act}" data-v="${id}" class="${cur===id?'on':''}" aria-pressed="${cur===id}">${esc(l)}</button>`).join('')}</div>`;
-
-function vThemes(){
-  const done=S.tests.filter(t=>t.status==='Done');
-  return `<div class="steps">${[['Theme','Start from a challenge'],['Frame options','Compare ways forward'],['Hypotheses','Say what you believe and how you’d know'],['Experiments and pilots','Design the smallest test'],['Plan','Tasks, owners and go/stop checkpoints'],['Learning','Record what happened']].map(([a,b])=>`<div><b>${a}</b><span class="weak">${b}</span></div>`).join('')}</div>
-<div class="nums"><div><b>${S.themes.length}</b><span>themes</span></div><div><b>${S.opts.length}</b><span>options</span></div><div><b>${S.hyps.length}</b><span>hypotheses</span></div><div><b>${S.tests.length}</b><span>tests designed</span></div><div><b>${done.length}</b><span>learnings</span></div></div>
-<div class="grid">${S.themes.map(t=>{
-  const o=S.opts.filter(x=>x.theme===t.id),h=S.hyps.filter(x=>x.theme===t.id),ts=S.tests.filter(x=>hyp(x.hyp)?.theme===t.id);
-  return `<article class="card link" data-act="theme" data-v="${t.id}"><div class="domain">${t.problem?'Framed':'Not framed yet'}</div>
-<h3><a href="#frame-${t.id}">${esc(t.name)}</a></h3><p class="sum">${esc(t.challenge)}</p>
-<div class="pipe"><div><b>${o.length}</b><span>options</span></div><div><b>${h.length}</b><span>hypotheses</span></div><div><b>${ts.length}</b><span>tests</span></div><div><b>${ts.filter(x=>x.status==='Done').length}</b><span>learned</span></div></div></article>`}).join('')}</div>`;
+function coachPanel(stage,key,title,intro,act,label,v){
+  const qs=S.qs.filter(q=>q.stage===stage),groups=[...new Set(qs.map(q=>q.group))],c=coachOf(key);
+  const sel=qs.find(q=>q.id===UI.coachSel[key])||qs[0],hk=HK[act](v);
+  return `<section class="coach" aria-labelledby="c-${esc(key)}"><h2 id="c-${esc(key)}">${esc(title)}</h2>${intro?`<p class="note">${esc(intro)}</p>`:''}
+${groups.map((g,i)=>{const gq=qs.filter(q=>q.group===g);return `<details ${i===0||gq.includes(sel)?'open':''}><summary>${esc(g)} <small>${gq.length}</small></summary><ol class="qs">${gq.map(q=>`<li><button type="button" class="${q===sel?'on':''}" data-act="q-pick" data-k="${esc(key)}" data-v="${esc(q.id)}" aria-pressed="${q===sel}"><b>${esc(q.name)}.</b> ${esc(q.q)}${c.answers&&c.answers[q.id]?' <span class="tag">Answered</span>':''}</button></li>`).join('')}</ol></details>`}).join('')||'<p class="note">No questions for this step yet.</p>'}
+${sel?`<label for="a-${esc(key)}">Your answer: ${esc(sel.name)}</label><textarea id="a-${esc(key)}" rows="3" data-coach="${esc(key)}" data-q="${esc(sel.id)}">${esc((c.answers||{})[sel.id]||'')}</textarea><div class="row" style="margin-top:6px"><button type="button" data-act="q-save" data-k="${esc(key)}">Save answer</button></div>`:''}
+${c.notes?`<details><summary>Notes from another assistant</summary><p class="note" style="white-space:pre-wrap">${esc(c.notes)}</p></details>`:''}
+${helperMsg(hk)}
+<div class="row" style="margin-top:10px">${helperBtn(hk,label,'run',`data-p="${act}" data-v="${esc(v||'')}" class="dark"`)}<button type="button" data-act="copy-prompt" data-p="${act}" data-v="${esc(v||'')}">Copy prompt for Copilot or another assistant</button></div>
+<p class="note" style="margin-top:8px">Used another assistant? <button type="button" class="linkish" data-act="paste-back" data-p="${act}" data-v="${esc(v||'')}" data-k="${esc(key)}">Paste its answer back</button></p>
+<p class="note" style="margin-top:4px"><button type="button" class="linkish" data-act="q-add" data-v="${stage}">Add your own question</button> · <a href="#questions">Edit the question bank</a></p></section>`;
 }
+const layout=(left,right)=>`<div class="layout"><div class="col">${left}</div><aside class="col side" aria-label="Coach">${right}</aside></div>`;
 
-function vFrame(){
-  const t=themeOf(theme);if(!t.id){theme='citizen';return vFrame()}
-  const os=S.opts.filter(o=>o.theme===theme).sort((a,b)=>(b.status==='Pursuing')-(a.status==='Pursuing')||score(b)-score(a));
-  const hs=helperState['opts-'+theme];
-  return `<div class="bar">${themeChips(theme,'frame',false)}</div>
-<div class="two"><section class="panel" aria-labelledby="fh"><h2 id="fh">${esc(t.name)}</h2>
-<dl class="f"><dt>Challenge</dt><dd>${esc(t.challenge)}</dd>
-${[['problem','Problem'],['who','Who it affects'],['now','What happens now'],['limits','Constraints']].map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="weak">Not written yet</span>'}</dd>`).join('')}</dl>
-${(()=>{const fr=helperState['fr-'+theme]&&helperState['fr-'+theme].res;return helperMsg('fr-'+theme)+(fr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f">${[['problem','Problem'],['who','Who it affects'],['now','What happens now'],['limits','Constraints']].map(([k,l])=>`<dt>${l}</dt><dd>${esc(fr[k])}</dd>`).join('')}</dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-frame">Use this</button></div></div>`:'')})()}
-<div class="row" style="margin-top:12px"><button type="button" data-act="edit-theme">Edit framing</button>${t.problem?'':helperBtn('fr-'+theme,'Draft framing','draft-frame')}</div></section>
-<section aria-labelledby="oh"><div class="bar"><h2 class="sec" id="oh" style="margin:0">Options <span class="weak" style="font-size:15px">${os.length} · highest score first</span></h2>
-<div class="row"><button type="button" class="on" data-act="add-opt">Add option</button>${helperBtn('opts-'+theme,'Suggest options','suggest-opts')}</div></div>
-${helperMsg('opts-'+theme)}
-${hs&&hs.res&&Array.isArray(hs.res.options)?hs.res.options.map((s,i)=>`<div class="sugg"><span class="tag">Suggested</span> <b>${esc(s.title)}</b> <span class="badge res">${esc(s.horizon||'Now')}</span><p style="margin:6px 0">${esc(s.summary)}</p>${s.hypothesis&&s.hypothesis.statement?`<p class="note" style="margin:0 0 6px">Starter hypothesis: ${esc(s.hypothesis.statement)}</p>`:''}<div class="row"><button type="button" data-act="take-opt" data-v="${i}">Add this option${s.hypothesis&&s.hypothesis.statement?' and hypothesis':''}</button></div></div>`).join(''):''}
-<p class="note" style="margin-bottom:10px">Score each option 1–3 on value, feasibility and strength of evidence. Then choose which to pursue.</p>
-${os.map(vOpt).join('')||'<p class="weak">No options yet. Add one, or ask Claude to suggest some.</p>'}</section></div>`;
-}
-const scale=(o,k,l)=>`<div><label>${l}</label><div class="chips" role="group" aria-label="${l}">${[1,2,3].map(v=>`<button type="button" data-act="score" data-id="${o.id}" data-k="${k}" data-v="${v}" class="${o[k]===v?'on':''}" aria-pressed="${o[k]===v}">${v}</button>`).join('')}</div></div>`;
-function vOpt(o){
-  const sel=open===o.id,hs=S.hyps.filter(h=>h.options.includes(o.id));
-  return `<article class="item ${sel?'sel':''}" id="i-${o.id}"><div class="top" data-act="toggle" data-v="${o.id}" data-h="opt-${o.id}">
-<span class="id">${esc(o.id)}</span><div style="flex:1"><h3>${esc(o.title)}</h3><div class="meta"><span class="${o.status==='Pursuing'?'tag':'badge '+(o.status==='Parked'?'res':'open')}">${esc(o.status)}</span><span>${esc(o.horizon)}</span><span>Score <b>${score(o)}</b>/9</span><span>${hs.length} hypothes${hs.length===1?'is':'es'}</span>${parseLinks(o.links).length?`<span>${parseLinks(o.links).length} link${parseLinks(o.links).length===1?'':'s'}</span>`:''}</div></div></div>
-${sel?`<div class="body"><p style="margin:0 0 8px">${esc(o.summary)}</p>
-<div class="score">${scale(o,'value','Value')}${scale(o,'feas','Feasibility')}${scale(o,'evid','Evidence')}<div><label>Total</label><span class="total">${score(o)}/9</span></div></div>
-<p class="note">Value: 1 nice to have, 3 a big public benefit · Feasibility: 1 major data or legal blockers, 3 doable in weeks · Evidence: 1 a hunch, 3 proven elsewhere or in the data.</p>
-<div class="row" style="margin:10px 0"><label for="os-${o.id}" style="margin:0">Status</label><select id="os-${o.id}" data-act="ostatus" data-id="${o.id}" style="width:auto">${OSTATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
-<div><b style="font-size:14px">Hypotheses from this option</b>${hs.length?`<ul style="margin:6px 0;padding-left:18px">${hs.map(h=>`<li><a href="#hyp-${h.id}">${esc(h.id)}</a> ${esc(h.statement)}</li>`).join('')}</ul>`:'<p class="note">None yet. Ask Claude to suggest some, or add your own.</p>'}
-${helperMsg('sh-'+o.id)}${(()=>{const r=helperState['sh-'+o.id]&&helperState['sh-'+o.id].res;return r&&Array.isArray(r.hypotheses)?r.hypotheses.map((x,i)=>`<div class="sugg"><span class="tag">Suggested</span>${x.assumption?` <span class="weak">Tests: ${esc(x.assumption)}</span>`:''}<p style="margin:6px 0"><b>${esc(x.statement)}</b></p><dl class="f"><dt>We believe</dt><dd>${esc(x.believe)}</dd><dt>for</dt><dd>${esc(x.who)}</dd><dt>will lead to</dt><dd>${esc(x.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(x.signal)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-hyp" data-v="${o.id}" data-i="${i}">Use this</button></div></div>`).join(''):''})()}</div>
-<div style="margin-top:8px"><b style="font-size:14px">Sources and notes</b>${o.notes?`<p style="margin:4px 0;white-space:pre-wrap;font-size:14px">${esc(o.notes)}</p>`:'<p class="note">None yet. Use Edit to note where the idea came from or similar work elsewhere.</p>'}</div>
-<div style="margin-top:8px"><b style="font-size:14px">Links to examples</b>${linkList(o.links)||'<p class="note">None yet.</p>'}</div>
-<div class="row" style="margin-top:10px">${helperBtn('sh-'+o.id,'Suggest hypotheses','suggest-hyps',`data-v="${o.id}"`)}<button type="button" class="${hs.length?'on':''}" data-act="add-hyp" data-v="${o.id}">Add a hypothesis</button><button type="button" data-act="edit-opt" data-v="${o.id}">Edit</button><button type="button" data-act="del" data-k="opt" data-v="${o.id}">Delete</button></div></div>`:''}</article>`;
+// ── Challenges (start page) ───────────────────────────────────────────────
+function vChallenges(){
+  const waiting=S.tests.filter(t=>finished(t)&&!t.decision),running=S.tests.filter(t=>t.status==='Running'),quiet=quietIdeas();
+  const item=(href,title,sub)=>`<li><a href="#${href}"><b>${esc(title)}</b></a><span class="note">${esc(sub)}</span></li>`;
+  return `<ol class="steps" aria-label="How Cistin works">${[['Challenge','Frame it, with evidence'],['Ideas','Find ways to tackle it'],['Hypothesis','Say what must be true'],['Test','Design the smallest test'],['Plan','Tasks, owners, checkpoints'],['Learning','Decide: scale, change or compost']].map(([a,b])=>`<li><b>${a}</b><span class="weak">${b}</span></li>`).join('')}</ol>
+${layout(`<div class="bar"><h2 class="sec" style="margin:0">Challenges</h2><button type="button" data-act="add-theme">Add a challenge</button></div>
+<div class="grid">${S.themes.map(t=>{const os=S.opts.filter(o=>o.theme===t.id&&!o.composted),tested=os.filter(o=>testsOf(o).some(finished)).length;
+  return `<article class="card link" data-act="open" data-v="challenge-${esc(t.id)}"><div class="domain">${t.problem?'Framed':'<span class="flag">Not framed yet: start here</span>'}</div>
+<h3><a href="#challenge-${esc(t.id)}">${esc(t.name)}</a></h3><p class="sum">${esc(t.challenge)}</p>
+<p class="prog">${os.length} idea${os.length===1?'':'s'} · ${os.filter(o=>o.short).length} shortlisted · ${tested} tested${S.evs.some(e=>e.theme===t.id)?` · ${S.evs.filter(e=>e.theme===t.id).length} evidence`:''}</p></article>`}).join('')}</div>`,
+`<section class="panel"><h2>Waiting on you</h2>
+${waiting.length||running.length||quiet.length?`${waiting.length?`<h3 class="sub">Decide what’s next</h3><ul class="plain">${waiting.map(t=>{const o=ideaOfTest(t);return item(o?'idea-'+o.id:'learning',t.title,(o?o.title+' · ':'')+'result recorded')}).join('')}</ul>`:''}
+${running.length?`<h3 class="sub">Running</h3><ul class="plain">${running.map(t=>{const o=ideaOfTest(t);return item(o?'idea-'+o.id:'learning',t.title,o?o.title:'')}).join('')}</ul>`:''}
+${quiet.length?`<h3 class="sub">Gone quiet</h3><ul class="plain">${quiet.map(o=>item('idea-'+o.id,o.title,'No new evidence for '+daysSince(lastActivity(o))+' days')).join('')}</ul>`:''}`:'<p class="note">Nothing yet. Tests that need a decision, tests that are running, and shortlisted ideas that have gone quiet show here.</p>'}
+</section>`)}`;
 }
 
-function checks(h){
-  const ts=S.tests.filter(t=>t.hyp===h.id);
-  const txt=(h.believe+' '+h.statement+' '+h.signal).toLowerCase();
-  return [[!!(h.believe&&h.who&&h.outcome),'Says what changes, for whom, with what outcome'],[!!h.signal,'Names a signal you could measure'],[/\d/.test(h.signal+h.statement),'Has a number or threshold that could prove it wrong'],[h.options.length>0,'Linked to an option'],[!!h.importance,'Importance rated'],[ts.length>0,'Has a test designed']];
-}
-function vHyps(){
-  let hs=S.hyps.filter(h=>hfilter==='all'||h.theme===hfilter);
-  const unr=hs.filter(h=>!h.importance).length;
-  const cell=(i,e)=>hs.filter(h=>h.importance===i&&h.evidence===e);
-  const lab=['Low','Medium','High'];
-  return `<div class="bar">${themeChips(hfilter,'hfilter')}<button type="button" class="on" data-act="add-hyp">Add hypothesis</button></div>
-<div class="two"><section class="panel" aria-labelledby="mh"><h2 id="mh">What to test first</h2>
-<p class="note" style="margin:4px 0 10px">Important beliefs with little evidence are the riskiest. Test those first (yellow).</p>
-<div class="matrix" role="table" aria-label="Hypotheses by importance and evidence">
-<div class="ax"></div>${lab.map(l=>`<div class="ax">${l} evidence</div>`).join('')}
-${[3,2,1].map(i=>`<div class="ax">${lab[i-1]} importance</div>${[1,2,3].map(e=>{const c=cell(i,e);return `<div class="cell ${i===3&&e===1?'hot':''}"><b>${c.length}</b>${c.slice(0,3).map(h=>`<div><a href="#hyp-${h.id}">${h.id}</a></div>`).join('')}${c.length>3?`<div>+${c.length-3} more</div>`:''}</div>`}).join('')}`).join('')}
-</div><p class="note" style="margin-top:10px">${unr} of ${hs.length} not rated for importance yet. Open one and rate it to place it here.</p></section>
-<section aria-label="Hypothesis list">${hs.map(vHyp).join('')||'<p class="weak">No hypotheses for this theme yet.</p>'}</section></div>`;
-}
-function vHyp(h){
-  const sel=open===h.id,ts=S.tests.filter(t=>t.hyp===h.id),k='h-'+h.id,hr=helperState[k]&&helperState[k].res,fk='f-'+h.id,fr=helperState[fk]&&helperState[fk].res;
-  return `<article class="item ${sel?'sel':''}" id="i-${h.id}"><div class="top" data-act="toggle" data-v="${h.id}" data-h="hyp-${h.id}"><span class="id">${esc(h.id)}</span>
-<div style="flex:1"><h3>${esc(h.statement)}</h3><div class="meta">${hstatus(h.status)}<span>${esc(themeOf(h.theme).name)}</span>${h.importance?`<span>Importance ${h.importance}</span>`:'<span>Not rated</span>'}<span>${ts.length} test${ts.length===1?'':'s'}</span></div></div></div>
-${sel?`<div class="body">
-${h.believe?`<dl class="f"><dt>We believe</dt><dd>${esc(h.believe)}</dd><dt>for</dt><dd>${esc(h.who)}</dd><dt>will lead to</dt><dd>${esc(h.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(h.signal)}</dd></dl>`:'<p class="note">Not in the template yet. Use “Sharpen” or Edit to restate it as we believe / for / will lead to / we’ll know when.</p>'}
-<div class="score">${[['importance','Importance'],['evidence','Evidence']].map(([kk,l])=>`<div><label>${l}</label><div class="chips" role="group" aria-label="${l}">${[1,2,3].map(v=>`<button type="button" data-act="hscore" data-id="${h.id}" data-k="${kk}" data-v="${v}" class="${h[kk]===v?'on':''}" aria-pressed="${h[kk]===v}">${['Low','Med','High'][v-1]}</button>`).join('')}</div></div>`).join('')}</div>
-<ul class="checks">${checks(h).map(([ok,l])=>`<li><span class="dot ${ok?'good':''}" aria-hidden="true"></span>${ok?'':'<span class="vh">Missing: </span>'}${esc(l)}</li>`).join('')}</ul>
-<p class="note">From option${h.options.length===1?'':'s'}: ${h.options.map(o=>`<a href="#opt-${o}">${esc(o)}</a> ${esc(opt(o)?.title||'')}`).join(' · ')||'none'}</p>
-${ts.length?`<p class="note">Tests: ${ts.map(t=>`<a href="#test-${t.id}">${t.id}</a> ${esc(t.title)}`).join(' · ')}</p>`:''}
-${helperMsg(k)}${hr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f"><dt>We believe</dt><dd>${esc(hr.believe)}</dd><dt>for</dt><dd>${esc(hr.who)}</dd><dt>will lead to</dt><dd>${esc(hr.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(hr.signal)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-sharpen" data-v="${h.id}">Use this</button></div></div>`:''}
-${helperMsg(fk)}${fr&&Array.isArray(fr.risks)?`<div class="sugg"><span class="tag">Suggested</span> <b>What would make this fail</b><ul style="margin:6px 0;padding-left:18px">${fr.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><button type="button" data-act="take-risks" data-v="${h.id}">Add to notes</button></div>`:''}
-${h.notes?`<p class="note" style="white-space:pre-wrap">Notes: ${esc(h.notes)}</p>`:''}
-<div class="row" style="margin-top:10px">${helperBtn('design','Design with Claude','ai-design',`data-v="${h.id}" class="on"`)}<button type="button" data-act="add-test" data-v="${h.id}">Design a test</button>${helperBtn(k,'Sharpen','sharpen',`data-v="${h.id}"`)}${helperBtn(fk,'What would make this fail?','fail',`data-v="${h.id}"`)}<button type="button" data-act="edit-hyp" data-v="${h.id}">Edit</button><button type="button" data-act="del" data-k="hyp" data-v="${h.id}">Delete</button></div></div>`:''}</article>`;
+// ── Challenge page ───────────────────────────────────────────────────────
+function vChallenge(){
+  const t=themeOf(route.arg);if(!t.id)return `<section class="panel"><h2>Challenge not found</h2><p><a href="#challenges">See all challenges</a></p></section>`;
+  const all=S.opts.filter(o=>o.theme===t.id),active=all.filter(o=>!o.composted),evs=S.evs.filter(e=>e.theme===t.id);
+  const F=UI.ideaFilter,shown=(F==='Composted'?all.filter(o=>o.composted):F==='Shortlisted'?active.filter(o=>o.short):F==='All'?active:active.filter(o=>stageOf(o)===F)).sort((a,b)=>(b.short-a.short)||HOR.indexOf(a.horizon)-HOR.indexOf(b.horizon));
+  const fr=helperState['fr-'+t.id]&&helperState['fr-'+t.id].res,os=helperState['opts-'+t.id],full=UI.frameAll[t.id];
+  const FR=[['problem','Problem'],['who','Who it affects'],['now','What happens now'],['limits','Constraints']];
+  return crumbs([['Challenges','challenges'],[t.name]])+`<div class="head"><div><h2 class="title">${esc(t.name)}</h2><p class="q">${esc(t.challenge)}</p></div>
+${nums([[active.length,'ideas'],[active.filter(o=>o.short).length,'shortlisted'],[active.filter(o=>hypsOf(o).length).length,'with a hypothesis'],[active.filter(o=>testsOf(o).some(finished)).length,'tested']])}</div>`+
+layout(`<section class="panel" aria-labelledby="s1"><div class="bar"><h2 id="s1">1. The challenge</h2><button type="button" data-act="edit-theme" data-v="${esc(t.id)}">Edit framing</button></div>
+<dl class="f wide ${full?'':'clamp'}">${FR.map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="weak">Not written yet. The coach on the right can help.</span>'}</dd>`).join('')}</dl>
+${FR.some(([k])=>(t[k]||'').length>240)?`<button type="button" class="linkish" data-act="frame-all" data-v="${esc(t.id)}" aria-expanded="${!!full}">${full?'Show less':'Show all'}</button>`:''}
+${helperMsg('fr-'+t.id)}${fr?`<div class="sugg"><span class="tag">Suggested</span>${fr.challenge?`<p style="margin:6px 0"><b>${esc(str(fr.challenge))}</b></p>`:''}<dl class="f">${FR.map(([k,l])=>`<dt>${l}</dt><dd>${esc(str(fr[k]))}</dd>`).join('')}</dl><div class="row" style="margin-top:8px"><button type="button" class="on" data-act="take-frame" data-v="${esc(t.id)}">Use this</button><button type="button" data-act="drop" data-v="fr-${esc(t.id)}">Discard</button></div></div>`:''}</section>
+
+<section class="panel" aria-labelledby="s2"><div class="bar"><h2 id="s2">2. Evidence <small class="weak">${evs.length}</small></h2></div>
+<p class="note">Research papers, notes, slide decks and data that inform the challenge and the ideas. The coach and Claude read them.</p>
+<div class="row" style="margin:10px 0"><label class="btnlike" for="up-${esc(t.id)}">Upload a file</label><input type="file" id="up-${esc(t.id)}" class="vh" data-act="upload" data-v="${esc(t.id)}" accept=".txt,.md,.csv,.json,.html,.pdf,.docx,.pptx,.xlsx,.key,.odt,.odp"><button type="button" data-act="ev-add" data-v="${esc(t.id)}" data-k="Notes">Paste notes</button><button type="button" data-act="ev-add" data-v="${esc(t.id)}" data-k="Web page">Add a link (Google Drive or web)</button></div>
+${evs.length?`<ul class="plain evs">${evs.map(e=>{const u=safeUrl(e.url);return `<li><span class="badge">${esc(e.kind)}</span> ${u?`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(e.title)}</b></a>`:`<b>${esc(e.title)}</b>`}${e.source?` <span class="weak">· ${esc(e.source)}</span>`:''}${e.summary?`<span class="note">${esc(e.summary)}</span>`:''}${e.text?`<span class="note">${(e.text.length/1000).toFixed(1)}k characters of key passages</span>`:''}<span class="row" style="margin-top:4px"><button type="button" class="small" data-act="ev-edit" data-v="${esc(e.id)}">Edit</button></span></li>`}).join('')}</ul>`:'<p class="weak">No evidence yet.</p>'}</section>
+
+<section class="panel" aria-labelledby="s3"><div class="bar"><h2 id="s3">3. Ideas</h2><div class="row"><button type="button" class="on" data-act="add-opt" data-v="${esc(t.id)}">Add an idea</button>${helperBtn('opts-'+t.id,'Suggest ideas from the evidence','run',`data-p="suggest-ev" data-v="${esc(t.id)}"`)}</div></div>
+<div class="chips" role="group" aria-label="Show">${['All','Shortlisted',...STAGES,'Composted'].map(x=>`<button type="button" data-act="ifilter" data-v="${x}" class="${F===x?'on':''}" aria-pressed="${F===x}">${x}</button>`).join('')}</div>
+${helperMsg('opts-'+t.id)}${os&&os.res?arr(os.res.options).map((s,i)=>`<div class="sugg"><span class="tag">Suggested</span> <b>${esc(str(s.title))}</b> <span class="badge res">${esc(str(s.horizon||'Now'))}</span>${s.layer?` <span class="badge res">${esc(str(s.layer))}</span>`:''}<p style="margin:6px 0">${esc(str(s.summary))}</p>${s.notes?`<p class="note">${esc(str(s.notes))}</p>`:''}${s.hypothesis&&s.hypothesis.statement?`<p class="note" style="margin:4px 0 6px">Starter hypothesis: ${esc(str(s.hypothesis.statement))}</p>`:''}<div class="row"><button type="button" data-act="take-opt" data-v="${esc(t.id)}" data-i="${i}">Add this idea${s.hypothesis&&s.hypothesis.statement?' and hypothesis':''}</button></div></div>`).join(''):''}
+<ul class="plain ideas">${shown.map(o=>`<li><span class="grow"><a href="#idea-${o.id}"><b>${esc(o.title)}</b></a><span class="note">${esc(o.summary)}</span></span><span class="note">${esc(o.horizon)}</span>${stageChip(o.composted?'Composted':stageOf(o))}${o.composted?'':shortBtn(o)}</li>`).join('')||`<li class="weak">No ideas here yet.</li>`}</ul></section>`,
+coachPanel('frame','theme-'+t.id,'Coach: reframe the challenge','Work through any that help. Your answers and the evidence feed the framing.','coach-frame','Draft framing with Claude',t.id)+
+coachPanel('ideas','ideas-'+t.id,'Coach: find ideas','Shortlist on value to people, fit with Tailte’s mandate, feasibility and evidence.','suggest-opts','Suggest ideas with Claude',t.id));
 }
 
-function vTests(){
-  const ts=S.tests.filter(t=>tfilter==='all'||hyp(t.hyp)?.theme===tfilter);
-  return `<div class="bar">${themeChips(tfilter,'tfilter')}<div class="row">${helperBtn('design','Design with Claude','ai-design','class="on"')}<button type="button" data-act="add-test">Design a test</button></div></div>
-<p class="intro">Each test checks one hypothesis, with a measure, a success threshold and a point at which you stop. A pilot also needs a service owner, governance and an exit plan. Once a test is designed, plan how to run it: tasks, owners, weeks and go/stop checkpoints.</p>
-${TSTATUSES.map(st=>{const g=ts.filter(t=>t.status===st);return g.length?`<h2 class="sec">${st} <span class="weak" style="font-size:15px">${g.length}</span></h2>${g.map(vTest).join('')}`:''}).join('')||'<p class="weak">No tests yet. Open a hypothesis and choose “Design a test”.</p>'}`;
-}
-function vTest(t){
-  const sel=open===t.id,h=hyp(t.hyp);
-  const F=[['method','Method'],['measure','Measure'],['depth','Statistical depth'],['analysis','Analysis plan'],['success','Success threshold'],['stop','Stop criteria'],['timebox','Timebox'],['data','Data sources'],['ethics','Data protection and ethics']];
+// ── Idea workspace ───────────────────────────────────────────────────────
+function vIdea(){
+  const o=opt(route.arg);if(!o)return `<section class="panel"><h2>Idea not found</h2><p><a href="#ideas">See all ideas</a></p></section>`;
+  const t=themeOf(o.theme),hs=hypsOf(o),ts=testsOf(o),st=stageOf(o),si=STAGES.indexOf(st);
+  const ct=helperState['ct-'+o.id]&&helperState['ct-'+o.id].res,sh=helperState['sh-'+o.id]&&helperState['sh-'+o.id].res;
+  const hypCard=h=>{const k='h-'+h.id,hr=helperState[k]&&helperState[k].res,fk='f-'+h.id,fr=helperState[fk]&&helperState[fk].res;
+    return `<article class="item sel" id="i-${h.id}"><div class="top"><span class="id">${esc(h.id)}</span><div style="flex:1"><h3>${esc(h.statement)}</h3><div class="meta"><span class="badge ${h.status==='Open'||h.status==='Testable'?'res':'open'}">${esc(h.status)}</span></div></div></div><div class="body">
+${h.believe?`<dl class="f wide"><dt>We believe</dt><dd>${esc(h.believe)}</dd><dt>for</dt><dd>${esc(h.who)}</dd><dt>will lead to</dt><dd>${esc(h.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(h.signal)}</dd></dl>`:'<p class="note">Not in the template yet. Use Sharpen or Edit to restate it as: we believe / for / will lead to / we’ll know when.</p>'}
+${h.notes?`<p class="note" style="white-space:pre-wrap;margin-top:8px">Notes: ${esc(h.notes)}</p>`:''}
+${helperMsg(k)}${hr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f"><dt>We believe</dt><dd>${esc(str(hr.believe))}</dd><dt>for</dt><dd>${esc(str(hr.who))}</dd><dt>will lead to</dt><dd>${esc(str(hr.outcome))}</dd><dt>We’ll know when</dt><dd>${esc(str(hr.signal))}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-sharpen" data-v="${h.id}">Use this</button><button type="button" data-act="drop" data-v="${k}">Discard</button></div></div>`:''}
+${helperMsg(fk)}${fr?`<div class="sugg"><span class="tag">Suggested</span> <b>What would make this fail</b><ul style="margin:6px 0;padding-left:18px">${arr(fr.risks).map(r=>`<li>${esc(str(r))}</li>`).join('')}</ul><div class="row"><button type="button" data-act="take-risks" data-v="${h.id}">Add to notes</button><button type="button" data-act="drop" data-v="${fk}">Discard</button></div></div>`:''}
+<div class="row" style="margin-top:10px">${helperBtn(k,'Sharpen','sharpen',`data-v="${h.id}"`)}${helperBtn(fk,'What would make this fail?','fail',`data-v="${h.id}"`)}<button type="button" data-act="edit-hyp" data-v="${h.id}">Edit</button><button type="button" data-act="del" data-k="hyp" data-v="${h.id}">Delete</button></div></div></article>`};
+  const F=[['method','Method'],['measure','Measure'],['depth','Statistical depth'],['analysis','Analysis plan'],['success','Success threshold'],['stop','Stop criteria (kill criteria)'],['timebox','Timebox'],['data','Data sources'],['ethics','Data protection and ethics']];
   const P=[['owner','Service owner'],['partners','Partners'],['governance','Governance'],['exit','Exit plan']];
-  return `<article class="item ${sel?'sel':''}" id="i-${t.id}"><div class="top" data-act="toggle" data-v="${t.id}" data-h="test-${t.id}"><span class="id">${esc(t.id)}</span>
-<div style="flex:1"><h3>${esc(t.title)}</h3><div class="meta"><span class="badge ${t.type==='Pilot'?'open':'res'}">${esc(t.type)}</span><span>Tests <a href="#hyp-${esc(t.hyp)}">${esc(t.hyp)}</a></span><span>${esc(t.timebox)}</span>${t.result?`<span class="dot ${rdot(t.result)}" aria-hidden="true"></span><span>${esc(t.result)}</span>`:''}</div></div></div>
-${sel?`<div class="body"><p class="note" style="margin-bottom:8px">Hypothesis: ${esc(h?.statement||'missing')}</p>
-<dl class="f">${F.map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="weak">Not set</span>'}</dd>`).join('')}
-${t.type==='Pilot'?P.map(([k,l])=>`<dt>${l}</dt><dd>${t[k]?esc(t[k]):'<span class="flag">Needed for a pilot</span>'}</dd>`).join(''):''}
-${t.result?`<dt>Result</dt><dd><span class="dot ${rdot(t.result)}" aria-hidden="true"></span> ${esc(t.result)}</dd><dt>What we learned</dt><dd>${esc(t.learned)}</dd><dt>Next step</dt><dd>${esc(t.next)}</dd>`:''}</dl>
-${planSection(t)}
-<div class="row" style="margin-top:12px">${t.status!=='Done'?`<button type="button" class="on" data-act="result" data-v="${t.id}">Record result</button>`:''}${t.status==='Designed'||t.status==='Planned'?`<button type="button" data-act="start" data-v="${t.id}">Mark as running</button>`:''}<button type="button" data-act="edit-test" data-v="${t.id}">Edit</button><button type="button" data-act="del" data-k="test" data-v="${t.id}">Delete</button></div></div>`:''}</article>`;
+  const testCard=x=>`<article class="item sel" id="i-${x.id}"><div class="top"><span class="id">${esc(x.id)}</span><div style="flex:1"><h3>${esc(x.title)}</h3><div class="meta"><span class="badge ${x.type==='Pilot'?'open':'res'}">${esc(x.type)}</span><span>${esc(x.status)}</span><span>Tests ${esc(x.hyp)}</span>${x.timebox?`<span>${esc(x.timebox)}</span>`:''}</div></div></div><div class="body">
+<dl class="f"><dt>Success threshold</dt><dd>${x.success?esc(x.success):'<span class="weak">Not set</span>'}</dd><dt>Stop criteria (kill criteria)</dt><dd>${x.stop?esc(x.stop):'<span class="flag">Agree this before you start</span>'}</dd></dl>
+<details style="margin-top:8px"><summary>The full design</summary><dl class="f">${F.map(([k,l])=>`<dt>${l}</dt><dd>${x[k]?esc(x[k]):'<span class="weak">Not set</span>'}</dd>`).join('')}${x.type==='Pilot'?P.map(([k,l])=>`<dt>${l}</dt><dd>${x[k]?esc(x[k]):'<span class="flag">Needed for a pilot</span>'}</dd>`).join(''):''}</dl></details>
+<div class="row" style="margin-top:10px">${x.status==='Designed'||x.status==='Planned'?`<button type="button" data-act="start" data-v="${x.id}">Mark as running</button>`:''}${finished(x)?'':`<button type="button" data-act="result" data-v="${x.id}">Record result</button>`}<button type="button" data-act="edit-test" data-v="${x.id}">Edit</button><button type="button" data-act="del" data-k="test" data-v="${x.id}">Delete</button></div></div></article>`;
+  const learnCard=x=>`<article class="item" id="l-${x.id}"><div class="body" style="padding:12px">
+<div class="row"><b>${esc(x.title)}</b>${x.result?`<span class="dot ${rdot(x.result)}" aria-hidden="true"></span><span>${esc(x.result)}</span>`:''}${x.decision?stageChip(x.decision):''}</div>
+${x.learned?`<p style="margin:6px 0">${esc(x.learned)}</p>`:''}${x.next?`<p class="note">Next: ${esc(x.next)}</p>`:''}
+${finished(x)&&!x.decision?decisionButtons(x):''}</div></article>`;
+  return crumbs([['Challenges','challenges'],[t.name,'challenge-'+t.id],[o.title]])+
+`<div class="head"><div><h2 class="title">${esc(o.title)}</h2><p class="q">${esc(o.summary)}</p>
+<div class="row" style="margin-top:8px"><span class="badge res">${esc(o.horizon)}</span><span class="badge res">${esc(o.layer)}</span>${o.composted?'':shortBtn(o)}<button type="button" data-act="edit-opt" data-v="${o.id}">Edit idea</button></div></div></div>
+${o.composted?`<div class="banner"><span>Composted${o.compost&&o.compost.date?' on '+esc(fmtDate(o.compost.date)):''}${o.compost&&o.compost.keep?': '+esc(o.compost.keep):''}</span><button type="button" data-act="revive" data-v="${o.id}">Bring it back</button></div>`:''}
+<ol class="stagebar" aria-label="Progress">${STAGES.map((s,i)=>`<li class="${i<si?'done':i===si?'now':''}" ${i===si?'aria-current="step"':''}>${i<si?'✓ ':''}${s}</li>`).join('')}</ol>`+
+layout(`${o.notes||parseLinks(o.links).length?`<section class="panel" aria-labelledby="w0"><h2 id="w0">Sources and notes</h2>${o.notes?`<p style="margin:4px 0;white-space:pre-wrap;font-size:14.5px">${esc(o.notes)}</p>`:''}${linkList(o.links)}</section>`:''}
+
+<section class="panel" aria-labelledby="w1"><div class="bar"><h2 id="w1">1. Hypothesis</h2>${hs.length?`<button type="button" data-act="add-hyp" data-v="${o.id}">Add another</button>`:''}</div>
+${hs.length?'':`<p class="note">Usually one per idea: the riskiest thing that must be true for the idea to work, stated so a test could prove it wrong.</p>`}
+${hs.map(hypCard).join('')}
+${helperMsg('sh-'+o.id)}${sh?arr(sh.hypotheses).map((x,i)=>`<div class="sugg"><span class="tag">Suggested</span>${x.assumption?` <span class="weak">Tests: ${esc(str(x.assumption))}</span>`:''}<p style="margin:6px 0"><b>${esc(str(x.statement))}</b></p><dl class="f"><dt>We believe</dt><dd>${esc(str(x.believe))}</dd><dt>for</dt><dd>${esc(str(x.who))}</dd><dt>will lead to</dt><dd>${esc(str(x.outcome))}</dd><dt>We’ll know when</dt><dd>${esc(str(x.signal))}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-hyp" data-v="${o.id}" data-i="${i}">Use this</button></div></div>`).join(''):''}
+${hs.length?'':`<div class="row">${helperBtn('sh-'+o.id,'Suggest a hypothesis','suggest-hyps',`data-v="${o.id}" class="dark"`)}<button type="button" data-act="add-hyp" data-v="${o.id}">Write one yourself</button></div>`}</section>
+
+<section class="panel" aria-labelledby="w2"><div class="bar"><h2 id="w2">2. Test</h2>${ts.length&&hs.length?`<button type="button" data-act="add-test" data-v="${hs[0].id}">Add another</button>`:''}</div>
+${ct?`<div class="sugg"><span class="tag">From the coach</span><dl class="f">${[['assumption','Riskiest assumption'],['evidence','Evidence in 14 days'],['sandbox','Sandbox or exemption'],['kill','Kill criteria'],['capture','What to record']].map(([k,l])=>`<dt>${l}</dt><dd>${esc(str(ct[k]))}</dd>`).join('')}</dl><div class="row" style="margin-top:8px">${hs.length?`<button type="button" data-act="take-ct" data-v="${o.id}">Add to the hypothesis notes</button>`:''}<button type="button" data-act="drop" data-v="ct-${o.id}">Discard</button></div></div>`:''}
+${!hs.length?'<p class="note">Write a hypothesis first: the test checks it.</p>':ts.length?ts.map(testCard).join(''):`<p class="note">Design the smallest test that could change a decision about this idea, with a stop criterion agreed before it runs.</p>
+<div class="row">${helperBtn('design','Design the test with Claude','ai-design',`data-v="${hs[0].id}" class="dark"`)}<button type="button" data-act="copy-design" data-v="${hs[0].id}">Copy prompt for another assistant</button><button type="button" data-act="add-test" data-v="${hs[0].id}">Design it yourself</button></div>
+<p class="note" style="margin-top:8px">Used another assistant? <button type="button" class="linkish" data-act="paste-design" data-v="${hs[0].id}">Paste its design back</button></p>`}</section>
+
+<section class="panel" aria-labelledby="w3"><h2 id="w3">3. Plan</h2>${ts.length?ts.map(x=>(ts.length>1?`<p class="note" style="margin-top:8px"><b>${esc(x.id)}</b> ${esc(x.title)}</p>`:'')+planSection(x)).join(''):'<p class="note">Once a test is designed, plan how to run it: tasks, owners, weeks and go/stop checkpoints.</p>'}</section>
+
+<section class="panel" aria-labelledby="w4"><h2 id="w4">4. Learning</h2>${ts.filter(x=>finished(x)||x.decision).map(learnCard).join('')||'<p class="note">When a test finishes, record the result. Then decide: scale, change course, test again or compost.</p>'}
+${o.composted?'':`<p class="note" style="margin-top:10px">Stopping without a test? <button type="button" class="linkish" data-act="compost-idea" data-v="${o.id}">Compost this idea</button></p>`}</section>`,
+coachPanel('test','idea-'+o.id,'Coach: design a safe-to-fail test','','coach-test','Sharpen with Claude',o.id));
+}
+const decisionButtons=x=>`<div class="decide" role="group" aria-label="Decision for ${esc(x.title)}">${DECISIONS.map(d=>`<button type="button" data-act="decide" data-v="${x.id}" data-k="${d.v}"><b>${d.v}</b><span class="note">${d.d}</span></button>`).join('')}</div>`;
+
+// ── All ideas: portfolio review ──────────────────────────────────────────
+function vIdeas(){
+  const act=S.opts.filter(o=>!o.composted),F=UI.F,pf=helperState.pf&&helperState.pf.res;
+  const cnt=(l,h)=>act.filter(o=>o.layer===l&&o.horizon===h).length;
+  const max=Math.max(1,...S.themes.map(t=>act.filter(o=>o.theme===t.id).length));
+  const rows=act.filter(o=>(!F.short||o.short)&&(!F.theme||o.theme===F.theme)&&(!F.layer||o.layer===F.layer)&&(!F.hor||o.horizon===F.hor)&&(!F.stage||stageOf(o)===F.stage)).sort((a,b)=>(b.short-a.short)||themeOf(a.theme).name.localeCompare(themeOf(b.theme).name));
+  const sel=(k,l,opts)=>`<div><label for="ff-${k}">${l}</label><select id="ff-${k}" data-act="ffilter" data-k="${k}"><option value="">Any</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${F[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  const ideaSel=v=>`<a href="#idea-${esc(v)}">${esc(opt(v)?.title||v)}</a>`;
+  return `<div class="head"><div><h2 class="title">All ideas</h2><p class="q">Every idea across the challenges, so you can see the balance of the portfolio and where the gaps are.</p></div>
+${nums([[act.length,'ideas'],[act.filter(o=>o.short).length,'shortlisted'],[act.filter(o=>hypsOf(o).length).length,'with a hypothesis'],[act.filter(o=>testsOf(o).some(finished)).length,'tested']])}</div>`+
+layout(`<section class="panel" aria-labelledby="p1"><h2 id="p1">1. Balance</h2><p class="note">Which layer of the system each idea works on, by horizon. Dashed cells have no ideas yet. Choose a cell to list its ideas.</p>
+<div class="balance" role="table" aria-label="Ideas by layer and horizon"><div role="row" class="br"><span role="columnheader"></span>${HOR.map(h=>`<span role="columnheader" class="ax">${h}</span>`).join('')}</div>
+${LAYERS.map(l=>`<div role="row" class="br"><span role="rowheader">${l}</span>${HOR.map(h=>{const n=cnt(l,h);return `<span role="cell"><button type="button" class="cell ${n?'':'gap'} ${F.layer===l&&F.hor===h?'on':''}" data-act="cell" data-k="${esc(l)}" data-v="${h}" aria-label="${n} ideas: ${esc(l)}, ${h}">${n}<small>${n?'ideas':'gap'}</small></button></span>`}).join('')}</div>`).join('')}</div>
+<p class="note" style="margin-top:10px">Set an idea’s layer with Edit idea.</p></section>
+
+<section class="panel" aria-labelledby="p2"><h2 id="p2">2. Coverage by challenge</h2>
+<ul class="plain cover">${S.themes.map(t=>{const os=act.filter(o=>o.theme===t.id),s=os.filter(o=>o.short).length,te=os.filter(o=>testsOf(o).some(finished)).length;return `<li><a href="#challenge-${esc(t.id)}">${esc(t.name)}</a><span class="meter" aria-hidden="true"><span style="width:${Math.round(os.length/max*100)}%"></span></span><span class="note">${os.length} idea${os.length===1?'':'s'} · ${s} shortlisted${te?` · ${te} tested`:''}</span></li>`}).join('')}</ul></section>
+
+<section class="panel" aria-labelledby="p3"><div class="bar"><h2 id="p3">3. Links between ideas</h2><button type="button" data-act="link-add">Link two ideas</button></div>
+<p class="note">Ideas that overlap, depend on each other, need the same coalition, or could share what they build.</p>
+${helperMsg('pf')}${pf?`<div class="sugg"><span class="tag">From the coach</span>${arr(pf.observations).length?`<p style="margin:6px 0 2px"><b>What stands out</b></p><ul style="margin:0;padding-left:18px">${arr(pf.observations).map(x=>`<li>${esc(str(x))}</li>`).join('')}</ul>`:''}${arr(pf.gaps).length?`<p style="margin:8px 0 2px"><b>Gaps</b></p><ul style="margin:0;padding-left:18px">${arr(pf.gaps).map(x=>`<li>${esc(str(x))}</li>`).join('')}</ul>`:''}
+${arr(pf.links).filter(l=>opt(str(l.a))&&opt(str(l.b))).map((l,i)=>`<p style="margin:8px 0 0"><span class="badge">${esc(LINKTYPES.includes(str(l.type))?str(l.type):'Overlap')}</span> ${ideaSel(str(l.a))} and ${ideaSel(str(l.b))}: ${esc(str(l.note))} <button type="button" class="small" data-act="take-link" data-i="${i}">Add this link</button></p>`).join('')}
+<div class="row" style="margin-top:8px"><button type="button" data-act="drop" data-v="pf">Discard</button></div></div>`:''}
+${S.links.length?`<ul class="plain">${S.links.map(l=>`<li><span class="badge">${esc(l.type)}</span> ${ideaSel(l.a)} and ${ideaSel(l.b)}${l.note?`<span class="note">${esc(l.note)}</span>`:''}<span><button type="button" class="small" data-act="del" data-k="link" data-v="${esc(l.id)}">Remove</button></span></li>`).join('')}</ul>`:'<p class="weak">No links yet.</p>'}</section>
+
+<section class="panel" aria-labelledby="p4" id="list"><div class="bar"><h2 id="p4">4. Ideas <small class="weak">${rows.length}</small></h2><button type="button" class="tog ${F.short?'on':''}" data-act="fshort" aria-pressed="${F.short}">${F.short?'✓ ':''}Shortlisted only</button></div>
+<div class="filters">${sel('theme','Challenge',S.themes.map(t=>[t.id,t.name]))}${sel('layer','Layer',LAYERS.map(l=>[l,l]))}${sel('hor','Horizon',HOR.map(h=>[h,h]))}${sel('stage','Stage',STAGES.map(s=>[s,s]))}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Idea</th><th>Challenge</th><th>Layer</th><th>Horizon</th><th>Stage</th><th>Shortlist</th></tr></thead><tbody>${rows.map(o=>`<tr><td><a href="#idea-${o.id}"><b>${esc(o.title)}</b></a></td><td>${esc(themeOf(o.theme).name)}</td><td>${esc(o.layer)}</td><td>${esc(o.horizon)}</td><td>${stageChip(stageOf(o))}</td><td>${shortBtn(o)}</td></tr>`).join('')||'<tr><td colspan="6" class="weak">No ideas match. Clear a filter.</td></tr>'}</tbody></table></div></section>`,
+coachPanel('portfolio','portfolio','Coach: review the portfolio','Best done together, every few months.','coach-portfolio','Review the portfolio with Claude',''));
 }
 
+// ── Learning ─────────────────────────────────────────────────────────────
 function vLearning(){
-  const done=S.tests.filter(t=>t.status==='Done'||t.status==='Stopped');
-  const c=r=>done.filter(t=>t.result===r).length;
-  return `<div class="nums"><div><b>${done.length}</b><span>tests finished</span></div><div><b>${c('Supported')}</b><span>supported</span></div><div><b>${c('Refuted')}</b><span>refuted</span></div><div><b>${c('Inconclusive')}</b><span>inconclusive</span></div></div>
-${done.length?S.themes.map(th=>{const g=done.filter(t=>hyp(t.hyp)?.theme===th.id);return g.length?`<h2 class="sec">${esc(th.name)}</h2>${g.map(t=>`<article class="panel" style="margin-bottom:10px"><div class="row"><span class="dot ${rdot(t.result)}" aria-hidden="true"></span><b>${esc(t.result||t.status)}</b><span class="weak">· <a href="#test-${t.id}">${t.id}</a> tested <a href="#hyp-${esc(t.hyp)}">${esc(t.hyp)}</a></span></div>
-<p style="margin:6px 0 4px"><b>${esc(hyp(t.hyp)?.statement||'')}</b></p><p style="margin:0 0 4px">${esc(t.learned)}</p>${t.next?`<p class="note">Next: ${esc(t.next)}</p>`:''}</article>`).join('')}`:''}).join(''):`<section class="panel"><h2>Nothing learned yet</h2><p>When a test finishes, choose “Record result” on it. Say whether the hypothesis was supported, refuted or inconclusive, what you learned and what to do next. The hypothesis updates to match, and the result shows here by theme.</p><div class="row"><a href="#tests">Go to experiments and pilots</a></div></section>`}`;
+  const waiting=S.tests.filter(t=>finished(t)&&!t.decision),quiet=quietIdeas(),lr=helperState.lr&&helperState.lr.res;
+  const log=[...S.tests.filter(t=>t.decision).map(t=>({d:t.decision,date:t.decided||t.updated||'',title:ideaOfTest(t)?.title||t.title,href:ideaOfTest(t)?'idea-'+ideaOfTest(t).id:'',sub:t.id+' · '+t.title,text:t.learned,next:t.next,keep:t.keep})),
+    ...S.opts.filter(o=>o.composted&&!testsOf(o).some(t=>t.decision==='Compost')).map(o=>({d:'Compost',date:o.compost&&o.compost.date||'',title:o.title,href:'idea-'+o.id,sub:'Composted without a test',text:'',keep:o.compost&&o.compost.keep}))].sort((a,b)=>b.date.localeCompare(a.date));
+  const shownLog=UI.logFilter==='All'?log:log.filter(x=>x.d===UI.logFilter);
+  const revs=[...S.reviews].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return `<div class="head"><div><h2 class="title">Learning</h2><p class="q">What each test taught us, what we decided, and what we are learning together across the portfolio.</p></div>
+${nums([[log.length,'decisions'],[waiting.length,'waiting'],[quiet.length,'gone quiet']])}</div>`+
+layout(`<section class="panel ${waiting.length?'strong':''}" aria-labelledby="l1"><h2 id="l1">1. Waiting for a decision</h2>
+${waiting.map(t=>{const o=ideaOfTest(t);return `<div class="wait"><p style="margin:6px 0 2px">${o?`<a href="#idea-${o.id}"><b>${esc(o.title)}</b></a>`:`<b>${esc(t.title)}</b>`} <span class="weak">· ${esc(t.id)} ${esc(t.title)}</span></p>
+${t.stop?`<p class="note">Kill criteria: ${esc(t.stop)}</p>`:''}<p style="margin:6px 0"><b>Result:</b> ${t.result?`<span class="dot ${rdot(t.result)}" aria-hidden="true"></span> ${esc(t.result)}. `:''}${esc(t.learned||'Not recorded')}</p>${decisionButtons(t)}</div>`}).join('')||'<p class="note">Nothing waiting. When you record a test result, it comes here for a decision.</p>'}
+<p class="note" style="margin-top:10px">Compost asks three things before closing: lessons recorded, team thanked, budget and people released.</p></section>
+
+<section class="panel" aria-labelledby="l2"><div class="bar"><h2 id="l2">2. Learning log</h2><div class="chips" role="group" aria-label="Show">${['All',...DECISIONS.map(d=>d.v)].map(x=>`<button type="button" data-act="lfilter" data-v="${x}" class="${UI.logFilter===x?'on':''}" aria-pressed="${UI.logFilter===x}">${x}</button>`).join('')}</div></div>
+${shownLog.map(x=>`<article class="logrow"><div class="row">${x.href?`<a href="#${x.href}"><b>${esc(x.title)}</b></a>`:`<b>${esc(x.title)}</b>`}<span class="weak">${esc(x.sub)}${x.date?' · '+esc(fmtDate(x.date)):''}</span>${stageChip(x.d==='Compost'?'Composted':x.d)}</div>${x.text?`<p style="margin:4px 0">${esc(x.text)}</p>`:''}${x.keep?`<p class="note">What we keep: ${esc(x.keep)}</p>`:''}${x.next?`<p class="note">Next: ${esc(x.next)}</p>`:''}</article>`).join('')||'<p class="weak">No decisions yet.</p>'}</section>
+
+<section class="panel" aria-labelledby="l3"><h2 id="l3">3. Gone quiet</h2><p class="note">Shortlisted ideas with no change for ${QUIET} days or more. Keep going, or compost them.</p>
+${quiet.length?`<ul class="plain ideas">${quiet.map(o=>`<li><span class="grow"><a href="#idea-${o.id}"><b>${esc(o.title)}</b></a><span class="note">${esc(themeOf(o.theme).name)} · ${stageOf(o)} · last change ${esc(fmtDate(lastActivity(o)))}</span></span><button type="button" data-act="keep" data-v="${o.id}">Keep going</button><button type="button" data-act="compost-idea" data-v="${o.id}">Compost</button></li>`).join('')}</ul>`:'<p class="weak">Nothing has gone quiet.</p>'}</section>
+
+<section class="panel" aria-labelledby="l4"><div class="bar"><h2 id="l4">4. Portfolio review</h2><button type="button" class="on" data-act="review-add">Start a review</button></div>
+<p class="note">Project leads together, every few months. ${revs.length?'Last review: '+esc(fmtDate(revs[0].date)):'No reviews yet.'}</p>
+${helperMsg('lr')}${lr?`<div class="sugg"><span class="tag">From the coach</span><dl class="f"><dt>What we are learning</dt><dd>${esc(str(lr.learning))}</dd><dt>How the system is shifting</dt><dd>${esc(str(lr.shifting))}</dd><dt>What we will change</dt><dd>${esc(str(lr.change))}</dd></dl><div class="row" style="margin-top:8px"><button type="button" class="on" data-act="take-review">Start a review with this</button><button type="button" data-act="drop" data-v="lr">Discard</button></div></div>`:''}
+${revs.map((r,i)=>`<details ${i===0?'open':''} class="rev"><summary>${esc(fmtDate(r.date)||'Undated')}</summary><dl class="f"><dt>What we are learning</dt><dd>${esc(r.learning)}</dd><dt>How the system is shifting</dt><dd>${esc(r.shifting)}</dd><dt>What we will change</dt><dd>${esc(r.change)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" class="small" data-act="review-edit" data-v="${esc(r.id)}">Edit</button></div></details>`).join('')}</section>`,
+coachPanel('learning','learning','Coach: sense-making and exits','','coach-learning','Draft the review with Claude',''));
+}
+
+// ── Question bank ────────────────────────────────────────────────────────
+function vQuestions(){
+  return crumbs([['Challenges','challenges'],['Coach questions']])+`<div class="head"><div><h2 class="title">Coach questions</h2><p class="q">The questions the coach asks at each step. Add your own, reword them, or remove ones that don’t help.</p></div></div>
+<div class="row" style="margin-bottom:16px"><button type="button" class="on" data-act="q-add" data-v="frame">Add a question</button><button type="button" data-act="q-copy">Copy the question bank as JSON</button><span id="qmsg" class="weak"></span></div>
+${Object.entries(QSTAGES).map(([st,l])=>{const qs=S.qs.filter(q=>q.stage===st);return `<section class="panel" style="margin-bottom:16px" aria-labelledby="qs-${st}"><div class="bar"><h2 id="qs-${st}">${l} <small class="weak">${qs.length}</small></h2><button type="button" data-act="q-add" data-v="${st}">Add</button></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Name</th><th>Question</th><th></th></tr></thead><tbody>${qs.map(q=>`<tr><td>${esc(q.group)}</td><td><b>${esc(q.name)}</b></td><td>${esc(q.q)}</td><td><button type="button" class="small" data-act="q-edit" data-v="${esc(q.id)}">Edit</button></td></tr>`).join('')||'<tr><td colspan="4" class="weak">None yet.</td></tr>'}</tbody></table></div></section>`}).join('')}`;
 }
 
 function render(){
   tabs();
-  const dz=helperState.design;
-  main.innerHTML=(dz&&dz.busy?`<p class="sugg" role="status">✦ Claude is designing a test for ${esc(designInfo.hyp)}${designInfo.depth==='Let Claude recommend'?', choosing the depth of analysis':` at “${esc(designInfo.depth)}” depth`}. This can take a minute.</p>`:dz&&dz.msg?`<p class="sugg" role="status">${esc(dz.msg)}</p>`:'')+({themes:vThemes,frame:vFrame,hypotheses:vHyps,tests:vTests,learning:vLearning})[route.view]();
+  const dz=helperState.design,changed=route.view+route.arg!==lastView;lastView=route.view+route.arg;
+  main.innerHTML=(dz&&dz.busy?`<p class="sugg" role="status">✦ Claude is designing a test for ${esc(designInfo.hyp)}${designInfo.depth==='Let Claude recommend'?', choosing the depth of analysis':` at “${esc(designInfo.depth)}” depth`}. This can take a minute.</p>`:dz&&dz.msg?`<p class="sugg" role="status">${esc(dz.msg)}</p>`:'')+({challenges:vChallenges,challenge:vChallenge,idea:vIdea,ideas:vIdeas,learning:vLearning,questions:vQuestions})[route.view]();
+  if(changed){const el=route.focus&&document.getElementById(route.focus);if(el)el.scrollIntoView({block:'start'});else if(window.scrollTo)try{scrollTo(0,0)}catch{}}
 }
 
 // ── Forms ────────────────────────────────────────────────────────────────
@@ -538,10 +836,11 @@ const dlg=document.getElementById('dlg'),frm=document.getElementById('frm');
 let onSave=null;
 function form(title,fields,vals,save,note='',extra=''){
   frm.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${fields.map(f=>{const id='f-'+f.k,v=vals[f.k]??'';
-    if(f.t==='select')return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+    if(f.t==='select')return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
     if(f.t==='date')return `<div><label for="${id}">${esc(f.l)}</label><input type="date" id="${id}" name="${f.k}" value="${esc(v)}">${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
-    if(f.t==='radio')return `<fieldset class="choices"><legend>${esc(f.l)}</legend>${f.o.map((o,i)=>`<label class="choice"><input type="radio" name="${f.k}" value="${esc(o.v)}" ${(v||f.o[0].v)===o.v?'checked':''}><span><b>${esc(o.v)}</b><span class="note">${esc(o.d)}</span></span></label>`).join('')}</fieldset>`;
-    if(f.t==='area')return `<div><label for="${id}">${esc(f.l)}</label><textarea id="${id}" name="${f.k}" rows="3">${esc(v)}</textarea>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
+    if(f.t==='check')return `<label class="choice"><input type="checkbox" name="${f.k}" ${v?'checked':''}><span><b>${esc(f.l)}</b></span></label>`;
+    if(f.t==='radio')return `<fieldset class="choices"><legend>${esc(f.l)}</legend>${f.o.map(o=>`<label class="choice"><input type="radio" name="${f.k}" value="${esc(o.v)}" ${(v||f.o[0].v)===o.v?'checked':''}><span><b>${esc(o.v)}</b><span class="note">${esc(o.d)}</span></span></label>`).join('')}</fieldset>`;
+    if(f.t==='area')return `<div><label for="${id}">${esc(f.l)}</label><textarea id="${id}" name="${f.k}" rows="${f.rows||3}"${f.req?' required':''}>${esc(v)}</textarea>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
     return `<div${f.p?' data-pilot':''}><label for="${id}">${esc(f.l)}</label><input type="text" id="${id}" name="${f.k}" value="${esc(v)}"${f.req?' required':''}>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`}).join('')}
 <p id="ferr" class="note" style="color:var(--err)" hidden></p><div class="row"><button type="submit" class="on" value="save">Save</button><button type="button" data-act="close">Cancel</button>${extra}</div>`;
   onSave=save;pilotFields();dlg.showModal();
@@ -554,46 +853,80 @@ frm.addEventListener('submit',e=>{
   if(req){const er=document.getElementById('ferr');er.textContent='Fill in '+frm.querySelector(`label[for="${req.id}"]`).textContent.toLowerCase()+' first.';er.hidden=false;req.focus();return}
   dlg.close();onSave&&onSave(d);
 });
-const OF=[{k:'title',l:'Option',req:1},{k:'summary',l:'What it is',t:'area'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'horizon',l:'Horizon',t:'select',o:HOR},{k:'status',l:'Status',t:'select',o:OSTATUSES},{k:'notes',l:'Sources and notes',t:'area',h:'Where the idea came from, similar work elsewhere, things to check'},{k:'links',l:'Links to examples',t:'area',h:'One link per line, starting https://. Add a label before a | if you like, e.g. NUAR | https://www.nuar.uk/'}];
-const HF=[{k:'believe',l:'We believe…',t:'area',h:'The change or intervention'},{k:'who',l:'for…',h:'Who it is for'},{k:'outcome',l:'will lead to…',t:'area'},{k:'signal',l:'We’ll know when…',t:'area',h:'A measure and a threshold that could prove it wrong'},{k:'statement',l:'Short statement',req:1,h:'One sentence shown in lists'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'status',l:'Status',t:'select',o:HSTATUSES},{k:'options',l:'From options',h:'Option IDs, comma-separated, e.g. OPT-073'},{k:'notes',l:'Notes',t:'area'}];
-const TF=[{k:'title',l:'Test',req:1},{k:'hyp',l:'Hypothesis tested',req:1,h:'e.g. H-89'},{k:'type',l:'Type',t:'select',o:TTYPES},{k:'status',l:'Status',t:'select',o:TSTATUSES},{k:'method',l:'Method',t:'area'},{k:'measure',l:'Measure',t:'area'},{k:'depth',l:'Statistical depth',t:'select',o:['',...DEPTHS.map(x=>x.v)]},{k:'analysis',l:'Analysis plan',t:'area',h:'The metrics, any comparison, how many cases and how results will be judged'},{k:'success',l:'Success threshold'},{k:'stop',l:'Stop criteria'},{k:'timebox',l:'Timebox'},{k:'data',l:'Data sources',h:'Name each dataset, or use schema explorer IDs such as DS22'},{k:'ethics',l:'Data protection and ethics',t:'area'},{k:'owner',l:'Service owner',p:1},{k:'partners',l:'Partners',p:1},{k:'governance',l:'Governance',p:1},{k:'exit',l:'Exit plan',p:1}];
+const delBtn=(k,id,l)=>`<button type="button" data-act="del" data-k="${k}" data-v="${esc(id)}">${esc(l)}</button>`;
+const OF=[{k:'title',l:'Idea',req:1},{k:'summary',l:'What it is',t:'area'},{k:'theme',l:'Challenge',t:'select',o:[]},{k:'horizon',l:'Horizon',t:'select',o:HOR},{k:'layer',l:'Layer of the system it works on',t:'select',o:LAYERS,h:'A new service or tool, data and standards, rules and law, money and procurement, or governance and relationships'},{k:'notes',l:'Sources and notes',t:'area',h:'Where the idea came from, similar work elsewhere, things to check'},{k:'links',l:'Links to examples',t:'area',h:'One link per line, starting https://. Add a label before a | if you like, e.g. NUAR | https://www.nuar.uk/'}];
+const HF=[{k:'believe',l:'We believe…',t:'area',h:'The change or intervention'},{k:'who',l:'for…',h:'Who it is for'},{k:'outcome',l:'will lead to…',t:'area'},{k:'signal',l:'We’ll know when…',t:'area',h:'A measure and a threshold that could prove it wrong'},{k:'statement',l:'Short statement',req:1,h:'One sentence shown in lists'},{k:'status',l:'Status',t:'select',o:HSTATUSES},{k:'notes',l:'Notes',t:'area'}];
+const TF=[{k:'title',l:'Test',req:1},{k:'type',l:'Type',t:'select',o:TTYPES},{k:'status',l:'Status',t:'select',o:TSTATUSES},{k:'method',l:'Method',t:'area'},{k:'measure',l:'Measure',t:'area'},{k:'depth',l:'Statistical depth',t:'select',o:['',...DEPTHS.map(x=>x.v)]},{k:'analysis',l:'Analysis plan',t:'area',h:'The metrics, any comparison, how many cases and how results will be judged'},{k:'success',l:'Success threshold'},{k:'stop',l:'Stop criteria (kill criteria)',h:'The result that would make you stop or change course. Agree it before you start.'},{k:'timebox',l:'Timebox'},{k:'data',l:'Data sources',h:'Name each dataset, or use schema explorer IDs such as DS22'},{k:'ethics',l:'Data protection and ethics',t:'area'},{k:'owner',l:'Service owner',p:1},{k:'partners',l:'Partners',p:1},{k:'governance',l:'Governance',p:1},{k:'exit',l:'Exit plan',p:1}];
+const EVF=[{k:'title',l:'Title',req:1},{k:'kind',l:'Kind',t:'select',o:EVKINDS},{k:'url',l:'Link',h:'Optional. An https:// link, for example to a Google Drive, SharePoint or web page.'},{k:'source',l:'Where it came from',h:'For example: the authors and year, a workshop, or a team'},{k:'summary',l:'What it says',t:'area',h:'A few lines in your own words'},{k:'text',l:'Key passages',t:'area',rows:6,h:'Paste the parts that matter. Claude reads up to 3,000 characters of each item.'}];
 const withThemes=F=>F.map(f=>f.k==='theme'?{...f,o:S.themes.map(t=>t.name)}:f);
 const themeId=name=>(S.themes.find(t=>t.name===name)||{}).id||theme;
+const ideaLabel=o=>o.id+' · '+(o.title.length>70?o.title.slice(0,68)+'…':o.title);
 
-function editOpt(o){form(o?'Edit option':'New option',withThemes(OF),o?{...o,theme:themeOf(o.theme).name}:{theme:themeOf(theme).name,horizon:'Now',status:'Idea',links:''},d=>{
-  const base=o||{id:nextId(S.opts,'OPT-',3),value:2,feas:2,evid:1};const n={...base,...d,theme:themeId(d.theme)};open=n.id;persist('opt',n)})}
-function editHyp(h,pre={}){form(h?'Edit hypothesis':'New hypothesis',withThemes(HF),h?{...h,theme:themeOf(h.theme).name,options:h.options.join(', ')}:{theme:themeOf(pre.theme||theme).name,status:'Open',options:pre.option||''},d=>{
-  const base=h||{id:nextId(S.hyps,'H-',2),importance:0,evidence:1};
-  const n={...base,...d,theme:themeId(d.theme),options:d.options.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean)};open=n.id;persist('hyp',n);go('hyp-'+n.id)})}
-function editTest(t,pre={}){form(t?'Edit test':'Design a test',TF,t||{type:'Desk research',status:'Designed',...pre},d=>{
-  const base=t||{id:nextId(S.tests,'T-',2),result:'',learned:'',next:''};const n={...base,...d,hyp:d.hyp.trim().toUpperCase()};open=n.id;persist('test',n);go('test-'+n.id)},pre._note||'')}
+function editOpt(o,tid){form(o?'Edit idea':'New idea',withThemes(OF),o?{...o,theme:themeOf(o.theme).name}:{theme:themeOf(tid||theme).name,horizon:'Now',layer:LAYERS[0],links:''},d=>{
+  const base=o||{id:nextId(S.opts,'OPT-',3),status:'Idea',short:false,value:2,feas:2,evid:1};const n={...base,...d,theme:themeId(d.theme)};persist('opt',n);if(!o)go('idea-'+n.id)},'',o?delBtn('opt',o.id,'Delete this idea'):'')}
+function editHyp(h,oid0){const o=opt(oid0||(h&&h.options[0]));form(h?'Edit hypothesis':'New hypothesis',HF,h||{status:'Open'},d=>{
+  const base=h||{id:nextId(S.hyps,'H-',2),importance:0,evidence:1,options:o?[o.id]:[],theme:o?o.theme:theme};
+  const n={...base,...d};persist('hyp',n);go('hyp-'+n.id)},o?'For the idea: '+o.title:'')}
+function editTest(t,pre={}){const h=hyp(t?t.hyp:pre.hyp);form(t?'Edit test':'Design a test',TF,t||{type:'Desk research',status:'Designed',...pre},d=>{
+  const base=t||{id:nextId(S.tests,'T-',2),result:'',learned:'',next:'',hyp:pre.hyp};const n={...base,...d};persist('test',n);go('test-'+n.id)},pre._note||(h?'Tests '+h.id+': '+h.statement:''),t?delBtn('test',t.id,'Delete this test'):'')}
+function editEv(e,pre={},note=''){form(e?'Edit evidence':'Add evidence',EVF,e||{kind:'Notes',...pre},d=>{
+  const n={...(e||{id:nextId(S.evs,'E-',2),theme:pre.theme||theme,added:today()}),...d,url:safeUrl(d.url),text:String(d.text||'').slice(0,20000)};persist('ev',n)},note,e?delBtn('ev',e.id,'Remove this evidence'):'')}
+function editTheme(id){const t=id&&themeOf(id),isNew=!t||!t.id;
+  form(isNew?'Add a challenge':'Frame: '+t.name,[...(isNew?[{k:'name',l:'Name',req:1,h:'A short name, for example “Rural broadband and land”'}]:[]),{k:'challenge',l:'Challenge (How might we…)',t:'area',req:1},{k:'problem',l:'Problem',t:'area'},{k:'who',l:'Who it affects',t:'area'},{k:'now',l:'What happens now',t:'area'},{k:'limits',l:'Constraints',t:'area'}],isNew?{challenge:'How might we '}:t,d=>{
+    if(!isNew){persist('theme',{...t,...d});return}
+    let slug=String(d.name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'challenge',s=slug,i=2;
+    while(S.themes.some(x=>x.id===s))s=slug+'-'+i++;
+    persist('theme',{id:s,name:d.name,challenge:d.challenge,problem:d.problem,who:d.who,now:d.now,limits:d.limits});go('challenge-'+s)})}
+function recordResult(t){form('Record result: '+t.title,[{k:'result',l:'Result',t:'select',o:['Supported','Refuted','Inconclusive']},{k:'learned',l:'What we learned',t:'area',req:1}],{result:'Inconclusive'},d=>{
+  persist('test',{...t,...d,status:'Done'},true);const h=hyp(t.hyp);if(h)persist('hyp',{...h,status:d.result},true);render()},'Next you decide what to do: scale, change course, test again or compost.')}
+function decide(t,dec){const o=ideaOfTest(t);
+  const F=dec==='Compost'?[{k:'keep',l:'What we keep',t:'area',req:1,h:'Lessons, data, contacts and anything that can be reused'},{k:'c1',l:'Lessons recorded',t:'check'},{k:'c2',l:'Team thanked',t:'check'},{k:'c3',l:'Budget and people released',t:'check'}]
+    :[{k:'next',l:dec==='Scale'?'Making the case: who decides, and what they need to see':dec==='Change course'?'What changes, and what to test next':'What the next test does differently',t:'area',req:1}];
+  form(dec+': '+t.title,F,{next:t.next||'',keep:t.keep||''},d=>{
+    const n={...t,decision:dec,decided:today()};if(dec==='Compost'){n.keep=d.keep;n.compostChecks=[!!d.c1,!!d.c2,!!d.c3]}else n.next=d.next;persist('test',n,true);
+    if(dec==='Compost'&&o)persist('opt',{...o,composted:true,short:false,compost:{date:today(),keep:d.keep}},true);
+    render()},(DECISIONS.find(x=>x.v===dec)||{}).d+'.'+(dec==='Compost'&&o?' The idea moves to Composted.':''))}
+function compostIdea(o){form('Compost: '+o.title,[{k:'keep',l:'What we keep',t:'area',req:1,h:'Lessons, data, contacts and anything that can be reused'},{k:'c1',l:'Lessons recorded',t:'check'},{k:'c2',l:'Team thanked',t:'check'},{k:'c3',l:'Budget and people released',t:'check'}],{},d=>{
+  persist('opt',{...o,composted:true,short:false,compost:{date:today(),keep:d.keep,checks:[!!d.c1,!!d.c2,!!d.c3]}})},'Stop work on it, keep the lessons, and free the budget. You can bring it back later.')}
+function editLink(pre={}){const os=S.opts.filter(o=>!o.composted).sort((a,b)=>a.title.localeCompare(b.title)).map(ideaLabel);
+  form('Link two ideas',[{k:'a',l:'Idea',t:'select',o:os},{k:'type',l:'How they’re linked',t:'select',o:LINKTYPES},{k:'b',l:'Other idea',t:'select',o:os},{k:'note',l:'Note',h:'For example: both ask solicitors for the same milestone data'}],{type:'Overlap',...pre},d=>{
+    const a=d.a.split(' · ')[0],b=d.b.split(' · ')[0];if(a===b)return;persist('link',{id:nextId(S.links,'L-',2),a,b,type:d.type,note:d.note})})}
+const RVF=[{k:'date',l:'Date',t:'date'},{k:'learning',l:'What we are learning',t:'area',h:'Patterns across tests: what keeps working, what keeps failing'},{k:'shifting',l:'How the system is shifting',t:'area',h:'New regulation, behaviour or budget signals'},{k:'change',l:'What we will change',t:'area',h:'Ideas to pause, back or compost'}];
+function editReview(r,pre={}){form(r?'Edit review':'Portfolio review',RVF,r||{date:today(),...pre},d=>{persist('review',{...(r||{id:nextId(S.reviews,'R-',2)}),...d})},'',r?delBtn('review',r.id,'Delete this review'):'')}
+function editQ(q,stage){const labels=Object.values(QSTAGES),st=q?q.stage:stage||'frame',groups=[...new Set(S.qs.filter(x=>x.stage===st).map(x=>x.group))];
+  form(q?'Edit question':'Add a question',[{k:'stage',l:'Step',t:'select',o:labels},{k:'group',l:'Group',h:groups.length?'Existing groups for this step: '+groups.join('; '):''},{k:'name',l:'Short name',req:1,h:'For example: Sacred cows'},{k:'q',l:'Question',t:'area',req:1}],q?{...q,stage:QSTAGES[q.stage]}:{stage:QSTAGES[st],group:groups[0]||''},d=>{
+    const stg=Object.keys(QSTAGES).find(k=>QSTAGES[k]===d.stage)||st;persist('q',{...(q||{id:nextId(S.qs,'Q-',2)}),stage:stg,group:String(d.group||'').trim()||'Your questions',name:d.name.trim(),q:d.q.trim()})},'',q?delBtn('q',q.id,'Remove this question'):'')}
+const parseLoose=s=>{s=String(s||'');const i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)return null;try{const v=JSON.parse(s.slice(i,j+1));return v&&typeof v==='object'?v:null}catch{return null}};
+function pasteBack(act,v,key){form('Paste the answer back',[{k:'answer',l:'The assistant’s answer',t:'area',rows:10,req:1}],{},d=>{
+  const r=parseLoose(d.answer),hk=HK[act](v);
+  if(r){helperState[hk]={res:r};render();return}
+  const c=coachOf(key);persist('coach',{...c,notes:(c.notes?c.notes+'\n\n':'')+d.answer.trim()});helperState[hk]={msg:'Saved as notes on this coach panel. Claude and the copied prompts will use them.'};render()},'If it’s in the JSON format the prompt asked for, Cistin shows it as a suggestion to use. Otherwise it’s kept as notes on this coach panel.')}
 let designInfo={};
 function designWithClaude(hid){
-  const hs=S.hyps.filter(h=>tfilter==='all'||h.theme===tfilter||h.id===hid);
-  const F=[{k:'hyp',l:'Hypothesis to test',t:'select',o:(hs.length?hs:S.hyps).map(h=>h.id+' · '+(h.statement.length>90?h.statement.slice(0,88)+'…':h.statement))},
+  const cur=hyp(hid),o=cur&&cur.options.map(opt).find(Boolean),hs=o?hypsOf(o):S.hyps;
+  const F=[{k:'hyp',l:'Hypothesis to test',t:'select',o:hs.map(h=>h.id+' · '+(h.statement.length>90?h.statement.slice(0,88)+'…':h.statement))},
     {k:'depth',l:'How much statistical analysis?',t:'radio',o:[{v:'Let Claude recommend',d:'Claude picks the lightest depth that would convince the people who need convincing, and explains why.'},...DEPTHS]},
     {k:'audience',l:'Who needs convincing by the result?',t:'select',o:AUDIENCES},
     {k:'type',l:'Kind of test',t:'select',o:['Any',...TTYPES]},
     {k:'time',l:'Time available',t:'select',o:TIMES},
     {k:'access',l:'Data you can and can’t get',t:'area',h:'For example: only published annual figures; no personal data; can run a survey of solicitors'},
     {k:'context',l:'Anything else Claude should know',t:'area',h:'Budget, people available, a decision date, what has already been tried'}];
-  const cur=hid&&hyp(hid);
-  form('Design a test with Claude',F,{hyp:cur?F[0].o.find(o=>o.startsWith(hid+' ')):'',time:'1–2 weeks'},async d=>{
+  form('Design a test with Claude',F,{hyp:cur?F[0].o.find(x=>x.startsWith(hid+' ')):'',time:'1–2 weeks'},async d=>{
     const h=hyp(d.hyp.split(' · ')[0]);if(!h)return;
     designInfo={hyp:h.id,depth:d.depth};
-    await ask('design',designPrompt(h,d),r=>{
-      helperState.design={};
-      const depth=DEPTHS.some(x=>x.v===r.depth)?r.depth:(d.depth!=='Let Claude recommend'?d.depth:'');
-      const str=x=>x==null?'':String(x);
-      editTest(null,{hyp:h.id,status:'Designed',title:str(r.title),type:TTYPES.includes(r.type)?r.type:(d.type!=='Any'?d.type:'Desk research'),depth,
-        method:str(r.method),measure:str(r.measure),analysis:(r.why_depth?'Why this depth: '+str(r.why_depth)+'\n\n':'')+str(r.analysis),success:str(r.success),stop:str(r.stop),timebox:str(r.timebox),data:str(r.data),ethics:str(r.ethics),
-        owner:str(r.owner),partners:str(r.partners),governance:str(r.governance),exit:str(r.exit),
-        _note:'Drafted by Claude'+(depth?' at “'+depth+'” depth':'')+'. Check every field, especially the numbers, before saving.'});
-    },{modelTier:'complex'});
-    if(!sample&&/^Prompt copied/.test((helperState.design||{}).msg||''))helperState.design={msg:'Claude isn’t available here, so the full design prompt (with the theme, option, hypothesis and your choices) was copied. Paste it into Claude, then add the test with “Design a test”.'};
+    await ask('design',designPrompt(h,d),r=>{helperState.design={};takeDesign(h,r,d.depth,'Drafted by Claude')},{modelTier:'complex'});
     render();
   },'Claude drafts the whole test, including an analysis plan at the depth you choose. Nothing is saved until you check it.');
 }
+function takeDesign(h,r,chosen,by){
+  const depth=DEPTHS.some(x=>x.v===r.depth)?r.depth:(chosen&&chosen!=='Let Claude recommend'?chosen:'');
+  editTest(null,{hyp:h.id,status:'Designed',title:str(r.title),type:TTYPES.includes(r.type)?r.type:'Desk research',depth,
+    method:str(r.method),measure:str(r.measure),analysis:(r.why_depth?'Why this depth: '+str(r.why_depth)+'\n\n':'')+str(r.analysis),success:str(r.success),stop:str(r.stop),timebox:str(r.timebox),data:str(r.data),ethics:str(r.ethics),
+    owner:str(r.owner),partners:str(r.partners),governance:str(r.governance),exit:str(r.exit),
+    _note:by+(depth?' at “'+depth+'” depth':'')+'. Check every field, especially the numbers, before saving.'});
+}
+const DESIGN_DEFAULTS={depth:'Let Claude recommend',audience:AUDIENCES[1],type:'Any',time:'1–2 weeks',access:'',context:''};
+
 function designPrompt(h,d){
   const t=themeOf(h.theme),os=h.options.map(opt).filter(Boolean),ts=S.tests.filter(x=>x.hyp===h.id);
   const depthText=d.depth==='Let Claude recommend'
@@ -643,8 +976,6 @@ HOW TO DESIGN IT
 Return {"title","type" (one of ${TTYPES.join(', ')}),"depth" (one of ${DEPTHS.map(x=>x.v).join(', ')}),"why_depth" (one or two sentences),"method","measure","analysis","success","stop","timebox","data","ethics","owner","partners","governance","exit"}. Fill owner, partners, governance and exit only for a pilot; otherwise leave them empty.`;
 }
 // ── Plan: how to run a test ─────────────────────────────────────────────
-const testById=id=>S.tests.find(t=>t.id===id);
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function weekDate(start,i){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(start||'');if(!m)return '';const d=new Date(+m[1],+m[2]-1,+m[3]+(i-1)*7);return d.getDate()+' '+MON[d.getMonth()]}
 const clampN=(x,lo,hi,def)=>{x=Math.round(+x);return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):def};
 function cleanPlan(r){
@@ -724,29 +1055,80 @@ HOW TO PLAN IT
 
 Return {"tasks":[{"phase","name","owner","start" (week number, from 1),"weeks" (length in weeks),"milestone" (true for checkpoints),"detail" (one sentence, optional)}],"resources" (people, time and anything to buy or license),"risks":[{"risk","mitigation"}],"comms" (who is kept informed and how)}.`;
 }
-function editTheme(){const t=themeOf(theme);form('Frame: '+t.name,[{k:'challenge',l:'Challenge (How might we…)',t:'area',req:1},{k:'problem',l:'Problem',t:'area'},{k:'who',l:'Who it affects',t:'area'},{k:'now',l:'What happens now',t:'area'},{k:'limits',l:'Constraints',t:'area'}],t,d=>persist('theme',{...t,...d}))}
-function recordResult(t){form('Record result: '+t.id,[{k:'result',l:'Result',t:'select',o:['Supported','Refuted','Inconclusive']},{k:'learned',l:'What we learned',t:'area',req:1},{k:'next',l:'Next step',t:'area',h:'Reframe an option, sharpen the hypothesis, or design a follow-up test'}],{result:'Inconclusive'},d=>{
-  persist('test',{...t,...d,status:'Done'});const h=hyp(t.hyp);if(h)persist('hyp',{...h,status:d.result});go('learning')},'The linked hypothesis will change to the result you choose.')}
 
 // ── Events ───────────────────────────────────────────────────────────────
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b||e.target.closest('a'))return;
-  const a=b.dataset.act,v=b.dataset.v;
+function saveAnswer(key){
+  const ta=[...main.querySelectorAll('textarea[data-coach]')].find(x=>x.dataset.coach===key);if(!ta)return;
+  const c=coachOf(key),val=ta.value.trim(),answers={...(c.answers||{})};if(val)answers[ta.dataset.q]=val;else delete answers[ta.dataset.q];
+  if((c.answers||{})[ta.dataset.q]===answers[ta.dataset.q])return;
+  persist('coach',{...c,answers});
+}
+async function upload(input){
+  const f=input.files&&input.files[0];if(!f)return;const tid=input.dataset.v;input.value='';
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  const kind=ext==='pdf'?'Research paper':['pptx','key','odp'].includes(ext)?'Slide deck':['csv','xlsx','json'].includes(ext)?'Data':ext==='html'?'Web page':'Notes';
+  const textual=['txt','md','csv','json','html'].includes(ext);
+  let text='';if(textual&&f.size<5e6){try{text=f.text?await f.text():await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsText(f)})}catch{}}
+  if(ext==='html')text=text.replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  editEv(null,{theme:tid,title:f.name.replace(/\.[^.]+$/,''),kind,source:'Uploaded file: '+f.name,text:text.slice(0,20000)},
+    text?'Cistin read the file. Cut the key passages down to what matters, and add a short summary. The file itself isn’t stored.':'Cistin can’t read '+(ext?ext.toUpperCase():'this')+' files in the browser. Add a short summary in your own words, and paste any key passages. The file itself isn’t stored.');
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||e.target.closest('a')||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='TEXTAREA')return;
+  const a=b.dataset.act,v=b.dataset.v,k=b.dataset.k;
   if(a==='close'){dlg.close();return}
-  if(a==='theme'){hfilter=tfilter=v;go('frame-'+v);return}
-  if(a==='frame'){hfilter=tfilter=v;go('frame-'+v);return}
-  if(a==='hfilter'){hfilter=tfilter=v;if(v!=='all')theme=v;render();return}
-  if(a==='tfilter'){tfilter=hfilter=v;if(v!=='all')theme=v;render();return}
-  if(a==='toggle'){if(open===v){open=null;render();history.replaceState(null,'','#'+(route.view==='frame'?'frame-'+theme:route.view))}else go(b.dataset.h);return}
-  if(a==='score'){const o=opt(b.dataset.id);persist('opt',{...o,[b.dataset.k]:+v});return}
-  if(a==='hscore'){const h=hyp(b.dataset.id);persist('hyp',{...h,[b.dataset.k]:+v});return}
-  if(a==='add-opt'){editOpt();return}
+  if(a==='open'){go(v);return}
+  if(a==='short'){const o=opt(v);persist('opt',{...o,short:!o.short});return}
+  if(a==='ifilter'){UI.ideaFilter=v;render();return}
+  if(a==='lfilter'){UI.logFilter=v;render();return}
+  if(a==='fshort'){UI.F.short=!UI.F.short;render();return}
+  if(a==='cell'){const same=UI.F.layer===k&&UI.F.hor===v;UI.F.layer=same?'':k;UI.F.hor=same?'':v;render();const l=document.getElementById('list');if(l&&!same)l.scrollIntoView({block:'start'});return}
+  if(a==='frame-all'){UI.frameAll[v]=!UI.frameAll[v];render();return}
+  if(a==='q-pick'){saveAnswer(k);UI.coachSel[k]=v;render();const ta=[...main.querySelectorAll('textarea[data-coach]')].find(x=>x.dataset.coach===k);if(ta)ta.focus();return}
+  if(a==='q-save'){saveAnswer(k);return}
+  if(a==='q-add'){editQ(null,v);return}
+  if(a==='q-edit'){editQ(S.qs.find(q=>q.id===v));return}
+  if(a==='q-copy'){const m=document.getElementById('qmsg');m.textContent=await copyText(JSON.stringify(S.qs,null,2))?'Copied.':'Couldn’t copy here.';return}
+  if(a==='run'){const p=b.dataset.p;for(const ta of main.querySelectorAll('textarea[data-coach]'))saveAnswer(ta.dataset.coach);ask(HK[p](v),PROMPTS[p](v),null,{modelTier:'complex'});return}
+  if(a==='copy-prompt'){const p=b.dataset.p;for(const ta of main.querySelectorAll('textarea[data-coach]'))saveAnswer(ta.dataset.coach);helperState[HK[p](v)]={msg:await copyText(CONTEXT+'\n\n'+PROMPTS[p](v)+COPYTAIL)?'Prompt copied. Paste it into Copilot, Claude or another assistant, then use “Paste its answer back”.':'The prompt couldn’t be copied here.'};render();return}
+  if(a==='paste-back'){pasteBack(b.dataset.p,v,k);return}
+  if(a==='drop'){delete helperState[v];render();return}
+  if(a==='add-theme'){editTheme();return}
+  if(a==='edit-theme'){editTheme(v);return}
+  if(a==='take-frame'){const t=themeOf(v),r=helperState['fr-'+v].res;delete helperState['fr-'+v];persist('theme',{...t,...(str(r.challenge)?{challenge:str(r.challenge)}:{}),problem:str(r.problem),who:str(r.who),now:str(r.now),limits:str(r.limits)});return}
+  if(a==='ev-add'){editEv(null,{theme:v,kind:k});return}
+  if(a==='ev-edit'){editEv(S.evs.find(x=>x.id===v));return}
+  if(a==='add-opt'){editOpt(null,v);return}
   if(a==='edit-opt'){editOpt(opt(v));return}
-  if(a==='edit-theme'){editTheme();return}
-  if(a==='add-hyp'){editHyp(null,v?{option:v,theme:opt(v).theme}:{theme:hfilter!=='all'?hfilter:theme});return}
+  if(a==='take-opt'){const st=helperState['opts-'+v],s=st.res.options[+b.dataset.i];if(!s)return;
+    const n={id:nextId(S.opts,'OPT-',3),theme:v,title:str(s.title)||'Untitled idea',summary:str(s.summary),horizon:HOR.includes(s.horizon)?s.horizon:'Now',layer:LAYERS.includes(s.layer)?s.layer:LAYERS[0],status:'Idea',short:false,links:'',value:2,feas:2,evid:1,notes:str(s.notes)};
+    st.res.options.splice(+b.dataset.i,1);if(!st.res.options.length)delete helperState['opts-'+v];persist('opt',n);if(s.hypothesis&&s.hypothesis.statement)persist('hyp',newHyp(n,s.hypothesis));return}
+  if(a==='add-hyp'){editHyp(null,v);return}
   if(a==='edit-hyp'){editHyp(hyp(v));return}
-  if(a==='add-test'){editTest(null,{hyp:v||''});return}
+  if(a==='suggest-hyps'){const o=opt(v),t=themeOf(o.theme),hs=hypsOf(o);ask('sh-'+v,`Suggest 2 testable hypotheses for this innovation idea; the team will pick one. Each should test a different risky assumption (for example: people would use it, the data exists and is good enough, it would change the outcome), not restate the idea.\nChallenge: ${t.name}: ${t.challenge}\nIdea: ${o.title}\nWhat it is: ${o.summary}\nSources and notes: ${o.notes}\nExisting hypotheses: ${hs.map(h=>h.statement).join('; ')||'none'}\nEvidence for the challenge:\n${evidenceText(o.theme)}\nReturn {"hypotheses":[{"assumption" (a few words),"statement" (one sentence),"believe","who","outcome","signal" (a measure with a threshold that could prove it wrong)}]}.`);return}
+  if(a==='take-hyp'){const o=opt(v),st=helperState['sh-'+v],x=st.res.hypotheses[+b.dataset.i];st.res.hypotheses.splice(+b.dataset.i,1);if(!st.res.hypotheses.length)delete helperState['sh-'+v];persist('hyp',newHyp(o,x));return}
+  if(a==='sharpen'){const h=hyp(v);ask('h-'+v,`Restate this hypothesis so it can be tested and proven wrong.\nHypothesis: ${h.statement}\nChallenge: ${themeOf(h.theme).name}\nReturn {"believe","who","outcome","signal"} where signal names a measure and a threshold.`);return}
+  if(a==='take-sharpen'){const h=hyp(v),r=helperState['h-'+v].res;delete helperState['h-'+v];persist('hyp',{...h,believe:str(r.believe),who:str(r.who),outcome:str(r.outcome),signal:str(r.signal)});return}
+  if(a==='fail'){const h=hyp(v);ask('f-'+v,`List the 3 to 5 most likely reasons this hypothesis is wrong, or a test of it would mislead.\nHypothesis: ${h.statement}\nReturn {"risks":["…"]}.`);return}
+  if(a==='take-risks'){const h=hyp(v),r=helperState['f-'+v].res;delete helperState['f-'+v];persist('hyp',{...h,notes:(h.notes?h.notes+'\n':'')+'Could fail because: '+arr(r.risks).map(str).join('; ')});return}
+  if(a==='take-ct'){const o=opt(v),h=hypsOf(o)[0],r=helperState['ct-'+v].res;if(!h)return;delete helperState['ct-'+v];
+    persist('hyp',{...h,notes:(h.notes?h.notes+'\n':'')+[['assumption','Riskiest assumption'],['evidence','Evidence in 14 days'],['sandbox','Sandbox or exemption'],['kill','Kill criteria'],['capture','What to record']].filter(([x])=>str(r[x])).map(([x,l])=>l+': '+str(r[x])).join('\n')});return}
+  if(a==='add-test'){editTest(null,{hyp:v});return}
+  if(a==='edit-test'){editTest(testById(v));return}
   if(a==='ai-design'){designWithClaude(v);return}
+  if(a==='copy-design'){const h=hyp(v);helperState.design={msg:await copyText(CONTEXT+'\n\n'+designPrompt(h,DESIGN_DEFAULTS)+COPYTAIL)?'Test design prompt copied. Paste it into Copilot, Claude or another assistant, then use “Paste its design back”.':'The prompt couldn’t be copied here.'};render();return}
+  if(a==='paste-design'){const h=hyp(v);form('Paste the design back',[{k:'answer',l:'The assistant’s answer',t:'area',rows:10,req:1}],{},d=>{const r=parseLoose(d.answer);if(r)takeDesign(h,r,'','Pasted from another assistant');else editTest(null,{hyp:h.id,method:d.answer.trim(),_note:'The answer wasn’t in JSON, so it’s in Method. Move each part to its field.'})});return}
+  if(a==='start'){const t=testById(v);persist('test',{...t,status:'Running'});return}
+  if(a==='result'){recordResult(testById(v));return}
+  if(a==='decide'){decide(testById(v),k);return}
+  if(a==='compost-idea'){compostIdea(opt(v));return}
+  if(a==='revive'){const o=opt(v);persist('opt',{...o,composted:false});return}
+  if(a==='keep'){const o=opt(v);persist('opt',{...o});return}
+  if(a==='link-add'){editLink();return}
+  if(a==='take-link'){const pf=helperState.pf.res,ls=arr(pf.links).filter(l=>opt(str(l.a))&&opt(str(l.b))),l=ls[+b.dataset.i];if(!l)return;pf.links=arr(pf.links).filter(x=>x!==l);persist('link',{id:nextId(S.links,'L-',2),a:str(l.a),b:str(l.b),type:LINKTYPES.includes(str(l.type))?str(l.type):'Overlap',note:str(l.note)});return}
+  if(a==='review-add'){editReview();return}
+  if(a==='review-edit'){editReview(S.reviews.find(r=>r.id===v));return}
+  if(a==='take-review'){const r=helperState.lr.res;editReview(null,{learning:str(r.learning),shifting:str(r.shifting),change:str(r.change)});delete helperState.lr;return}
   if(a==='plan-ai'){planWithClaude(v);return}
   if(a==='plan-blank'){const t=testById(v);savePlan(t,{start:'',tasks:[],resources:'',risks:[],comms:''});return}
   if(a==='plan-take'){const t=testById(v),r=helperState['plan-'+v]&&helperState['plan-'+v].plan;if(t&&r){delete helperState['plan-'+v];savePlan(t,r)}return}
@@ -756,26 +1138,19 @@ document.addEventListener('click',e=>{
   if(a==='task-add'){editTask(testById(v),-1);return}
   if(a==='task-edit'){editTask(testById(v),+b.dataset.i);return}
   if(a==='task-del'){if(b.dataset.sure){dlg.close();const t=testById(v),tasks=t.plan.tasks.filter((_,i)=>i!==+b.dataset.i);savePlan(t,{...t.plan,tasks})}else{b.dataset.sure='1';b.textContent='Remove it? Click again'}return}
-  if(a==='task-done'){const t=testById(v),tasks=t.plan.tasks.map((x,i)=>i===+b.dataset.i?{...x,done:!x.done}:x);savePlan(t,{...t.plan,tasks});return}
-  if(a==='edit-test'){editTest(S.tests.find(t=>t.id===v));return}
-  if(a==='start'){const t=S.tests.find(x=>x.id===v);persist('test',{...t,status:'Running'});return}
-  if(a==='result'){recordResult(S.tests.find(t=>t.id===v));return}
-  if(a==='del'){const k=b.dataset.k,list=S[KIND[k]],x=list.find(y=>y.id===v);if(b.dataset.sure){open=null;persist(k,{id:v,_del:1})}else{b.dataset.sure='1';b.textContent='Delete '+v+'? Click again'};return}
-  if(a==='suggest-opts'){const t=themeOf(theme);ask('opts-'+theme,`Theme: ${t.name}\nChallenge: ${t.challenge}\nProblem: ${t.problem}\nWho: ${t.who}\nNow: ${t.now}\nConstraints: ${t.limits}\nExisting options: ${S.opts.filter(o=>o.theme===theme).map(o=>o.title).join('; ')}\nSuggest 4 new, distinct options for tackling this challenge, from a small fix to a redesign. Lean towards innovative ideas; where a proven tool from another government fits (UK i.AI, Singapore Open Government Products, Estonia, Netherlands Kadaster and similar), say so in "notes". Give each option one starter hypothesis that tests its riskiest assumption. Return {"options":[{"title","summary","horizon" (Now, Next or Future),"notes","hypothesis":{"statement","believe","who","outcome","signal" (a measure with a threshold)}}]}. `);return}
-  if(a==='take-opt'){const s=helperState['opts-'+theme].res.options[+v];const n={id:nextId(S.opts,'OPT-',3),theme,title:s.title,summary:s.summary,horizon:HOR.includes(s.horizon)?s.horizon:'Now',status:'Idea',links:'',value:2,feas:2,evid:1,notes:s.notes?String(s.notes):''};helperState['opts-'+theme].res.options.splice(+v,1);open=n.id;persist('opt',n);if(s.hypothesis&&s.hypothesis.statement)persist('hyp',newHyp(n,s.hypothesis));return}
-  if(a==='suggest-hyps'){const o=opt(v),t=themeOf(o.theme),hs=S.hyps.filter(h=>h.options.includes(o.id));ask('sh-'+v,`Suggest 2 or 3 testable hypotheses for this innovation option. Each should test a different risky assumption (for example: people would use it, the data exists and is good enough, it would change the outcome), not restate the idea.\nTheme: ${t.name}\nChallenge: ${t.challenge}\nOption: ${o.title}\nWhat it is: ${o.summary}\nSources and notes: ${o.notes}\nExisting hypotheses: ${hs.map(h=>h.statement).join('; ')||'none'}\nReturn {"hypotheses":[{"assumption" (a few words),"statement" (one sentence),"believe","who","outcome","signal" (a measure with a threshold that could prove it wrong)}]}.`);return}
-  if(a==='take-hyp'){const o=opt(v),st=helperState['sh-'+v],x=st.res.hypotheses[+b.dataset.i];st.res.hypotheses.splice(+b.dataset.i,1);if(!st.res.hypotheses.length)delete helperState['sh-'+v];persist('hyp',newHyp(o,x));return}
-  if(a==='draft-frame'){const t=themeOf(theme);ask('fr-'+theme,`Draft a short problem framing for this challenge.\nTheme: ${t.name}\nChallenge: ${t.challenge}\nOptions being considered: ${S.opts.filter(o=>o.theme===theme).map(o=>o.title).join('; ')}\nReturn {"problem","who","now","limits"}: two or three plain sentences each. "now" is what happens today; "limits" are constraints such as law, data protection and budget.`);return}
-  if(a==='take-frame'){const t=themeOf(theme),r=helperState['fr-'+theme].res;delete helperState['fr-'+theme];persist('theme',{...t,problem:r.problem,who:r.who,now:r.now,limits:r.limits});return}
-  if(a==='sharpen'){const h=hyp(v);ask('h-'+v,`Restate this hypothesis so it can be tested and proven wrong.\nHypothesis: ${h.statement}\nTheme: ${themeOf(h.theme).name}\nReturn {"believe","who","outcome","signal"} where signal names a measure and a threshold.`);return}
-  if(a==='take-sharpen'){const h=hyp(v),r=helperState['h-'+v].res;delete helperState['h-'+v];persist('hyp',{...h,believe:r.believe,who:r.who,outcome:r.outcome,signal:r.signal});return}
-  if(a==='fail'){const h=hyp(v);ask('f-'+v,`List the 3 to 5 most likely reasons this hypothesis is wrong, or a test of it would mislead.\nHypothesis: ${h.statement}\nReturn {"risks":["…"]}.`);return}
-  if(a==='take-risks'){const h=hyp(v),r=helperState['f-'+v].res;delete helperState['f-'+v];persist('hyp',{...h,notes:(h.notes?h.notes+'\n':'')+'Could fail because: '+r.risks.join('; ')});return}
+  if(a==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to confirm';return}
+    if(dlg.open)dlg.close();const back=k==='opt'&&opt(v)?'challenge-'+opt(v).theme:'';persist(k,{id:v,_del:1});if(back)go(back);return}
 });
-document.addEventListener('change',e=>{const s=e.target.closest('[data-act=ostatus]');if(s){const o=opt(s.dataset.id);persist('opt',{...o,status:s.value})}});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.dataset.act==='task-done'){const t=testById(x.dataset.v),tasks=t.plan.tasks.map((y,i)=>i===+x.dataset.i?{...y,done:!y.done}:y);savePlan(t,{...t.plan,tasks});return}
+  if(x.dataset.act==='ffilter'){UI.F[x.dataset.k]=x.value;render();return}
+  if(x.dataset.act==='upload'){upload(x);return}
+  if(x.dataset.coach){saveAnswer(x.dataset.coach)}
+});
 document.getElementById('exp').addEventListener('click',async()=>{
   const m=document.getElementById('expmsg');
-  try{await navigator.clipboard.writeText(JSON.stringify({version:1,themes:S.themes,options:S.opts,hypotheses:S.hyps,tests:S.tests},null,2));m.textContent='Copied.'}catch{m.textContent='Couldn’t copy here.'}
+  m.textContent=await copyText(JSON.stringify({version:2,challenges:S.themes,ideas:S.opts,hypotheses:S.hyps,tests:S.tests,evidence:S.evs,links:S.links,reviews:S.reviews,coach:S.coach,questions:S.qs},null,2))?'Copied.':'Couldn’t copy here.';
 });
 parse();render();
 }
