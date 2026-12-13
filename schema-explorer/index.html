@@ -174,6 +174,21 @@ main.full{padding:18px max(3vw,16px) 40px}
 .agcard dt{color:var(--quiet)}.agcard dd{margin:0}
 .steps code{font-size:12.5px;background:var(--plane);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
 #adds{max-height:none}
+.mapctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:12px}
+.mapctl .lab{font-size:13px;color:var(--quiet);margin-right:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{min-height:36px;padding:4px 12px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+.mapscroll{overflow-x:auto;padding-bottom:6px}
+#grid.grouped{display:block}
+.grp{margin:0 0 28px}
+.grph{font-size:15px;font-weight:600;margin:0 0 10px;padding:0 0 6px;border-bottom:2px solid var(--ink);display:flex;gap:8px;align-items:baseline}
+.grph small{font-weight:400;color:var(--quiet);font-size:13px}
+.grpcards{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 36px}
+#grid.cols{display:flex;gap:28px;align-items:flex-start;width:max-content;min-width:100%}
+#grid.cols .grp{width:268px;flex:none;margin:0}
+#grid.cols .grpcards{display:flex;flex-direction:column;gap:18px}
+#canvas.colsc{width:max-content;min-width:100%}
 .backlab{display:inline-block;flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none;margin-bottom:-2px}.backlab:hover{color:var(--ink);text-decoration:underline}
 .titlerow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%}
 .status{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
@@ -264,9 +279,13 @@ footer.pagefoot #sub{margin:0}
 </div>
 <div id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
 <main class="full">
+<div class="mapctl" role="group" aria-label="Map layout">
+<div class="seg" id="mapGroup" role="group" aria-label="Group by"><span class="lab">Group by</span><button type="button" data-g="none" aria-pressed="true">None</button><button type="button" data-g="org" aria-pressed="false">Organisation</button><button type="button" data-g="type" aria-pressed="false">Type</button><button type="button" data-g="access" aria-pressed="false">Access</button></div>
+<div class="seg" id="mapLayout" role="group" aria-label="Layout"><span class="lab">Layout</span><button type="button" data-l="rows" aria-pressed="true">Linear</button><button type="button" data-l="cols" aria-pressed="false">Side by side</button></div>
+</div>
 <div class="maptools"><div class="row"><button id="all" type="button">All key links</button><button id="clear" type="button">Clear</button></div><div class="legend"><span><i></i>shared identifier</span><span><i class="d"></i>spatial or address match</span><span>Click a table title for its full schema</span></div></div>
 <div id="banner" class="banner" hidden><span id="bannerText"></span><button id="bannerClear" type="button">Clear</button></div>
-<div id="canvas"><svg id="links" aria-hidden="true"></svg><div id="grid"></div></div>
+<div class="mapscroll" id="mapScroll"><div id="canvas"><svg id="links" aria-hidden="true"></svg><div id="grid"></div></div></div>
 </main>
 </div>
 <div id="view-trace" role="tabpanel" aria-labelledby="tab-trace" hidden>
@@ -423,10 +442,41 @@ function rebuild() {
 
 const grid = document.getElementById('grid');
 const fromS = document.getElementById('from'), toS = document.getElementById('to');
+// ---------- map grouping and layout
+let mapGroup = 'none', mapLayout = 'rows';
+const orgOf = d => {
+  const c = String(d['Custodian'] || 'Unknown').replace(/\s*\([^)]*\)/g, '').replace('Parks and Wildlife', 'Parks & Wildlife').split(/,| and | for | from |;/)[0].trim();
+  return /^(each local authority|local authorities)/i.test(c) ? 'Local authorities' : /^revenue/i.test(c) ? 'Revenue' : c || 'Unknown';
+};
+const accessOf = d => { const a = String(d['Access'] || ''); return /^Open/.test(a) ? 'Open' : /^Licensed/.test(a) ? 'Licensed' : /^Restricted/.test(a) ? 'Restricted' : /^Confidential/.test(a) ? 'Confidential' : 'Planned or other'; };
+const GROUPERS = {org:orgOf, type:d => d['Domain'] || 'Other', access:accessOf};
+const ACCESS_ORDER = ['Open', 'Licensed', 'Restricted', 'Confidential', 'Planned or other'];
+function renderMap(cardHtml) {
+  const cols = mapLayout === 'cols', by = GROUPERS[mapGroup];
+  grid.className = by ? (cols ? 'grouped cols' : 'grouped') : '';
+  canvas.classList.toggle('colsc', !!by && cols);
+  if (!by) { grid.innerHTML = ds.map(cardHtml).join(''); }
+  else {
+    const groups = new Map();
+    for (const d of ds) { const k = by(d); (groups.get(k) || groups.set(k, []).get(k)).push(d); }
+    const keys = [...groups.keys()].sort((a, b) => mapGroup === 'access' ? ACCESS_ORDER.indexOf(a) - ACCESS_ORDER.indexOf(b) : groups.get(b).length - groups.get(a).length || a.localeCompare(b));
+    grid.innerHTML = keys.map(k => `<section class="grp"><h3 class="grph">${esc(k)} <small>${groups.get(k).length}</small></h3><div class="grpcards">${groups.get(k).map(cardHtml).join('')}</div></section>`).join('');
+  }
+  for (const b of document.querySelectorAll('#mapGroup button')) b.setAttribute('aria-pressed', b.dataset.g === mapGroup);
+  for (const b of document.querySelectorAll('#mapLayout button')) { b.setAttribute('aria-pressed', b.dataset.l === mapLayout); b.disabled = !by; }
+}
+function setMap(g, l) {
+  if (g && (g === 'none' || GROUPERS[g])) mapGroup = g;
+  if (l === 'rows' || l === 'cols') mapLayout = l;
+  renderAll(); syncHash();
+}
+document.getElementById('mapGroup').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) setMap(b.dataset.g); });
+document.getElementById('mapLayout').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) setMap(null, b.dataset.l); });
+
 function renderAll() {
   const nAdd = ds.filter(d => d._added || d._edited).length + fields.filter(f => f.docId).length;
   document.getElementById('sub').textContent = `Catalogue ${raw.version || "v0.2"} · ${ds.length} datasets · ${fields.length} fields${nAdd ? ` · ${nAdd} saved addition${nAdd > 1 ? 's' : ''}` : ''}${(m => m ? ` · updated ${['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1]} ${m[1]}` : '')(/^(\d{4})-(\d{2})/.exec(raw.asof || ''))}`;
-  grid.innerHTML = ds.map(d => {
+  const cardHtml = d => {
     const id = d['Dataset ID'];
     const all = fields.filter(f => f.ds === id);
     const ks = all.filter(keyRole);
@@ -439,7 +489,8 @@ function renderAll() {
 ${ks.length ? `<ul>${ks.map(f => `<li class="${/Primary/.test(f.role) ? 'pk' : ''}${f.avail && f.avail !== 'Published' ? ' held' : ''}" data-ds="${esc(id)}" data-link="${esc(f.link)}" data-g="${esc(groupKey(f.link))}"><span class="n">${esc(f.name)}</span><span class="r">${esc(f.link ? label(groupKey(f.link)) : f.role)}</span></li>`).join('')}</ul>` : ''}
 ${rest > 0 ? `<div class="more">+ ${rest} other fields${heldN ? ` · ${heldN} held, not published` : ''}</div>` : (ks.length ? (heldN ? `<div class="more">${heldN} held, not published</div>` : '') : `<div class="more">${esc(d['Schema status'] || 'No schema yet')}</div>`)}
 </article>`;
-  }).join('');
+  };
+  renderMap(cardHtml);
   const fv = fromS.value || 'DS22', tv = toS.value || 'DS09';
   const opts = ds.map(d => `<option value="${esc(d['Dataset ID'])}">${esc(d['Title'])}</option>`).join('');
   fromS.innerHTML = opts; toS.innerHTML = opts;
@@ -500,7 +551,7 @@ function draw() {
   }).join('');
   const involved = new Set(E.flatMap(e => [e[0], e[1]]));
   const gset = new Set(E.map(e => e[2]));
-  for (const c of grid.children) {
+  for (const c of grid.querySelectorAll('.card')) {
     const id = c.dataset.id;
     if (active.mode === 'search') c.classList.toggle('dim', !active.hitDs.has(id));
     else if (active.mode === 'scen') c.classList.toggle('dim', !active.involved.has(id));
@@ -1206,6 +1257,7 @@ const TABKEY = Object.fromEntries(Object.entries(TABNAME).map(([k, v]) => [v, k]
 let curTab = 'start', curHash = initHash, ready = false;
 function stateHash() {
   if (dlgHash) return dlgHash;
+  if (curTab === 'map' && mapGroup !== 'none') return 'map-' + mapGroup + (mapLayout === 'cols' ? '-cols' : '');
   if (curTab === 'trace' && traceK) return 'trace-' + traceK.replace(/_/g, '-');
   if (curTab === 'link' && lastLink) return `link-${lastLink.from}-${lastLink.to}`;
   if (curTab === 'scen' && scenHash) return scenHash;
@@ -1221,6 +1273,7 @@ function syncHash() {
 function go(h) {
   const [p, ...rest] = String(h || '').split('-');
   if (p === 'dataset' && byId[rest[0]]) { if (curTab === 'start') showTab('cat', true); openDlg(rest[0]); return; }
+  if (p === 'map' && rest.length) { mapGroup = GROUPERS[rest[0]] ? rest[0] : 'none'; mapLayout = rest[1] === 'cols' ? 'cols' : 'rows'; renderAll(); }
   if (p === 'trace' && rest.length) { const k = rest.join('_'); if (carriers[k]) showTrace(k); }
   if (p === 'link' && byId[rest[0]] && byId[rest[1]]) { fromS.value = rest[0]; toS.value = rest[1]; findPath(); }
   if (p === 'scenario' && SCENARIOS[rest[0]]) {
