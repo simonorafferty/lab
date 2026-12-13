@@ -86,6 +86,8 @@ Cistin needed a few components the explorer didn't. They use only the existing t
 | `.steps` | A row of numbered steps in one bordered strip, explaining a flow |
 | `.pipe` | Four counts along the bottom of a `.card` |
 | `.links` | A list of outside links on an item |
+| `.choices`, `.choice` | Radio choices as bordered cards, each with a bold name and a one-line explanation. The chosen card gets the yellow inner edge |
+| `.gantt`, `.g-head`, `.g-phase`, `.g-row`, `.g-task`, `.g-track`, `.g-bar`, `.g-bar.ms` | A simple plan timeline: tasks grouped by phase, each with a tick box, owner and weeks, and a bar across a week grid (`--n` weeks). Checkpoints are yellow diamonds. On phones the bars hide and the weeks show as text |
 | `dialog` with `form` | Edit forms. Bordered like `.panel`. The backdrop is black at 35% opacity, the only colour outside the tokens |
 
 ## Leaving the lab
