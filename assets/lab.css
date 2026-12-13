@@ -103,3 +103,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 .status.alpha{background:var(--hi);color:var(--hi-ink)}
 .status.beta{background:var(--good);color:var(--bg)}
 .notice{font-size:14px;color:var(--quiet)}
+.choices{border:0;padding:0;margin:0;display:grid;gap:6px}.choices legend{font-size:13px;color:var(--quiet);margin-bottom:4px;padding:0}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px;margin:0}
+.choice input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}.choice b{display:block;font-weight:600}.choice .note{display:block;margin-top:2px}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}

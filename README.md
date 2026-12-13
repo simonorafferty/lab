@@ -50,7 +50,7 @@ GitHub Pages on a private repository needs a paid GitHub plan. On a free plan, m
 
 Cistin also runs as a Claude artifact, from the same single file.
 
-- **Inside Claude:** changes save to the artifact's shared storage, and the ✦ helpers (Suggest options, Draft framing, Suggest hypotheses, Sharpen, What would make this fail?, Design a test) ask Claude, after the viewer agrees.
+- **Inside Claude:** changes save to the artifact's shared storage, and the ✦ helpers (Suggest options, Draft framing, Suggest hypotheses, Sharpen, What would make this fail?, Design with Claude) ask Claude, after the viewer agrees.
 - **Outside Claude:** changes save only in the viewer's browser (`cistin:edits` in local storage), and the ✦ helpers copy a prompt to paste into Claude instead. "Copy all data as JSON" in the footer exports everything.
 - **Starting content** (themes, options, hypotheses and example tests) lives in the arrays near the top of the page's script. Scores are starting judgements, and notes on the Irish context are marked "To check".
 - Routes are plain `#name` hashes: `#themes`, `#frame-citizen`, `#opt-OPT-074`, `#hypotheses`, `#hyp-H-89`, `#tests`, `#test-T-03`, `#learning`.

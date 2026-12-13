@@ -86,6 +86,7 @@ Cistin needed a few components the explorer didn't. They use only the existing t
 | `.steps` | A row of numbered steps in one bordered strip, explaining a flow |
 | `.pipe` | Four counts along the bottom of a `.card` |
 | `.links` | A list of outside links on an item |
+| `.choices`, `.choice` | Radio choices as bordered cards, each with a bold name and a one-line explanation. The chosen card gets the yellow inner edge |
 | `dialog` with `form` | Edit forms. Bordered like `.panel`. The backdrop is black at 35% opacity, the only colour outside the tokens |
 
 ## Leaving the lab

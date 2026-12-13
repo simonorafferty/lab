@@ -123,6 +123,10 @@ dl.f{margin:8px 0 0;display:grid;gap:10px}dl.f dt{font-size:13px;color:var(--qui
 .matrix .cell b{font-size:20px;display:block;line-height:1}
 .matrix .cell button{min-height:28px;padding:2px 8px;font-size:12px;margin-top:6px;background:transparent;color:inherit;border-color:currentColor}
 .links{margin:6px 0;padding-left:18px;font-size:14px}.links li{padding:2px 0;overflow-wrap:anywhere}
+.choices{border:0;padding:0;margin:0;display:grid;gap:6px}.choices legend{font-size:13px;color:var(--quiet);margin-bottom:4px;padding:0}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px;margin:0}
+.choice input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}.choice b{display:block;font-weight:600}.choice .note{display:block;margin-top:2px}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
 .checks{list-style:none;padding:0;margin:8px 0;font-size:14px}.checks li{display:flex;gap:8px;align-items:center;padding:2px 0}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0;width:min(640px,94vw);max-height:90vh}
 dialog::backdrop{background:rgb(0 0 0/.35)}
@@ -257,18 +261,18 @@ const H0=[
 ];
 const OSTAT={};
 const T0=[
- {id:'T-01',hyp:'H-89',type:'User test',status:'Designed',title:'Walk ten recent executors through a paper prototype of the guide',
+ {id:'T-01',hyp:'H-89',type:'User test',status:'Designed',depth:'Basic metrics',analysis:'Count, for each of the 10 people, the steps they say they would now do themselves and whether they can name the next form. Report simple counts (for example 7 of 10), with the reasons people give. With 10 people, read the result as a strong signal, not a proportion for everyone.',title:'Walk ten recent executors through a paper prototype of the guide',
   method:'Recruit 10 people who administered an estate in the last two years (Citizens Information, bereavement groups). Each talks through their own case using a paper prototype of the joined-up guide.',
   measure:'Steps they say they would now do themselves; whether they can name the next form at each stage.',success:'6 of 10 would do every step themselves.',stop:'Fewer than 3 of 10, or most need tailored legal advice the guide can’t give.',timebox:'2 weeks',data:'Courts Service probate guidance; Revenue CAT guidance; Tailte forms AS1, 17',ethics:'Bereavement: consent, opt-out at any point, no case details recorded beyond step counts.'},
- {id:'T-02',hyp:'H-01',type:'Data analysis',status:'Running',title:'Compare annual death registrations with transmission applications',
+ {id:'T-02',hyp:'H-01',type:'Data analysis',status:'Running',depth:'Comparison',analysis:'Work out, for each year from 2015 to 2024, transmissions divided by the estimated deaths of registered owners (GRO deaths × the share of adults who own registered property, from census tenure data). Compare each year and the whole period with the 0.6 threshold, using low, central and high estimates of the ownership share to show how far uncertainty could move the result.',title:'Compare annual death registrations with transmission applications',
   method:'Take GRO death registrations by year and Tailte transmission applications from annual reports, 2015–2024. Estimate the share of deaths of property owners that lead to a transmission within two years.',
   measure:'Ratio of transmissions to estimated deaths of registered owners, by year.',success:'Ratio below 0.6 sustained over the period supports the hypothesis.',stop:'Transmission figures not published at a usable level of detail.',timebox:'1 week',data:'GRO death registrations; Tailte annual reports',ethics:'Aggregate published figures only.'},
- {id:'T-03',hyp:'H-63',type:'Pilot',status:'Designed',title:'Four-week assisted pilot of a conversational front door with contact centre staff',
+ {id:'T-03',hyp:'H-63',type:'Pilot',status:'Designed',depth:'Comparison',analysis:'For each routine enquiry category, report the share of answers accepted unchanged and the median time to answer, against the two weeks before the pilot. Give each share with a 95% confidence interval (the likely range); about 100 enquiries per category keeps that range within roughly ±10 points.',title:'Four-week assisted pilot of a conversational front door with contact centre staff',
   method:'Staff use the assistant alongside their normal answers for four weeks. Every suggested answer is checked before anything reaches a caller.',
   measure:'Share of enquiries where the assistant’s answer is accepted unchanged; time to answer.',success:'80% accepted unchanged on routine categories.',stop:'Any answer that would have given wrong legal effect if sent; staff reject the tool.',timebox:'4 weeks',data:'Tailte published guides and FAQs',ethics:'No caller personal data enters the tool. DPIA before start.',
   owner:'Customer service lead',partners:'Contact centre team; digital team',governance:'Fortnightly check-in with service owner; stop decision at week 2.',exit:'Write-up for the digital team; tool switched off unless a production route is agreed.'},
  {"id": "T-04", "result": "", "learned": "", "next": "", "title": "County-level correlation of unregistered land share with historical land conflict intensity", "hyp": "H-03", "type": "Data analysis", "status": "Designed", "method": "Build a county (26 counties, optionally Poor Law Union/barony level as a second pass) dataset. Dependent variable: share of land parcels or area not yet registered in Land Registry/Registry of Deeds, derived from Tailte Éireann's Land Registry compulsory-registration status and Digital Mapping/Parcel Directory (Prime2/Geodirectory-linked where useful), compared with total land area from OSi administrative boundaries and CSO land-use data. Independent variable: a proxy for historical land conflict, using (a) Land War 1879-1882 agrarian outrages by county from the Irish Constabulary/Dublin Castle Returns, (b) evictions by county from Return of Evictions (1849-1880s), (c) Land Commission fair-rent and purchase cases under the Land Acts 1881-1923 from the National Archives of Ireland. Run Spearman rank correlation, then a simple regression controlling for the main confounders: farm size and tenure (CSO Census of Agriculture), urban/rural share, Gaeltacht status, and Land Commission vesting history. Map the residuals to see which areas are outliers. Check whether the pattern is explained by Land Commission activity rather than conflict itself.", "measure": "Spearman rho and standardised regression coefficient for conflict intensity on unregistered share, at county level and (if data permit) Poor Law Union level; share of variance explained once confounders are added; list of the top 5 outlier counties/areas.", "success": "Rho of at least 0.4 (p<0.05) at county level, and the conflict coefficient remains positive and significant after controls, with the same direction at the finer PLU level. This would justify a targeted follow-on, such as prioritising voluntary first registration outreach in those areas.", "stop": "Rho below 0.2 or the sign flips once tenure and farm size are controlled for; or if the unregistered share cannot be derived reliably by area (e.g. only parcel counts are available and are not comparable). Report that conflict history is not a useful targeting variable and move to testing tenure, age of owner or inheritance patterns instead.", "timebox": "3 weeks: week 1 data extraction and boundary matching (historic to current counties); week 2 analysis; week 3 write-up and review with Land Registry and mapping colleagues.", "data": "Tailte Éireann: Land Registry registration status and folio/parcel data (aggregated), OSi/Tailte administrative boundaries and Parcel Directory. CSO: Census of Agriculture, Census of Population small-area data. National Archives of Ireland: Land Commission records, Dublin Castle outrage returns. Parliamentary papers: Return of Evictions. Optional: Landed Estates Database (University of Galway) and Teagasc land-type data.", "ethics": "Use only aggregated, area-level data; no individual folios or owner names leave the Land Registry environment. Avoid suppressed small counts by not going below PLU/barony level. Frame findings as correlation, not blame on communities or families; note that historical county boundaries changed and that conflict records reflect policing and reporting bias. Complete a DPIA screening check and document data sources and limitations before sharing.", "owner": "", "partners": "", "governance": "", "exit": ""},
- {id:'T-05',hyp:'H-94',type:'Prototype',status:'Designed',title:'Run AI extraction on 50 scanned legacy map sheets',
+ {id:'T-05',hyp:'H-94',type:'Prototype',status:'Designed',depth:'Basic metrics',analysis:'For each of the 50 sheets, record whether the output needed no edits, minor edits or full rework, and the minutes taken to check and correct it. Report the share in each group and the median minutes, against today’s manual time for a sample of 10 sheets.',title:'Run AI extraction on 50 scanned legacy map sheets',
   method:'Pick 50 scanned legacy map sheets and filed plans from three counties. Run them through a multimodal AI extraction pipeline that pulls out references, boundaries and annotations; staff check every output against the original.',
   measure:'Share of sheets needing only minor edits; minutes per sheet including checking, against current manual time.',success:'At least 60% need only minor edits, at under 5 minutes per sheet.',stop:'Most outputs need full rework, or scans are not good enough to read.',timebox:'2 weeks',data:'Scanned legacy map sheets and filed plans (Tailte)',ethics:'Only approved AI tools; no personal data leaves Tailte systems.'},
 ];
@@ -281,6 +285,14 @@ const OSTATUSES=['Idea','Shortlisted','Pursuing','Parked'];
 const HSTATUSES=['Open','Testable','Supported','Refuted','Inconclusive'];
 const TTYPES=['Desk research','Data analysis','Prototype','User test','Pilot'];
 const TSTATUSES=['Designed','Running','Done','Stopped'];
+const DEPTHS=[
+ {v:'Basic metrics',d:'Counts, percentages, averages and before-and-after figures, judged against a simple threshold. No statistics needed. Suits quick desk research, early prototypes and small user tests with 5 to 10 people.'},
+ {v:'Comparison',d:'Compare against a baseline or a comparison group, and report the difference with a likely range (a confidence interval). Says roughly how many cases are needed to see the difference. Suits most data analyses and pilots.'},
+ {v:'Statistical test',d:'A formal test or regression that controls for other factors, with the sample size worked out in advance and a significance level set before looking at results. Suits claims going into a business case or policy paper.'},
+ {v:'Rigorous evaluation',d:'A randomised or quasi-experimental design (a matched comparison area, difference-in-differences or a staged rollout), an analysis plan registered in advance and independent review. Suits decisions to scale up, fund or change the law.'},
+];
+const AUDIENCES=['Just me or my team','A service owner','Senior leadership or a funding decision','Policymakers or the public'];
+const TIMES=['A few days','1–2 weeks','About a month','2–3 months','Longer'];
 const HOR=['Now','Next','Future'];
 function seed(){
   const opts=O0.map(([n,theme,title,summary,horizon,status,value,feas,evid,notes,links])=>({id:oid(n),theme,title,summary,horizon,status,value,feas,evid,notes,links}));
@@ -340,13 +352,13 @@ if(IN_CLAUDE){
 // ── Claude helpers ───────────────────────────────────────────────────────
 const CONTEXT='You are helping design innovation work for Tailte Éireann, Ireland’s land registration, valuation and mapping authority (formed 2023 from PRAI, OSi and the Valuation Office). Ground everything in real Irish datasets, services and policy problems. Be specific and concise. Use Irish/UK spelling.';
 const helperState={};
-async function ask(key,prompt,onOk){
+async function ask(key,prompt,onOk,opts){
   if(!sample){
     try{await navigator.clipboard.writeText(CONTEXT+'\n\n'+prompt);helperState[key]={msg:'Prompt copied. Paste it into Claude with the lab skill.'}}catch{helperState[key]={msg:'Claude isn’t available here, and the prompt couldn’t be copied.'}}
     render();return;
   }
   helperState[key]={busy:true};render();
-  try{const v=await sample.json(CONTEXT+'\n\n'+prompt+'\n\nReply with JSON only.');helperState[key]={res:v};onOk&&onOk(v)}
+  try{const v=await sample.json(CONTEXT+'\n\n'+prompt+'\n\nReply with JSON only.',opts);helperState[key]={res:v};onOk&&onOk(v)}
   catch(e){helperState[key]={msg:e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude isn’t allowed on this page.':'Claude couldn’t answer that. Try again.'}}
   render();
 }
@@ -455,18 +467,18 @@ ${ts.length?`<p class="note">Tests: ${ts.map(t=>`<a href="#test-${t.id}">${t.id}
 ${helperMsg(k)}${hr?`<div class="sugg"><span class="tag">Suggested</span><dl class="f"><dt>We believe</dt><dd>${esc(hr.believe)}</dd><dt>for</dt><dd>${esc(hr.who)}</dd><dt>will lead to</dt><dd>${esc(hr.outcome)}</dd><dt>We’ll know when</dt><dd>${esc(hr.signal)}</dd></dl><div class="row" style="margin-top:8px"><button type="button" data-act="take-sharpen" data-v="${h.id}">Use this</button></div></div>`:''}
 ${helperMsg(fk)}${fr&&Array.isArray(fr.risks)?`<div class="sugg"><span class="tag">Suggested</span> <b>What would make this fail</b><ul style="margin:6px 0;padding-left:18px">${fr.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><button type="button" data-act="take-risks" data-v="${h.id}">Add to notes</button></div>`:''}
 ${h.notes?`<p class="note" style="white-space:pre-wrap">Notes: ${esc(h.notes)}</p>`:''}
-<div class="row" style="margin-top:10px"><button type="button" class="on" data-act="add-test" data-v="${h.id}">Design a test</button>${helperBtn(k,'Sharpen','sharpen',`data-v="${h.id}"`)}${helperBtn(fk,'What would make this fail?','fail',`data-v="${h.id}"`)}<button type="button" data-act="edit-hyp" data-v="${h.id}">Edit</button><button type="button" data-act="del" data-k="hyp" data-v="${h.id}">Delete</button></div></div>`:''}</article>`;
+<div class="row" style="margin-top:10px">${helperBtn('design','Design with Claude','ai-design',`data-v="${h.id}" class="on"`)}<button type="button" data-act="add-test" data-v="${h.id}">Design a test</button>${helperBtn(k,'Sharpen','sharpen',`data-v="${h.id}"`)}${helperBtn(fk,'What would make this fail?','fail',`data-v="${h.id}"`)}<button type="button" data-act="edit-hyp" data-v="${h.id}">Edit</button><button type="button" data-act="del" data-k="hyp" data-v="${h.id}">Delete</button></div></div>`:''}</article>`;
 }
 
 function vTests(){
   const ts=S.tests.filter(t=>tfilter==='all'||hyp(t.hyp)?.theme===tfilter);
-  return `<div class="bar">${themeChips(tfilter,'tfilter')}<button type="button" class="on" data-act="add-test">Design a test</button></div>
+  return `<div class="bar">${themeChips(tfilter,'tfilter')}<div class="row">${helperBtn('design','Design with Claude','ai-design','class="on"')}<button type="button" data-act="add-test">Design a test</button></div></div>
 <p class="intro">Each test checks one hypothesis, with a measure, a success threshold and a point at which you stop. A pilot also needs a service owner, governance and an exit plan.</p>
 ${TSTATUSES.map(st=>{const g=ts.filter(t=>t.status===st);return g.length?`<h2 class="sec">${st} <span class="weak" style="font-size:15px">${g.length}</span></h2>${g.map(vTest).join('')}`:''}).join('')||'<p class="weak">No tests yet. Open a hypothesis and choose “Design a test”.</p>'}`;
 }
 function vTest(t){
   const sel=open===t.id,h=hyp(t.hyp);
-  const F=[['method','Method'],['measure','Measure'],['success','Success threshold'],['stop','Stop criteria'],['timebox','Timebox'],['data','Data sources'],['ethics','Data protection and ethics']];
+  const F=[['method','Method'],['measure','Measure'],['depth','Statistical depth'],['analysis','Analysis plan'],['success','Success threshold'],['stop','Stop criteria'],['timebox','Timebox'],['data','Data sources'],['ethics','Data protection and ethics']];
   const P=[['owner','Service owner'],['partners','Partners'],['governance','Governance'],['exit','Exit plan']];
   return `<article class="item ${sel?'sel':''}" id="i-${t.id}"><div class="top" data-act="toggle" data-v="${t.id}" data-h="test-${t.id}"><span class="id">${esc(t.id)}</span>
 <div style="flex:1"><h3>${esc(t.title)}</h3><div class="meta"><span class="badge ${t.type==='Pilot'?'open':'res'}">${esc(t.type)}</span><span>Tests <a href="#hyp-${esc(t.hyp)}">${esc(t.hyp)}</a></span><span>${esc(t.timebox)}</span>${t.result?`<span class="dot ${rdot(t.result)}" aria-hidden="true"></span><span>${esc(t.result)}</span>`:''}</div></div></div>
@@ -487,7 +499,8 @@ ${done.length?S.themes.map(th=>{const g=done.filter(t=>hyp(t.hyp)?.theme===th.id
 
 function render(){
   tabs();
-  main.innerHTML=({themes:vThemes,frame:vFrame,hypotheses:vHyps,tests:vTests,learning:vLearning})[route.view]();
+  const dz=helperState.design;
+  main.innerHTML=(dz&&dz.busy?`<p class="sugg" role="status">✦ Claude is designing a test for ${esc(designInfo.hyp)}${designInfo.depth==='Let Claude recommend'?', choosing the depth of analysis':` at “${esc(designInfo.depth)}” depth`}. This can take a minute.</p>`:dz&&dz.msg?`<p class="sugg" role="status">${esc(dz.msg)}</p>`:'')+({themes:vThemes,frame:vFrame,hypotheses:vHyps,tests:vTests,learning:vLearning})[route.view]();
 }
 
 // ── Forms ────────────────────────────────────────────────────────────────
@@ -496,6 +509,7 @@ let onSave=null;
 function form(title,fields,vals,save,note=''){
   frm.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${fields.map(f=>{const id='f-'+f.k,v=vals[f.k]??'';
     if(f.t==='select')return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+    if(f.t==='radio')return `<fieldset class="choices"><legend>${esc(f.l)}</legend>${f.o.map((o,i)=>`<label class="choice"><input type="radio" name="${f.k}" value="${esc(o.v)}" ${(v||f.o[0].v)===o.v?'checked':''}><span><b>${esc(o.v)}</b><span class="note">${esc(o.d)}</span></span></label>`).join('')}</fieldset>`;
     if(f.t==='area')return `<div><label for="${id}">${esc(f.l)}</label><textarea id="${id}" name="${f.k}" rows="3">${esc(v)}</textarea>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`;
     return `<div${f.p?' data-pilot':''}><label for="${id}">${esc(f.l)}</label><input type="text" id="${id}" name="${f.k}" value="${esc(v)}"${f.req?' required':''}>${f.h?`<p class="note">${esc(f.h)}</p>`:''}</div>`}).join('')}
 <p id="ferr" class="note" style="color:var(--err)" hidden></p><div class="row"><button type="submit" class="on" value="save">Save</button><button type="button" data-act="close">Cancel</button></div>`;
@@ -511,7 +525,7 @@ frm.addEventListener('submit',e=>{
 });
 const OF=[{k:'title',l:'Option',req:1},{k:'summary',l:'What it is',t:'area'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'horizon',l:'Horizon',t:'select',o:HOR},{k:'status',l:'Status',t:'select',o:OSTATUSES},{k:'notes',l:'Sources and notes',t:'area',h:'Where the idea came from, similar work elsewhere, things to check'},{k:'links',l:'Links to examples',t:'area',h:'One link per line, starting https://. Add a label before a | if you like, e.g. NUAR | https://www.nuar.uk/'}];
 const HF=[{k:'believe',l:'We believe…',t:'area',h:'The change or intervention'},{k:'who',l:'for…',h:'Who it is for'},{k:'outcome',l:'will lead to…',t:'area'},{k:'signal',l:'We’ll know when…',t:'area',h:'A measure and a threshold that could prove it wrong'},{k:'statement',l:'Short statement',req:1,h:'One sentence shown in lists'},{k:'theme',l:'Theme',t:'select',o:[]},{k:'status',l:'Status',t:'select',o:HSTATUSES},{k:'options',l:'From options',h:'Option IDs, comma-separated, e.g. OPT-073'},{k:'notes',l:'Notes',t:'area'}];
-const TF=[{k:'title',l:'Test',req:1},{k:'hyp',l:'Hypothesis tested',req:1,h:'e.g. H-89'},{k:'type',l:'Type',t:'select',o:TTYPES},{k:'status',l:'Status',t:'select',o:TSTATUSES},{k:'method',l:'Method',t:'area'},{k:'measure',l:'Measure',t:'area'},{k:'success',l:'Success threshold'},{k:'stop',l:'Stop criteria'},{k:'timebox',l:'Timebox'},{k:'data',l:'Data sources',h:'Name each dataset, or use schema explorer IDs such as DS22'},{k:'ethics',l:'Data protection and ethics',t:'area'},{k:'owner',l:'Service owner',p:1},{k:'partners',l:'Partners',p:1},{k:'governance',l:'Governance',p:1},{k:'exit',l:'Exit plan',p:1}];
+const TF=[{k:'title',l:'Test',req:1},{k:'hyp',l:'Hypothesis tested',req:1,h:'e.g. H-89'},{k:'type',l:'Type',t:'select',o:TTYPES},{k:'status',l:'Status',t:'select',o:TSTATUSES},{k:'method',l:'Method',t:'area'},{k:'measure',l:'Measure',t:'area'},{k:'depth',l:'Statistical depth',t:'select',o:['',...DEPTHS.map(x=>x.v)]},{k:'analysis',l:'Analysis plan',t:'area',h:'The metrics, any comparison, how many cases and how results will be judged'},{k:'success',l:'Success threshold'},{k:'stop',l:'Stop criteria'},{k:'timebox',l:'Timebox'},{k:'data',l:'Data sources',h:'Name each dataset, or use schema explorer IDs such as DS22'},{k:'ethics',l:'Data protection and ethics',t:'area'},{k:'owner',l:'Service owner',p:1},{k:'partners',l:'Partners',p:1},{k:'governance',l:'Governance',p:1},{k:'exit',l:'Exit plan',p:1}];
 const withThemes=F=>F.map(f=>f.k==='theme'?{...f,o:S.themes.map(t=>t.name)}:f);
 const themeId=name=>(S.themes.find(t=>t.name===name)||{}).id||theme;
 
@@ -522,6 +536,81 @@ function editHyp(h,pre={}){form(h?'Edit hypothesis':'New hypothesis',withThemes(
   const n={...base,...d,theme:themeId(d.theme),options:d.options.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean)};open=n.id;persist('hyp',n);go('hyp-'+n.id)})}
 function editTest(t,pre={}){form(t?'Edit test':'Design a test',TF,t||{type:'Desk research',status:'Designed',...pre},d=>{
   const base=t||{id:nextId(S.tests,'T-',2),result:'',learned:'',next:''};const n={...base,...d,hyp:d.hyp.trim().toUpperCase()};open=n.id;persist('test',n);go('test-'+n.id)},pre._note||'')}
+let designInfo={};
+function designWithClaude(hid){
+  const hs=S.hyps.filter(h=>tfilter==='all'||h.theme===tfilter||h.id===hid);
+  const F=[{k:'hyp',l:'Hypothesis to test',t:'select',o:(hs.length?hs:S.hyps).map(h=>h.id+' · '+(h.statement.length>90?h.statement.slice(0,88)+'…':h.statement))},
+    {k:'depth',l:'How much statistical analysis?',t:'radio',o:[{v:'Let Claude recommend',d:'Claude picks the lightest depth that would convince the people who need convincing, and explains why.'},...DEPTHS]},
+    {k:'audience',l:'Who needs convincing by the result?',t:'select',o:AUDIENCES},
+    {k:'type',l:'Kind of test',t:'select',o:['Any',...TTYPES]},
+    {k:'time',l:'Time available',t:'select',o:TIMES},
+    {k:'access',l:'Data you can and can’t get',t:'area',h:'For example: only published annual figures; no personal data; can run a survey of solicitors'},
+    {k:'context',l:'Anything else Claude should know',t:'area',h:'Budget, people available, a decision date, what has already been tried'}];
+  const cur=hid&&hyp(hid);
+  form('Design a test with Claude',F,{hyp:cur?F[0].o.find(o=>o.startsWith(hid+' ')):'',time:'1–2 weeks'},async d=>{
+    const h=hyp(d.hyp.split(' · ')[0]);if(!h)return;
+    designInfo={hyp:h.id,depth:d.depth};
+    await ask('design',designPrompt(h,d),r=>{
+      helperState.design={};
+      const depth=DEPTHS.some(x=>x.v===r.depth)?r.depth:(d.depth!=='Let Claude recommend'?d.depth:'');
+      const str=x=>x==null?'':String(x);
+      editTest(null,{hyp:h.id,status:'Designed',title:str(r.title),type:TTYPES.includes(r.type)?r.type:(d.type!=='Any'?d.type:'Desk research'),depth,
+        method:str(r.method),measure:str(r.measure),analysis:(r.why_depth?'Why this depth: '+str(r.why_depth)+'\n\n':'')+str(r.analysis),success:str(r.success),stop:str(r.stop),timebox:str(r.timebox),data:str(r.data),ethics:str(r.ethics),
+        owner:str(r.owner),partners:str(r.partners),governance:str(r.governance),exit:str(r.exit),
+        _note:'Drafted by Claude'+(depth?' at “'+depth+'” depth':'')+'. Check every field, especially the numbers, before saving.'});
+    },{modelTier:'complex'});
+    if(!sample&&/^Prompt copied/.test((helperState.design||{}).msg||''))helperState.design={msg:'Claude isn’t available here, so the full design prompt (with the theme, option, hypothesis and your choices) was copied. Paste it into Claude, then add the test with “Design a test”.'};
+    render();
+  },'Claude drafts the whole test, including an analysis plan at the depth you choose. Nothing is saved until you check it.');
+}
+function designPrompt(h,d){
+  const t=themeOf(h.theme),os=h.options.map(opt).filter(Boolean),ts=S.tests.filter(x=>x.hyp===h.id);
+  const depthText=d.depth==='Let Claude recommend'
+    ?'Recommend the lightest of these depths that would convince the audience below, and explain why in "why_depth":\n'+DEPTHS.map(x=>'- '+x.v+': '+x.d).join('\n')
+    :d.depth+': '+(DEPTHS.find(x=>x.v===d.depth)||{}).d;
+  return `Design one experiment or pilot to test a hypothesis for Tailte Éireann’s innovation lab, Cistin.
+
+THEME: ${t.name}
+Challenge: ${t.challenge}
+Problem: ${t.problem||'not written'}
+Who it affects: ${t.who||'not written'}
+What happens now: ${t.now||'not written'}
+Constraints: ${t.limits||'not written'}
+
+OPTION${os.length===1?'':'S'} THIS HYPOTHESIS COMES FROM:
+${os.map(o=>`- ${o.title}: ${o.summary}${o.notes?'\n  Notes: '+o.notes:''}`).join('\n')||'- none linked'}
+
+HYPOTHESIS ${h.id}: ${h.statement}
+${h.believe?`We believe ${h.believe}, for ${h.who}, will lead to ${h.outcome}. We’ll know when ${h.signal}.`:'Not yet written in the template.'}
+Importance ${h.importance||'not rated'} of 3; current evidence ${h.evidence||'not rated'} of 3.${h.notes?'\nNotes: '+h.notes:''}
+
+EXISTING TESTS OF THIS HYPOTHESIS:
+${ts.map(x=>`- ${x.title} (${x.type}, ${x.status}${x.result?', result: '+x.result:''})`).join('\n')||'- none'}
+
+WHAT THE PERSON WANTS
+Statistical depth: ${depthText}
+Who needs convincing: ${d.audience}
+Kind of test: ${d.type==='Any'?'any; prefer desk research, data analysis or a user test over a pilot unless real service use is essential':d.type}
+Time available: ${d.time}
+Data access: ${d.access||'not stated'}
+Other context: ${d.context||'none'}
+
+HOW TO DESIGN IT
+- Design the smallest test that could change a decision about this option. One test, not a programme.
+- Measures must be things that can actually be collected in the time available, from named Irish sources or from people you can reach.
+- Set success and stop criteria before the test runs, and match them to the depth:
+  - Basic metrics: plain counts, percentages or averages against a threshold.
+  - Comparison: name the baseline or comparison group, the smallest difference worth acting on, and report it with a confidence interval.
+  - Statistical test: name the test or model, the controls, the significance level, and the sample size with the power calculation behind it.
+  - Rigorous evaluation: name the design (randomisation, matching, difference-in-differences or staged rollout), how bias is controlled, the pre-registered analysis plan and who reviews it independently.
+- If the depth needs more cases or more time than is realistic, say so in "analysis" and propose the nearest feasible design.
+- In "analysis", give the steps in order: what is counted or calculated, any comparison, how many cases, the method, and how the result will be judged against the success and stop criteria. Explain any statistical term in a few plain words.
+- Data protection: use aggregate data where possible, say when a data protection impact assessment is needed, and never give legal advice.
+- Name Irish datasets, bodies and services specifically. Mark anything you are unsure of “to check”.
+- Plain English throughout.
+
+Return {"title","type" (one of ${TTYPES.join(', ')}),"depth" (one of ${DEPTHS.map(x=>x.v).join(', ')}),"why_depth" (one or two sentences),"method","measure","analysis","success","stop","timebox","data","ethics","owner","partners","governance","exit"}. Fill owner, partners, governance and exit only for a pilot; otherwise leave them empty.`;
+}
 function editTheme(){const t=themeOf(theme);form('Frame: '+t.name,[{k:'challenge',l:'Challenge (How might we…)',t:'area',req:1},{k:'problem',l:'Problem',t:'area'},{k:'who',l:'Who it affects',t:'area'},{k:'now',l:'What happens now',t:'area'},{k:'limits',l:'Constraints',t:'area'}],t,d=>persist('theme',{...t,...d}))}
 function recordResult(t){form('Record result: '+t.id,[{k:'result',l:'Result',t:'select',o:['Supported','Refuted','Inconclusive']},{k:'learned',l:'What we learned',t:'area',req:1},{k:'next',l:'Next step',t:'area',h:'Reframe an option, sharpen the hypothesis, or design a follow-up test'}],{result:'Inconclusive'},d=>{
   persist('test',{...t,...d,status:'Done'});const h=hyp(t.hyp);if(h)persist('hyp',{...h,status:d.result});go('learning')},'The linked hypothesis will change to the result you choose.')}
@@ -543,7 +632,8 @@ document.addEventListener('click',e=>{
   if(a==='edit-theme'){editTheme();return}
   if(a==='add-hyp'){editHyp(null,v?{option:v,theme:opt(v).theme}:{theme:hfilter!=='all'?hfilter:theme});return}
   if(a==='edit-hyp'){editHyp(hyp(v));return}
-  if(a==='add-test'){if(v&&sample){const h=hyp(v);ask('t-'+v,`Design the smallest useful test for this hypothesis.\nHypothesis: ${h.statement}\n${h.believe?`We believe ${h.believe} for ${h.who} will lead to ${h.outcome}. We’ll know when ${h.signal}.`:''}\nReturn {"title","type" (one of ${TTYPES.join(', ')}),"method","measure","success","stop","timebox","data","ethics"}. Prefer desk research, data analysis or a user test over a pilot unless real service use is essential.`,r=>editTest(null,{...r,type:TTYPES.includes(r.type)?r.type:'Desk research',hyp:v,status:'Designed',_note:'Drafted by Claude. Check every field before saving.'}))}else editTest(null,{hyp:v||''});return}
+  if(a==='add-test'){editTest(null,{hyp:v||''});return}
+  if(a==='ai-design'){designWithClaude(v);return}
   if(a==='edit-test'){editTest(S.tests.find(t=>t.id===v));return}
   if(a==='start'){const t=S.tests.find(x=>x.id===v);persist('test',{...t,status:'Running'});return}
   if(a==='result'){recordResult(S.tests.find(t=>t.id===v));return}
