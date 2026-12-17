@@ -66,6 +66,12 @@ const P = [
   {slug:'plean', title:'Plean', topic:'Projects and governance', status:'Alpha', updated:'17 December 2026',
    summary:'A project planner that follows governance: gather evidence from any source, draft the business case, build the PID, work breakdown, plan and RAID log, and report to the Project Steering Group.',
    flags:['To confirm']},
+  {slug:'property-data-exchange', title:'Property Data Exchange', topic:'Vacancy, dereliction and ownership', status:'Beta', updated:'17 December 2026',
+   summary:'A proposal to tackle vacancy and dereliction with registers Ireland already has: a federated exchange that joins them per query, classifies a dwelling over 12 months, and is read against the barriers to compulsory purchase.',
+   flags:['To confirm', 'Inferred']},
+  {slug:'exchange-model', title:'Property Data Exchange model, annotated', topic:'Vacancy, dereliction and ownership', status:'Alpha', updated:'17 December 2026',
+   summary:'The exchange model on one page: six registers, the exchange layer, two gateways and four consumers, each tagged with the barriers to compulsory purchase it could help with.',
+   flags:['To confirm', 'Inferred']},
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses = ['All', ...new Set(P.map(p => p.status))];

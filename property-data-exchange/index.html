@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property Data Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lab.css">
+<style>
+/* Page-specific layout, built only from lab tokens (see DESIGN.md, Additions from Property Data Exchange) */
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+header .titlerow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;flex-basis:100%}
+.backlab{flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none}.backlab:hover{color:var(--ink)}
+.status{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}.status.alpha{background:var(--hi);color:var(--hi-ink)}.status.beta{background:var(--good);color:var(--bg)}
+.notice{font-size:13px;color:var(--quiet)}
+.wrap{max-width:1100px;margin:0 auto}
+main section{padding:36px 0;border-top:1px solid var(--line)}main section:first-child{border-top:0}
+main section.tint{background:var(--soft);margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.15;max-width:30ch;margin:0}
+.section-kicker{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:10px}
+.lede{font-size:17px;color:var(--ink);max-width:68ch;margin:12px 0 0}
+.body-col{max-width:68ch}.body-col p+p{margin-top:.9em}
+a{color:var(--ink);text-underline-offset:3px}
+mark{background:var(--hi);color:var(--hi-ink);padding:0 .14em;border-radius:2px}
+.statement{font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.3;max-width:34ch;margin:10px 0}
+.statement .who{display:block;font-size:14px;font-weight:400;color:var(--quiet);margin-top:10px}
+.value-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.v-card h3{font-size:17px;font-weight:600;margin:0 0 6px}.v-card p{font-size:14.5px;color:var(--quiet);margin:0}
+.v-card .ic{width:44px;height:44px;border-radius:10px;background:var(--hi);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.v-card .ic svg{width:22px;height:22px;stroke:var(--hi-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cascade{margin-top:28px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.cascade-row{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:center;padding:12px 18px;min-height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;text-align:left;font:inherit;font-size:15px;background:var(--card);color:var(--ink);cursor:pointer}
+.cascade-row:hover,.cascade-row[aria-expanded="true"]{background:var(--soft)}
+.cascade-label .t{font-weight:600;display:block}.cascade-label .s{font-size:12.5px;color:var(--quiet);display:block}
+.bar-track{display:flex;align-items:center;gap:12px}.bar{height:22px;background:var(--ink);border-radius:4px;min-width:5px}
+.cascade-row:hover .bar,.cascade-row[aria-expanded="true"] .bar{background:var(--low)}
+.bar-val{font-size:13.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cascade-detail{display:none;padding:14px 18px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14.5px}
+.cascade-row[aria-expanded="true"]+.cascade-detail{display:block}
+.cascade-hint{font-size:13px;color:var(--quiet);margin-top:10px}
+@media(max-width:640px){.cascade-row{grid-template-columns:1fr;gap:6px}}
+.reg-grid,.compare,.recon{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:28px}
+.reg-card,.c-card,.r-card{border:1px solid var(--line);background:var(--card);border-radius:10px;overflow:hidden}
+.reg-card{padding:18px}.reg-card .rtag{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--quiet);margin-bottom:6px}
+.reg-card h3{font-size:18px;font-weight:600;margin:0 0 6px}.reg-card .holds{font-size:14.5px}
+.reg-card .gap{margin-top:12px;padding:10px 12px;background:var(--hi-soft);border-top:1px dashed var(--warn);font-size:13.5px;margin-inline:-18px;margin-bottom:-18px;padding-inline:18px}
+.c-card .chead{padding:10px 18px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg)}
+.c-card .chead .m{font-weight:400;font-size:12.5px;opacity:.8}
+.c-card.ie .chead{background:var(--hi);color:var(--hi-ink)}
+.c-card .body{padding:16px 18px;font-size:14.5px}.c-card .body p+p{margin-top:.7em}
+.c-card .verdict{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--quiet)}.c-card .verdict b{color:var(--ink)}
+.window-banner{margin-top:28px;background:var(--hi-soft);border:1px solid var(--line);border-left:6px solid var(--hi);border-radius:10px;padding:20px 22px}
+.window-banner h3{font-weight:600;font-size:clamp(19px,2.4vw,24px);line-height:1.2;max-width:34ch;margin:0}
+.window-banner h3 mark{background:var(--hi)}.window-banner p{margin:10px 0 0;max-width:74ch;font-size:15px}
+.state-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.state-tab{border-radius:999px;min-height:44px;padding:8px 18px;font-size:15px;font-weight:500;background:var(--soft);border:1px solid var(--line)}
+.state-tab:hover{border-color:var(--ink)}.state-tab.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.state-panel{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;background:var(--card)}
+@media(max-width:820px){.state-panel{grid-template-columns:1fr}}
+.state-panel h4{font-weight:600;font-size:22px;margin:0}.state-panel .def{margin-top:8px;font-size:15px}
+.state-panel .then{margin-top:14px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.sig-strip{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.sig-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px}.sig-row .lab{font-size:12.5px;font-weight:600;color:var(--quiet)}
+.sig-cells{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}.sig-cells i{display:block;height:16px;border-radius:3px;background:var(--line)}
+.sig-cells i.on{background:var(--good)}.sig-cells i.off{background:var(--low);opacity:.35}
+.sig-key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--quiet)}.sig-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.months{display:grid;grid-template-columns:90px 1fr;gap:10px}.months .m-cells{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10px;color:var(--quiet);text-align:center}
+.flow-shell{margin-top:28px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:20px}
+.flow-cols{display:grid;grid-template-columns:1.15fr .2fr 1fr .2fr .9fr .2fr 1fr;gap:0}
+.flow-col{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.flow-col-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px;text-align:center}
+.fnode{min-height:44px;border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.3;text-align:left;width:100%;font-weight:600;background:var(--card)}
+.fnode small{display:block;font-weight:400;font-size:11.5px;color:var(--quiet);margin-top:2px}
+.fnode:hover{border-color:var(--ink)}.fnode.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fnode.active small{color:var(--bg);opacity:.8}
+.fnode.gate{background:var(--hi-soft)}.fnode.gate.active{background:var(--ink)}
+.flow-arrow{display:flex;align-items:center;justify-content:center;color:var(--quiet);font-size:18px}
+.flow-detail{margin-top:20px;border-top:1px solid var(--line);padding-top:18px;min-height:110px}
+.flow-detail .fd-tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
+.flow-detail h4{font-weight:600;font-size:20px;margin:0 0 6px}.flow-detail p{font-size:15px;max-width:82ch;margin:0}
+@media(max-width:880px){.flow-cols{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);padding:4px 0}.flow-col{margin-bottom:6px}}
+.r-card .addr{font-size:12px;font-weight:600;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.r-card .decl{padding:12px 16px 2px;font-size:14.5px}.r-sig{list-style:none;padding:6px 16px 12px;margin:0}
+.r-sig li{font-size:14px;padding:4px 0 4px 20px;position:relative}.r-sig li::before{content:"";position:absolute;left:2px;top:10px;width:9px;height:9px;border-radius:50%}
+.r-sig li.ok::before{background:var(--good)}.r-sig li.bad::before{background:var(--low)}
+.r-flag{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;font-weight:700}.r-flag.clear{color:var(--good)}.r-flag.warn{color:var(--err)}
+.fn-table{width:100%;border-collapse:collapse;margin-top:28px;font-size:14.5px}
+.fn-table th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--quiet);padding:0 14px 10px 0;border-bottom:2px solid var(--ink)}
+.fn-table td{padding:12px 14px 12px 0}.fn-table td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:700px){.fn-table thead{display:none}.fn-table td{display:block;border:0;padding:3px 0}.fn-table tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}}
+.an-tier{margin-top:28px}.an-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:10px}
+.an-grid{display:grid;gap:12px}.an-grid.g4{grid-template-columns:repeat(4,1fr)}.an-grid.g3{grid-template-columns:repeat(3,1fr)}.an-grid.g5{grid-template-columns:repeat(5,1fr)}
+.an-card{border:1px solid var(--line);border-top:4px solid var(--ink);background:var(--card);padding:14px 16px;border-radius:0 0 6px 6px}
+.an-card h4{font-size:16px;font-weight:600;margin:0 0 6px}.an-card p{font-size:14px;color:var(--quiet);margin:0}.an-card .q{font-weight:600;color:var(--ink);margin-bottom:6px}
+.an-card .meta{margin-top:8px;font-size:12px;color:var(--quiet);line-height:1.6}.an-card .meta b{color:var(--ink)}.an-card.cons{border-top-color:var(--hi)}
+.an-ex{background:var(--soft);border:1px solid var(--line);padding:20px;border-radius:10px}
+.an-ex .comp{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:6px}.an-ex .comp b{display:block;font-size:14px;margin-bottom:4px}.an-ex .comp span{font-size:14px}
+.an-no{margin-top:12px;border:2px dashed var(--line);padding:10px 14px;font-weight:600;font-size:14px;border-radius:6px}
+.an-gate{border:1px solid var(--line);padding:14px 16px;border-radius:6px;background:var(--soft)}.an-gate h4{font-size:15px;font-weight:600;margin:0 0 4px}.an-gate p{font-size:14px;color:var(--quiet);margin:0}
+.an-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;counter-reset:s}
+.an-steps div{counter-increment:s;border-top:3px solid var(--hi);padding-top:8px;font-size:14px;color:var(--quiet)}.an-steps div b{display:block;color:var(--ink)}.an-steps div b:before{content:counter(s) ". "}
+.cpo-rail{display:flex;gap:6px;margin-top:24px;flex-wrap:wrap}
+.cpo-step{flex:1 1 90px;min-width:90px;text-align:left;border:1px solid var(--line);background:var(--card);padding:8px 10px 10px;min-height:44px;border-radius:6px;border-bottom:5px solid var(--line)}
+.cpo-step .n{font-size:12px;color:var(--quiet)}.cpo-step .t{display:block;font-weight:600;font-size:13.5px;line-height:1.25;margin-top:2px}
+.cpo-step.fix{border-bottom-color:var(--good)}.cpo-step.part{border-bottom-color:var(--hi)}.cpo-step.no{border-bottom-color:var(--low)}
+.cpo-step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cpo-step.on .n{color:var(--bg);opacity:.8}
+.cpo-detail{margin-top:14px;border:1px solid var(--line);border-left:6px solid var(--ink);padding:18px 22px;background:var(--card);display:grid;grid-template-columns:1.2fr 1fr;gap:24px;border-radius:6px}
+.cpo-detail h4{font-size:19px;font-weight:600;margin:0 0 6px}.cpo-detail p{color:var(--quiet);font-size:15px;margin:0 0 8px}
+.cpo-detail .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
+.cpo-pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.cpo-pill.fix{background:var(--good);color:var(--bg)}.cpo-pill.part{background:var(--hi);color:var(--hi-ink)}.cpo-pill.no{background:var(--low);color:var(--bg)}
+.cpo-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--quiet);margin-top:12px}.cpo-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cpo-take{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cpo-note{margin-top:18px;font-size:13px;color:var(--quiet);border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:980px){.an-grid.g4,.an-grid.g5{grid-template-columns:repeat(2,1fr)}.an-steps{grid-template-columns:repeat(3,1fr)}.cpo-detail,.cpo-take{grid-template-columns:1fr}}
+@media(max-width:620px){.an-grid.g4,.an-grid.g3,.an-grid.g5{grid-template-columns:1fr}.an-steps{grid-template-columns:repeat(2,1fr)}}
+.fnref{line-height:0}.fnref a{font-weight:700;font-size:.72em;padding:0 1px;text-decoration:none}.fnref a:hover{text-decoration:underline}
+ol.notes{margin-top:18px;padding-left:22px;font-size:14px;color:var(--quiet);max-width:92ch}ol.notes li{margin-bottom:10px;padding-left:4px}
+.lens{margin-top:20px;max-width:78ch;border-left:6px solid var(--hi);background:var(--hi-soft);padding:12px 16px;font-size:15px}
+footer{padding:16px var(--gutter) 32px;border-top:1px solid var(--line);color:var(--quiet);font-size:13px}footer p{max-width:100ch;margin:0 0 8px}
+@media(max-width:600px){.scroll table.fn-table{font-size:13px}}
+</style>
+</head><body>
+<header>
+<a class="backlab" href="../">← Córas</a>
+<div class="titlerow"><h1>Property Data Exchange</h1><span class="status beta">Beta</span><span class="notice">Personal prototype, not an official position</span></div>
+<p class="lede">Ireland counts its empty homes five different ways. Depending on the definition, Ireland has 163,000 vacant homes or fewer than 4,000. Dereliction enforcement often stalls because owners cannot be found rather than because buildings are hidden. This page explains the problem, the barriers local authorities meet when they try to acquire derelict property compulsorily, why approaches used in other countries could face constitutional and data-protection challenges in Ireland, and how a federated data model might help without a new national database.</p>
+<nav class="tabs" aria-label="Sections"><a href="#problem" aria-current="true">Problem</a><a href="#classify">Concept</a><a href="#cpo">CPO</a><a href="../exchange-model/">Model</a><a href="#notes">Notes</a></nav>
+</header>
+<main>
+<div class="wrap"><div class="nums"><div><b>~2.2m</b><span>Dwellings in the national housing stock</span></div><div><b>8.0%</b><span>Census-night vacancy (broadest definition)</span></div><div><b>3.2%</b><span>Metered-electricity vacancy (sustained emptiness)</span></div><div><b>19,137</b><span>Residential buildings classed as derelict (June 2026)</span></div><div><b>~1,900</b><span>On statutory Derelict Sites Registers (2023)</span></div></div></div>
+<section id="problem">
+  <div class="wrap">
+    <div class="section-kicker">The problem</div>
+    <h2>Five vacancy numbers for one housing system</h2>
+    <p class="lede">The official figures do not necessarily contradict each other, because each is correct for its own definition. They set different thresholds on one range, from "empty on one night" to "empty for a year, habitable, not exempt and honestly declared", and policy judged against the wrong threshold is likely to disappoint. The Vacant Homes Tax found 2,377 liable homes in its first chargeable period, against census-scale expectations, and was read as missing most vacancy, although much of that gap was probably never taxable vacancy.</p>
+
+    <div class="cascade" id="cascade">
+      <button class="cascade-row" aria-expanded="false" data-w="100">
+        <span class="cascade-label"><span class="t">Census night</span><span class="s">CSO · Census 2022</span></span>
+        <span class="bar-track"><span class="bar"></span><span class="bar-val">163,433 · 8.0%</span></span>
+      </button>
+      <div class="cascade-detail">This is a one-night snapshot of every dwelling with nobody home on 3 April 2022, for any reason. The CSO notes that it includes homes for sale, between lets, under renovation, or whose owner is in a nursing home, so it does not mean each home is available for reuse. It is the broadest definition and is often misquoted.<sup class="fnref"><a href="#fn13" id="r13">13</a></sup></div>
+
+      <button class="cascade-row" aria-expanded="false" data-w="50">
+        <span class="cascade-label"><span class="t">GeoDirectory</span><span class="s">An Post + Tailte Éireann · Q2 2026</span></span>
+        <span class="bar-track"><span class="bar"></span><span class="bar-val">81,373 · 3.7%</span></span>
+      </button>
+      <div class="cascade-detail">This measure is built from postal delivery activity and field observation and is updated quarterly. Because it observes emptiness over time, short-term vacancy largely drops out, which helps explain why the figure is about half the census figure. It counts dereliction separately, with 19,137 derelict residential buildings in June 2026.<sup class="fnref"><a href="#fn10" id="r10">10</a></sup></div>
+
+      <button class="cascade-row" aria-expanded="false" data-w="43">
+        <span class="cascade-label"><span class="t">Metered electricity</span><span class="s">CSO + ESB Networks · Q4 2024</span></span>
+        <span class="bar-track"><span class="bar"></span><span class="bar-val">70,149 · 3.2%</span></span>
+      </button>
+      <div class="cascade-detail">This counts dwellings using less than 180 kWh of electricity for at least four consecutive quarters. It includes holiday homes and is a CSO Frontier Series release published in March 2026, so the method is still under development. It uses a different signal from GeoDirectory yet lands within half a percentage point of it, which suggests that gross vacancy may be roughly 3% to 4%.<sup class="fnref"><a href="#fn9" id="r9">9</a></sup></div>
+
+      <button class="cascade-row" aria-expanded="false" data-w="30">
+        <span class="cascade-label"><span class="t">Two-census vacant</span><span class="s">Empty in both 2016 and 2022</span></span>
+        <span class="bar-track"><span class="bar"></span><span class="bar-val">~48,000 · 2.0%</span></span>
+      </button>
+      <div class="cascade-detail">Adding one duration condition, empty at two successive censuses, reduces the count from 163,000 to 48,000. This suggests that persistence over time, rather than a snapshot, is what separates long-term vacancy from normal turnover. Nearly half of these homes were also vacant in 2011.</div>
+
+      <button class="cascade-row" aria-expanded="false" data-w="1.5">
+        <span class="cascade-label"><span class="t">Vacant Homes Tax liable</span><span class="s">Revenue · self-declared</span></span>
+        <span class="bar-track"><span class="bar"></span><span class="bar-val">2,377 · 0.1%</span></span>
+      </button>
+      <div class="cascade-detail">This is the strictest threshold, covering a habitable home used for fewer than 30 days in a 12-month period that is within scope, not exempt and self-declared. By November 2023, over 50,000 properties had been reported through Revenue's portal and about 5,000 were declared vacant. Revenue reported 2,377 homes liable for the first chargeable period, while the Department of Finance later cited 3,942 liable from 6,655 returns, so the figures depend on the reporting date. The definition appears reasonable, but reliance on self-declaration is a likely weak point.<sup class="fnref"><a href="#fn4" id="r4">4</a></sup></div>
+    </div>
+    <div class="cascade-hint">Select a row to expand. Bars drawn to scale against the census figure.</div>
+
+    <div class="statement" style="margin-top:64px">
+      Vacancy is largely an occupancy problem, whereas dereliction is largely an <mark>ownership</mark> problem, because the State must find the owner before it can serve a notice or levy a tax, and that is often the step that fails.
+      <span class="who">This may help explain why local authorities had registered about 1,900 derelict properties in 2023 against about 19,000 identified by GeoDirectory<sup class="fnref"><a href="#fn12" id="r12">12</a></sup><sup class="fnref"><a href="#fn10" id="r10">10</a></sup>. Overlapping definitions of "derelict" add to the difficulty, and the proposed Derelict Property Tax would add another<sup class="fnref"><a href="#fn1" id="r1">1</a></sup>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY IRELAND DIFFERS ============ -->
+<section id="ireland" class="tint">
+  <div class="wrap">
+    <div class="section-kicker">Why Ireland differs</div>
+    <h2>Most of the data exists, but in six places that do not connect</h2>
+    <p class="lede">Most of the facts needed to classify a dwelling and find its owner are already collected by a public or semi-state body. Each register was built for its own legal purpose and uses its own identifier, with no common link or legal route to the others.</p>
+    <div class="reg-grid">
+      <div class="reg-card"><div class="rtag">Address spine</div><h3>GeoDirectory</h3><div class="holds">Holds every building in the State with its Eircode, coordinates, use class and a delivery-derived occupancy signal. It is jointly owned by An Post and Tailte Éireann and updated quarterly.</div><div class="gap"><b>Blind spot</b> It shows emptiness but not the reason, and it holds no owner.</div></div>
+      <div class="reg-card"><div class="rtag">Ownership &amp; title</div><h3>Tailte Éireann</h3><div class="holds">The Land Register holds State-guaranteed title, registered owner, burdens and folio boundary maps, searchable on Landdirect.ie. Tailte Éireann has also been responsible for national mapping and valuation since the 2023 merger.</div><div class="gap"><b>Blind spot</b> About 300,000 titles, mostly in Dublin and Cork, are still unregistered<sup class="fnref"><a href="#fn8" id="r8">8</a></sup>, folios can go out of date after a death, and the register shows legal owners rather than beneficial owners.</div></div>
+      <div class="reg-card"><div class="rtag">Tax status</div><h3>Revenue</h3><div class="holds">Holds LPT returns for about 2 million properties, including declared use, valuation band and exemptions such as "uninhabitable". Revenue administers the VHT<sup class="fnref"><a href="#fn4" id="r4">4</a></sup> and would administer the proposed Derelict Property Tax if it is enacted<sup class="fnref"><a href="#fn1" id="r1">1</a></sup>.</div><div class="gap"><b>Blind spot</b> The data is self-assessed, and an "uninhabitable" claim earns an exemption without the information going any further.</div></div>
+      <div class="reg-card"><div class="rtag">Tenancies</div><h3>RTB</h3><div class="holds">The statutory register of residential tenancies shows which dwellings are rented, to whom and at what rent.</div><div class="gap"><b>Blind spot</b> CSO matching found 73,002 rented homes not on the register, about 25,000 of them likely formal tenancies, so a missing tenancy proves little on its own<sup class="fnref"><a href="#fn11" id="r11">11</a></sup>.</div></div>
+      <div class="reg-card"><div class="rtag">Utility signal</div><h3>ESB Networks</h3><div class="holds">Holds meter-level consumption for every connection, which is already used for the CSO vacancy series and is probably the hardest signal for an owner to fake.</div><div class="gap"><b>Blind spot</b> ESB Networks is a network operator rather than a register, so routine sharing would need a legal basis.</div></div>
+      <div class="reg-card"><div class="rtag">Who is behind it</div><h3>CRO / RBO</h3><div class="holds">Holds company filings and the Register of Beneficial Ownership, which is a possible route from a company-held folio to the person who controls it.</div><div class="gap"><b>Blind spot</b> It is not linked to property records, so company-held dereliction may go unseen. Public access was restricted after the 2022 CJEU ruling, and 2026 regulations allow access on a demonstrated legitimate interest from 10 November 2026<sup class="fnref"><a href="#fn6" id="r6">6</a></sup>.</div></div>
+    </div>
+
+    <h2 style="margin-top:90px">Why Ireland cannot easily copy other countries</h2>
+    <p class="lede">Other states answer the occupancy question by recording it directly. In Ireland, registering every resident and verifying at the door could face serious constitutional and data-protection challenges. These are not ruled out by law, but they would probably be hard to justify and politically costly, so a model that protects privacy through its design may be the safer route.</p>
+    <div class="compare">
+      <div class="c-card"><div class="chead"><span>Belgium</span><span class="m">register + verify</span></div><div class="body">
+        <p>Residence registration is mandatory, and after registering a local police officer visits to confirm that the person lives there.</p>
+        <p class="verdict"><b>In Ireland</b> this could raise serious problems under Article 40.5 (inviolability of the dwelling) and the constitutional right to privacy, because entry would need a clear legal basis and routine door-to-door verification would be hard to justify as proportionate.</p>
+      </div></div>
+      <div class="c-card"><div class="chead"><span>Estonia</span><span class="m">population register</span></div><div class="body">
+        <p>Every resident must register their address, which is linked to land, building and tax registers by a universal personal ID, so the State records occupancy rather than inferring it.</p>
+        <p class="verdict"><b>In Ireland</b> there is no mandatory residence registration and the PPSN is legally limited to public services. The Data Protection Commission found in 2019 that making the Public Services Card mandatory beyond social welfare lacked an adequate legal basis<sup class="fnref"><a href="#fn7" id="r7">7</a></sup>, and a new register would probably face similar scrutiny under GDPR and the constitutional right to privacy.</p>
+      </div></div>
+      <div class="c-card ie"><div class="chead"><span>Ireland</span><span class="m">infer, don't register</span></div><div class="body">
+        <p>Property rights (Arts. 43 and 40.3.2°) may be regulated for the common good, so taxing vacancy and dereliction is likely to be lawful, whereas a register of who lives where would probably face constitutional objections as well as cultural ones.</p>
+        <p class="verdict"><b>A possible path</b> is to keep data federated, infer occupancy from independent indicators, log every access and let owners see who looked.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE 12-MONTH WINDOW ============ -->
+<section id="classify">
+  <div class="wrap">
+    <div class="section-kicker">The core concept</div>
+    <h2>A rolling 12-month window, not a snapshot</h2>
+    <p class="lede">This is the model's central feature, and it is intended to address both the noise in the census and the Vacant Homes Tax's reliance on self-declaration.</p>
+
+    <div class="window-banner">
+      <h3>Instead of asking "is this dwelling empty?" on one night, the model classifies <mark>every dwelling over a rolling 12-month window</mark> using independent signals the owner does not control.</h3>
+      <p>The signals would include electricity use, postal delivery, RTB tenancy, LPT declaration, and probate or planning events. No single signal would be trusted and no single moment would decide, so a dwelling's state would reflect the pattern over the last twelve months and be updated each month. Snapshots produce noise (163,000 "vacant" homes), whereas persistence and corroboration would produce five states, only one of which is likely to be a policy problem.</p>
+    </div>
+
+    <div class="state-tabs" role="tablist" aria-label="Dwelling states">
+      <button class="state-tab active" data-s="occ">Occupied</button>
+      <button class="state-tab" data-s="tra">Transient vacancy</button>
+      <button class="state-tab" data-s="ltv">Long-term recoverable</button>
+      <button class="state-tab" data-s="der">Derelict</button>
+      <button class="state-tab" data-s="hol">Holiday / second home</button>
+    </div>
+
+    <div class="state-panel" id="statePanel">
+      <div>
+        <h4 id="spTitle">Occupied</h4>
+        <p class="def" id="spDef">Any sustained positive signal across the window, such as an active meter, regular deliveries, a registered tenancy or consistent declarations that nothing contradicts. This is likely to be the state of about 96% of the stock, and nothing further would happen unless the signals change.</p>
+        <div class="then" id="spThen"><b>What would happen</b> Nothing further. The dwelling would count as occupied stock in the official series, with no flag, review or contact.</div>
+      </div>
+      <div class="sig-strip" id="spSignals" aria-hidden="true"></div>
+    </div>
+
+    <div class="body-col" style="margin-top:42px">
+      <p>Two features would matter most. <strong>The window allows for temporary vacancy</strong>, because a house empty for four months during probate or renovation would never build up twelve months of contradiction and so would pass without a flag. <strong>It also turns false declarations into evidence</strong>, because a false "primary residence" declaration would leave a growing contradiction between what was declared and what a dormant meter and returned post show over many months.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE MODEL ============ -->
+<section id="model" class="tint">
+  <div class="wrap">
+    <div class="section-kicker">The model</div>
+    <h2>A federated exchange, not a national database</h2>
+    <p class="lede">The design draws on Estonia's X-Road, open-source software used nationally in Estonia, Finland and Iceland, but leaves out the element that would be hardest to adopt in Ireland, which is a population register. There would be no central database, and each body would remain sole controller of its own register. A thin exchange layer would join records on the Eircode when a query is made, the engine would classify and flag, and every query would be logged permanently and visible to the property owner. Select any node for detail.</p>
+
+    <div class="value-grid">
+      <div class="v-card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Federated</h3><p>There is no central store to breach, because data is fetched live from the source and joined at query time.</p></div>
+      <div class="v-card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Private by architecture</h3><p>Occupancy is inferred from indicators rather than registered, and purpose-bound gateways decide who sees what level of detail.</p></div>
+      <div class="v-card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/></svg></div><h3>Audited &amp; visible</h3><p>Every official query is logged permanently and owners can read who looked, which responds to a main objection raised against the Public Services Card.</p></div>
+      <div class="v-card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></div><h3>Built on what exists</h3><p>It uses six existing registers, the Eircode and the Data Sharing and Governance Act 2019, so it integrates what already exists.</p></div>
+    </div>
+
+    <div class="flow-shell">
+      <div class="flow-cols">
+        <div class="flow-col">
+          <div class="flow-col-title">Base registries</div>
+          <button class="fnode" data-k="gd">GeoDirectory<small>An Post + Tailte</small></button>
+          <button class="fnode" data-k="te">Land Register<small>Tailte Éireann</small></button>
+          <button class="fnode" data-k="rev">LPT / VHT returns<small>Revenue</small></button>
+          <button class="fnode" data-k="rtb">Tenancy register<small>RTB</small></button>
+          <button class="fnode" data-k="esb">Meter activity<small>ESB Networks</small></button>
+          <button class="fnode" data-k="rbo">Beneficial ownership<small>CRO / RBO</small></button>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-col">
+          <div class="flow-col-title">Exchange layer</div>
+          <button class="fnode" data-k="key">Join key service<small>Eircode / Building ID</small></button>
+          <button class="fnode" data-k="rec">Reconciliation engine<small>rolling 12-month classifier</small></button>
+          <button class="fnode" data-k="log">Immutable query log<small>every access recorded</small></button>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-col">
+          <div class="flow-col-title">Gateways</div>
+          <button class="fnode gate" data-k="enf">Enforcement<small>identified · case-level</small></button>
+          <button class="fnode gate" data-k="stat">Statistical<small>anonymised · aggregate</small></button>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-col">
+          <div class="flow-col-title">Consumers</div>
+          <button class="fnode" data-k="la">Local authorities<small>derelict sites · CPO</small></button>
+          <button class="fnode" data-k="revc">Revenue<small>VHT + proposed DPT</small></button>
+          <button class="fnode" data-k="cso">CSO + planning<small>official series · HNDA</small></button>
+          <button class="fnode" data-k="own">Owner portal<small>see · dispute · correct</small></button>
+        </div>
+      </div>
+      <div class="flow-detail" id="flowDetail">
+        <div class="fd-tag">Select a node</div>
+        <h4>How the exchange works</h4>
+        <p>Data is fetched live from each source when a query is made and joined on the Eircode. It is never copied into a central store. There is no single target to breach and no out-of-date duplicate. The design itself protects privacy through federation, purpose-bound gateways and an audit trail the data subject can read.</p>
+      </div>
+    </div>
+
+    <div class="body-col" style="margin-top:50px" hidden>
+      <h3 style="font-weight:800;font-size:24px;margin-bottom:12px;letter-spacing:-.015em">Who owns it</h3>
+      <p>Responsibility could be split between three bodies, because no single one appears suitable alone.</p>
+      <p>The <strong>CSO</strong> is unlikely to be the right owner, because the Statistics Act ring-fence that makes it a safe home for statistics also bars anything it holds from being used for enforcement.</p>
+      <p><strong>Revenue</strong> may be a poor choice, because placing the tax authority at the centre of a national property layer resembles the framing that undermined the Public Services Card.</p>
+      <p><strong>Tailte Éireann could operate the layer</strong>, since it already holds title, the national map and half of GeoDirectory. A <strong>statutory governance board</strong> could set the rules on which gateways exist and how much detail each receives, with the Data Protection Commission supervising, and <strong>each source body would stay data controller</strong> for its own register.</p>
+      <p>Much of the legal framework may already exist, because the Data Sharing and Governance Act 2019<sup class="fnref"><a href="#fn5" id="r5">5</a></sup> provides for data-sharing agreements, a Data Governance Board and designated base registries, although it appears to be little used.</p>
+    </div>
+
+    <div hidden>
+    <h2 style="margin-top:90px">Every signal is tested</h2>
+    <p class="lede">The engine would act only on a sustained, corroborated contradiction between what is declared and what the 12-month window shows. A single weak signal would be treated as noise, whereas several independent signals that persist and point the same way would raise a flag. The output would be a ranked worklist for staff rather than an automatic penalty, and the owner would see the flag first.</p>
+    <div class="recon">
+      <div class="r-card">
+        <div class="addr">EIRCODE V94 ··· · Folio LK4521</div>
+        <div class="decl">Declared as <b>primary residence</b></div>
+        <ul class="r-sig">
+          <li class="bad">Meter dormant 14 months</li>
+          <li class="bad">Mail returned / no deliveries</li>
+          <li class="bad">No RTB tenancy on file</li>
+          <li class="bad">No exemption claimed</li>
+        </ul>
+        <div class="r-flag warn">FLAG suspected vacancy for VHT review</div>
+      </div>
+      <div class="r-card">
+        <div class="addr">EIRCODE D08 ··· · Folio DN77310</div>
+        <div class="decl">Declared as <b>vacant, probate exemption</b></div>
+        <ul class="r-sig">
+          <li class="ok">Meter dormant 7 months</li>
+          <li class="ok">Grant of probate lodged via portal</li>
+          <li class="ok">Folio re-registration in progress</li>
+          <li class="ok">Within statutory window</li>
+        </ul>
+        <div class="r-flag clear">CLEAR transient vacancy, no action</div>
+      </div>
+      <div class="r-card">
+        <div class="addr">EIRCODE F28 ··· · Title unregistered</div>
+        <div class="decl">Declared as <b>nothing, no LPT record</b></div>
+        <ul class="r-sig">
+          <li class="bad">Building exists in GeoDirectory</li>
+          <li class="bad">No folio (Registry of Deeds land)</li>
+          <li class="bad">Classed derelict by surveyor</li>
+          <li class="bad">No traceable owner</li>
+        </ul>
+        <div class="r-flag warn">QUEUE for manual resolution and local authority casework</div>
+      </div>
+    </div>
+    <div class="body-col" style="margin-top:36px">
+      <p>The third card shows the limit of the approach. The hardest dereliction cases, such as unregistered title, unadministered estates and untraceable owners, are unlikely to be resolved by any engine, but the model could give local authorities a prioritised list of the addresses that need investigation where today nobody may know the building is a problem. It could also close one gap directly, because declaring a property "uninhabitable" to Revenue currently earns a tax exemption and nothing more, whereas under the model that declaration could refer the property to the local authority for review for the derelict register and, if the tax is enacted, the Derelict Property Tax register.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANNOTATED MODEL ============ -->
+<section id="anatomy" hidden>
+  <div class="wrap">
+    <div class="section-kicker">The model, annotated</div>
+    <h2>A federated exchange, not a national database</h2>
+    <p class="lede">Every registry would stay where it is and remain in control of its own data, while the exchange would ask a question, resolve the address, fetch what is needed, classify, release the answer and then discard the working data.</p>
+
+    <div class="an-tier">
+      <div class="an-label">1. Source registries, each answering one question and keeping its own data</div>
+      <div class="an-grid g4">
+        <div class="an-card"><h4>Revenue (LPT / VHT)</h4><p class="q">Who is liable, and what have they declared?</p><p>Declared status, exemptions, liable person.</p><div class="meta"><b>Key</b> Eircode / PPSN<br><b>Controller</b> Revenue</div></div>
+        <div class="an-card"><h4>RTB</h4><p class="q">Is there a registered tenancy?</p><p>Tenancy start, end and registered landlord.</p><div class="meta"><b>Key</b> Eircode<br><b>Controller</b> RTB</div></div>
+        <div class="an-card"><h4>Tailte Éireann</h4><p class="q">Who owns it, and what is charged on it?</p><p>Folio owner, burdens, address for service, map.</p><div class="meta"><b>Key</b> Folio / Building ID<br><b>Controller</b> Tailte Éireann</div></div>
+        <div class="an-card"><h4>GeoDirectory / metering</h4><p class="q">Does the building physically exist and show use?</p><p>Building ID, address type, metered electricity, postal observation.</p><div class="meta"><b>Key</b> Building ID<br><b>Controller</b> An Post / Tailte / ESB Networks</div></div>
+      </div>
+    </div>
+
+    <div class="an-tier">
+      <div class="an-ex">
+        <div class="an-label">2. Exchange layer, with three components and no stored copy</div>
+        <div class="an-grid g3">
+          <div class="comp"><b>Join-key service</b><span>Resolves any address to an Eircode and Building ID. Owns no personal data.</span></div>
+          <div class="comp"><b>Rolling 12-month classifier</b><span>Weighs four independent signals over a year and returns one of five states rather than a yes or no.</span></div>
+          <div class="comp"><b>Immutable query log</b><span>Every request recorded with who, why and legal basis. Owners can see it.</span></div>
+        </div>
+        <div class="an-no">✕ No central property database, by design. The approach is based on X-Road, which has been used nationally in Estonia since 2001.</div>
+      </div>
+    </div>
+
+    <div class="an-tier">
+      <div class="an-label">3. Two gateways, each with a different legal basis and output</div>
+      <div class="an-grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="an-gate"><h4>Enforcement gateway</h4><p>Identified, case-level answers for a named property and a stated purpose, based on the Data Sharing and Governance Act 2019<sup class="fnref"><a href="#fn5" id="r5">5</a></sup>.</p></div>
+        <div class="an-gate"><h4>Statistical gateway</h4><p>Anonymised aggregates only, never a name, based on the Statistics Act 1993 ring-fence.</p></div>
+      </div>
+    </div>
+
+    <div class="an-tier">
+      <div class="an-label">4. Consumers and what each one needs</div>
+      <div class="an-grid g4">
+        <div class="an-card cons"><h4>Local authority</h4><p class="q">The owner to serve</p><p>Owner, address for service, burdens.</p></div>
+        <div class="an-card cons"><h4>Revenue</h4><p class="q">Liability it can see</p><p>Pre-populated from independent signals.</p></div>
+        <div class="an-card cons"><h4>CSO</h4><p class="q">The picture, never a name</p><p>Small-area series across five states.</p></div>
+        <div class="an-card cons"><h4>Owner</h4><p class="q">Due process</p><p>See derived status, dispute it, read the log.</p></div>
+      </div>
+    </div>
+
+    <div class="an-tier">
+      <div class="an-label">Anatomy of one query</div>
+      <div class="an-steps">
+        <div><b>Ask</b>Consumer states property and purpose.</div>
+        <div><b>Log</b>Request written to the immutable log.</div>
+        <div><b>Resolve</b>Address becomes Eircode and Building ID.</div>
+        <div><b>Fetch</b>Each registry answers its own question.</div>
+        <div><b>Classify</b>12-month window yields a state.</div>
+        <div><b>Release &amp; discard</b>Answer sent, working data dropped.</div>
+      </div>
+    </div>
+
+    <div class="an-tier">
+      <div class="an-label">Governance</div>
+      <div class="an-grid g5">
+        <div class="an-gate"><h4>Operator</h4><p>Tailte Éireann. Neither CSO nor Revenue is the hub.</p></div>
+        <div class="an-gate"><h4>Rules</h4><p>A statutory board sets them.</p></div>
+        <div class="an-gate"><h4>Supervisor</h4><p>Data Protection Commission.</p></div>
+        <div class="an-gate"><h4>Controllers</h4><p>Source bodies keep their data.</p></div>
+        <div class="an-gate"><h4>Due process</h4><p>Owner portal and appeal.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CPO PIPELINE ============ -->
+<section id="cpo" class="tint">
+  <div class="wrap">
+    <div class="section-kicker">Where it matters</div>
+    <h2>The CPO pipeline and the data each step needs</h2>
+    <p class="lede">Under the Derelict Sites Act 1990<sup class="fnref"><a href="#fn2" id="r2">2</a></sup>, a compulsory purchase order (CPO) follows a chain of legal steps. Reading each step against the question of whether the exchange would help a local authority, it would probably close the data gap fully at only two of them, and ownership is needed at four, with a different question each time.</p>
+    <div class="cpo-rail" id="cpoRail" role="tablist"></div>
+    <div class="cpo-legend"><span><i style="background:var(--good)"></i>Data fix</span><span><i style="background:var(--hi)"></i>Partly</span><span><i style="background:var(--low)"></i>Not a data problem</span></div>
+    <div class="cpo-detail" id="cpoDetail" aria-live="polite"></div>
+    <div class="cpo-take">
+      <div class="an-card"><h4>Four ownership questions</h4><p>Who can I negotiate with (s.14)? Who must I serve (s.15)? Can I prove service (s.16)? Who gets paid (s.19)?</p></div>
+      <div class="an-card"><h4>Hard cases fail at 2 and 7</h4><p>Untraceable owners and unadministered estates block service and compensation, and a better exchange could flag them but would not resolve them.</p></div>
+      <div class="an-card"><h4>Step 8 is not data</h4><p>Putting the building back to use needs money, skills and planning rather than a registry.</p></div>
+    </div>
+    <p class="cpo-note">Limits. This follows the Derelict Sites Act 1990 as consolidated to 11 December 2025, and consent decisions are now made by An Coimisiún Pleanála<sup class="fnref"><a href="#fn3" id="r3">3</a></sup>. Recent notices allowed about a month for objections, but the exact period, the notice contents and any later amendments should be checked against the current Act.</p>
+  </div>
+</section>
+
+<!-- ============ BARRIERS TO COMPULSORY PURCHASE ============ -->
+<section id="barriers">
+  <div class="wrap">
+    <div class="section-kicker">The barriers</div>
+    <h2>Barriers to compulsory purchase</h2>
+    <p class="lede">Local authorities have powers under the Derelict Sites Act 1990 to acquire derelict sites compulsorily<sup class="fnref"><a href="#fn2" id="r2">2</a></sup>, but each step depends on identifying the owner, serving them correctly and being able to show that this was done. The barriers below are the ones the data could most plausibly affect.</p>
+    <div class="an-grid g3" style="margin-top:34px">
+      <div class="an-card"><h4>Finding the owner</h4><p>A local authority must identify the owner before it can negotiate or serve notice. Title that is unregistered or out of date may leave the owner hard to trace<sup class="fnref"><a href="#fn8" id="r8">8</a></sup>.</p></div>
+      <div class="an-card"><h4>Serving notice correctly</h4><p>The Act requires notice to be served and advertised, and a consent application can fail if those requirements are not met. An Coimisiún Pleanála appears to have refused consent on this basis in at least one recent case<sup class="fnref"><a href="#fn3" id="r3">3</a></sup>.</p></div>
+      <div class="an-card"><h4>Estates and absent heirs</h4><p>Where an owner has died and the estate has not been administered, there may be nobody to negotiate with, to serve or to pay compensation to.</p></div>
+      <div class="an-card"><h4>Company and trust ownership</h4><p>The beneficial owner behind a company-held folio is not linked to property records, and access to the beneficial ownership register is now limited to those with a legitimate interest<sup class="fnref"><a href="#fn6" id="r6">6</a></sup>.</p></div>
+      <div class="an-card"><h4>Objection and consent</h4><p>An objection that is not withdrawn means the local authority must seek consent from An Coimisiún Pleanála, which adds a step with its own evidence requirements<sup class="fnref"><a href="#fn3" id="r3">3</a></sup>.</p></div>
+      <div class="an-card"><h4>Compensation and reuse</h4><p>Compensation is assessed under the 1919 Act with set-off for unpaid levy, and the local authority must then fund and deliver reuse, which no data model would address<sup class="fnref"><a href="#fn2" id="r2">2</a></sup>.</p></div>
+    </div>
+    <div class="body-col" style="margin-top:34px">
+      <p>Definitions add a further complication. The 1990 Act asks whether a site detracts from the amenity, character or appearance of the area, whereas the proposed Derelict Property Tax would ask whether a property is in use and suitable for use<sup class="fnref"><a href="#fn1" id="r1">1</a></sup>, so the same building could be treated differently under each. The next section reads the barriers against the exchange and sets out where it could help and where it probably would not.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WILL IT HELP ============ -->
+<section id="verdict">
+  <div class="wrap">
+    <div class="section-kicker">The test</div>
+    <h2>Would it help local authorities overcome the barriers and burden of CPO?</h2>
+    <p class="lede">This may not be fully answerable on current evidence. The table sets out where the exchange could plausibly help, where it probably would not, and what a pilot with a small number of local authorities could measure to find out.</p>
+    <table class="fn-table">
+      <thead><tr><th>Barrier or burden</th><th>Could the exchange help?</th><th>What would test it</th></tr></thead>
+      <tbody>
+        <tr><td>Finding the owner</td><td>It could help where title is registered, by returning the owner, address for service and burdens in one query. It is unlikely to help where title is unregistered or the folio is out of date.</td><td>The share of cases where the exchange returns an owner who can be served, compared with today's manual search.</td></tr>
+        <tr><td>Serving notice and proving service</td><td>It could give an auditable record of the address used and the checks made, which may reduce the risk of defective notices.</td><td>Consent refusals and delays caused by notice defects, before and after.</td></tr>
+        <tr><td>Estates and absent heirs</td><td>It would probably flag the case but could not say who should administer the estate, because no registry holds that.</td><td>How many flagged cases reach a named personal representative.</td></tr>
+        <tr><td>Company and trust owners</td><td>It might help if the beneficial ownership register were linked to folios within the legitimate interest rules.</td><td>Time taken to identify the controlling person for company-held sites.</td></tr>
+        <tr><td>Objection and consent</td><td>It could shorten preparation by assembling an evidence pack, although it would not change the decision.</td><td>Officer time per consent application.</td></tr>
+        <tr><td>Compensation</td><td>It could identify who is entitled and what charges to set off, subject to the same ownership gaps.</td><td>Cases delayed by uncertainty over who should be paid.</td></tr>
+        <tr><td>Reuse and funding</td><td>It would not help, because this is a delivery and funding problem.</td><td>Not applicable.</td></tr>
+        <tr><td>Administrative burden</td><td>It could reduce search and evidence work, but it would add tasks such as answering owner disputes and keeping data accurate, so the net effect is uncertain.</td><td>Officer hours per case, including the new tasks.</td></tr>
+      </tbody>
+    </table>
+    <div class="statement" style="margin-top:56px">
+      The exchange looks most likely to reduce the <mark>evidence and process burden</mark> of CPO, and least likely to resolve the <mark>hardest ownership cases.</mark>
+      <span class="who">If the Derelict Property Tax is enacted, local authorities would also need to identify derelict properties in larger towns from 2027, which could increase both the need for ownership data and the pressure on local authority resources.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT CHANGES ============ -->
+<section id="payoff" hidden>
+  <div class="wrap">
+    <div class="section-kicker">What changes</div>
+    <h2>What each body gets</h2>
+    <table class="fn-table">
+      <thead><tr><th>Consumer</th><th>Today</th><th>Under the model</th></tr></thead>
+      <tbody>
+        <tr><td>Local authorities</td><td>About 1,900 properties were registered in 2023 against about 19,100 derelict in June 2026, and enforcement often stalls on the question of who the owner is and where to serve them.</td><td>The owner, address for service, burdens and beneficial owner could be provided for each case, and unpaid charges could be registered as burdens on the folio so that the debt travels with the property.</td></tr>
+        <tr><td>Revenue</td><td>VHT depends on honest self-declaration, with 2,377 homes liable in the first period, and the proposed DPT would also be self-assessed, based on local authority registers<sup class="fnref"><a href="#fn1" id="r1">1</a></sup>.</td><td>Liability could be pre-populated from independent 12-month signals, so that a false declaration creates a visible contradiction.</td></tr>
+        <tr><td>CSO &amp; planners</td><td>Three incompatible vacancy figures (8%, 3.7% and 3.2%) and a census that goes out of date between counts.</td><td>One continuous official series with five use-states at small-area level could be held behind the statistical ring-fence.</td></tr>
+        <tr><td>Owners</td><td>Owners have no visibility of what the State holds or derives about their property until a notice arrives.</td><td>A portal could let owners see the derived status, dispute it with evidence before anything escalates, and read the log of who queried their record.</td></tr>
+      </tbody>
+    </table>
+    <div class="statement" style="margin-top:64px">
+      The binding constraint may be less <em>who sleeps here</em> than <mark>who is legally responsible, and where to serve them.</mark>
+      <span class="who">A possible sequence would be to legislate the gateways under the 2019 Act, require the Eircode in LPT and RTB records, run the classifier on signals that already exist, and then do the harder Tailte work of first registration, re-registration on death and the beneficial-ownership link. The first three steps might deliver most of the vacancy insight, while the fourth could enable stronger dereliction enforcement.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NOTES ============ -->
+<section id="notes">
+  <div class="wrap">
+    <div class="section-kicker">Notes and sources</div>
+    <h2>Notes</h2>
+    <p class="lede">The position is stated as at 16 December 2026. Items that depend on legislation still before the Oireachtas should be checked against the final text.</p>
+    <ol class="notes">
+      <li id="fn1">Derelict Property Tax, proposed in the Finance (No. 2) Bill 2026, published 19 October 2026 and not confirmed as enacted in the sources found. As proposed, the tax is 7% of self-assessed market value on property a local authority finds is not in use and not suitable for use. Local authorities identify the property and Revenue collects the tax. The first phase covers towns of 4,000 or more (107 towns) and extends to towns of 2,000 or more from 2028 (171 towns). Preliminary registers are due by 1 September 2027 and the first payment on 23 June 2028. VHT and LPT are creditable against it and deferrals apply during remediation. It is intended to replace the Derelict Sites Levy. See the <a href="https://assets.gov.ie/static/documents/c6792805/20261012_Budget_2027_Tax_Policy_Changes_Book.pdf">Department of Finance Budget 2027 tax policy changes book</a>, the <a href="https://kpmg.com/ie/en/insights/tax/finance-bill-2026/headlines.html">KPMG summary of the Bill</a> and the <a href="https://www.irishtimes.com/your-money/2026/10/06/first-payments-under-new-derelict-property-tax-not-due-until-june-2028/">Irish Times report on the timetable</a>.</li>
+      <li id="fn2">Derelict Sites Act 1990, revised to 11 December 2025, sections 14 to 20 on acquisition, notice, objection, vesting, registration of title, compensation under the Acquisition of Land (Assessment of Compensation) Act 1919, and use of the site. See the <a href="https://revisedacts.lawreform.ie/eli/1990/act/14">revised Act</a>. The exact objection period, the notice contents and any later amendments should be checked against the current text.</li>
+      <li id="fn3">Consent to compulsory acquisition where an objection is not withdrawn is decided by An Coimisiún Pleanála under section 16. One <a href="https://www.pleanala.ie/anbordpleanala/media/abp/cases/directions/321/s321930.pdf">Commission direction from June 2025</a> refuses consent by reference to the notice requirements in section 15. Recent notices allowed about a month for objections.</li>
+      <li id="fn4">Vacant Homes Tax, introduced by the Finance Act 2022 and charged at 7 times the basic LPT rate on habitable homes used for fewer than 30 days in a 12-month period. See <a href="https://www.revenue.ie/en/property/vacant-homes-tax/apply/rate.aspx">Revenue on the rate</a>. Revenue reported <a href="https://www.rte.ie/news/business/2025/0107/1489488-revenue-headline-results">2,377 homes liable for the first chargeable period</a>, while a Department of Finance reply cited <a href="https://irishtimes.com/ireland/2025/01/07/vacant-homes-tax-raises-23-million-from-almost-4000-properties-in-its-first-year">3,942 liable from 6,655 returns</a>. Early portal figures are in the <a href="https://www.gov.ie/en/press-release/652f7-department-of-finance-publishes-preliminary-figures-on-vacant-homes-tax-returns-to-date">Department of Finance release</a>.</li>
+      <li id="fn5">Data Sharing and Governance Act 2019, which provides for data-sharing agreements, a Data Governance Board and designated base registries. No amendment was found in the sources checked.</li>
+      <li id="fn6">The 2022 CJEU ruling in WM and Sovim restricted public access to beneficial ownership registers. Ireland made further changes in 2026, under which access depends on a demonstrated legitimate interest and operates fully from 10 November 2026. See the <a href="https://www.pinsentmasons.com/en-gb/out-law/analysis/ireland-new-beneficial-ownership-rules">Pinsent Masons analysis</a>.</li>
+      <li id="fn7">The Data Protection Commission reported on the Public Services Card in August 2019 and issued an enforcement notice in December 2019. The Department withdrew its appeal in December 2021. See the <a href="https://www.dataprotection.ie/en/news-media/latest-news/dpc-welcomes-resolution-proceedings-relating-public-services-card">DPC statement</a>.</li>
+      <li id="fn8">About 300,000 titles, mostly in Dublin and Cork, remain unregistered. See <a href="https://www.gov.ie/en/department-of-housing-local-government-and-heritage/publications/land-registration">gov.ie on land registration</a>.</li>
+      <li id="fn9">CSO Residential Vacancy Based on Metered Electricity, a Frontier Series release published 24 March 2026, with 70,149 dwellings (3.2%) in Q4 2024 using under 180 kWh for at least four consecutive quarters, including holiday homes. See the <a href="https://www.cso.ie/en/releasesandpublications/fp/fp-rvmec/residentialvacancybasedonmeteredelectricityconsumption2024/keyfindings">key findings</a>.</li>
+      <li id="fn10">GeoDirectory Residential Buildings Report for Q2 2026, with 81,373 vacant residential units (3.7%) and 19,137 derelict. See the <a href="https://www.geodirectory.ie/blog/july-2026/residential-buildings-report-q2-2026">GeoDirectory summary</a>.</li>
+      <li id="fn11">The CSO found 73,002 rented homes in Census 2022 that were not registered with the RTB, of which 25,248 were possible formal arrangements. See the <a href="https://rtb.ie/about-rtb/news/rtb-statement-on-cso-frontier-series-research-paper-rented-from-private-landlords-2022">RTB statement</a>.</li>
+      <li id="fn12">The figure of 1,913 officially registered derelict properties in 2023 is cited in the <a href="https://www.thejournal.ie/prev/6802567/dvd.71teOUcbM/">TheJournal opinion piece</a> that prompted this page. A more recent count was not found.</li>
+      <li id="fn13">CSO Census 2022, with 163,433 vacant dwellings (8.0%), about 67,000 holiday homes counted separately and about 48,000 dwellings vacant at both the 2016 and 2022 censuses. These figures were taken from earlier work and were not rechecked in this revision.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+<footer><p>Beta. Position as at 16 December 2026. The Derelict Property Tax was a Bill at that date and should be checked against the enacted text. Figures and sources are in the notes above. A personal prototype, not an official position.</p></footer>
+<script>
+// ---- cascade ----
+document.querySelectorAll('.cascade-row').forEach(function(row){
+  row.addEventListener('click', function(){
+    var open = row.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.cascade-row').forEach(function(r){ r.setAttribute('aria-expanded','false'); });
+    if(!open) row.setAttribute('aria-expanded','true');
+  });
+});
+function drawBars(){
+  document.querySelectorAll('.cascade-row').forEach(function(row){
+    row.querySelector('.bar').style.width = row.dataset.w + '%';
+  });
+}
+if('IntersectionObserver' in window){
+  document.querySelectorAll('.cascade-row .bar').forEach(function(b){ b.style.width='0%'; });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ drawBars(); io.disconnect(); } }); },{threshold:.2});
+  io.observe(document.getElementById('cascade'));
+} else { drawBars(); }
+
+// ---- five-state classifier ----
+// signal patterns: 12 cells per row; 1 = active (green), 0 = dormant (red-ish), 2 = neutral/none
+var states = {
+  occ:{
+    title:'Occupied',
+    def:'Any sustained positive signal across the window, such as an active meter, regular deliveries, a registered tenancy or consistent declarations that nothing contradicts. This is likely to be the state of about 96% of the stock.',
+    then:'<b>What would happen</b> Nothing further. The dwelling would count as occupied stock in the official series, with no flag, review or contact.',
+    sig:{ meter:[1,1,1,1,1,1,1,1,1,1,1,1], post:[1,1,1,1,1,1,1,1,1,1,1,1], rtb:[2,2,2,2,2,2,2,2,2,2,2,2], decl:[1,1,1,1,1,1,1,1,1,1,1,1] }
+  },
+  tra:{
+    title:'Transient vacancy',
+    def:'The dwelling is empty for a clear and recent reason, such as a sale within the window, probate, renovation or a gap between lets, so it would not build up twelve months of contradiction. CSO data shows about 7,000 dwellings entering and leaving vacancy each year, which looks like normal turnover.',
+    then:'<b>What would happen</b> The dwelling would be counted as short-term vacancy in the series and excluded from tax and enforcement, and it would move to long-term review if it continued beyond the expected period.',
+    sig:{ meter:[1,1,1,1,1,0,0,0,0,1,1,1], post:[1,1,1,1,0,0,0,0,0,1,1,1], rtb:[2,2,2,2,2,2,2,2,2,2,2,2], decl:[1,1,1,1,1,1,1,1,1,1,1,1] }
+  },
+  ltv:{
+    title:'Long-term recoverable vacant',
+    def:'There is no occupancy signal across the whole window (dormant meter, no deliveries, no tenancy), the building is habitable and no exemption applies. This is probably the key policy figure, covering idle but usable homes, and independent measures suggest about 2% of stock or below rather than the census 8%.',
+    then:'<b>What would happen</b> The dwelling would be flagged to the owner portal first and, if the flag is undisputed, passed to Revenue for VHT pre-population and to the local authority for reactivation measures and grants.',
+    sig:{ meter:[0,0,0,0,0,0,0,0,0,0,0,0], post:[0,0,0,0,0,0,0,0,0,0,0,0], rtb:[0,0,0,0,0,0,0,0,0,0,0,0], decl:[0,0,0,0,0,0,0,0,0,0,0,0] }
+  },
+  der:{
+    title:'Derelict / uninhabitable',
+    def:'The building is structurally unsound or formally declared uninhabitable, which is a different problem under a different legal regime. The link to ownership probably matters more than the window here, because a derelict building is empty by definition and the key data are the folio, the burdens and the beneficial owner.',
+    then:'<b>What would happen</b> The dwelling would go to the local authority for review for the Derelict Sites Register and, if the tax is enacted, the Derelict Property Tax register, including where the trigger is the owner\u2019s own "uninhabitable" LPT claim, which today earns an exemption and nothing more.',
+    sig:{ meter:[0,0,0,0,0,0,0,0,0,0,0,0], post:[0,0,0,0,0,0,0,0,0,0,0,0], rtb:[0,0,0,0,0,0,0,0,0,0,0,0], decl:[0,0,0,2,2,2,2,2,2,2,2,2] }
+  },
+  hol:{
+    title:'Holiday / second home',
+    def:'The pattern is seasonal, with meter and deliveries active in summer and holiday periods and dormant otherwise, no tenancy and a consistent non-principal-residence declaration. The census counts about 67,000 of these separately, and including them as vacancy would inflate headline figures.',
+    then:'<b>What would happen</b> The dwelling would be counted as its own state in the official series to inform second-home policy, separate from vacancy measures and enforcement.',
+    sig:{ meter:[0,0,0,0,1,1,1,1,0,0,0,1], post:[0,0,0,0,1,1,1,1,0,0,0,1], rtb:[2,2,2,2,2,2,2,2,2,2,2,2], decl:[1,1,1,1,1,1,1,1,1,1,1,1] }
+  }
+};
+var sigLabels = {meter:'Meter', post:'Post', rtb:'Tenancy', decl:'Declared'};
+function renderSignals(s){
+  var html = '';
+  ['meter','post','rtb','decl'].forEach(function(k){
+    html += '<div class="sig-row"><span class="lab">'+sigLabels[k]+'</span><span class="sig-cells">';
+    s.sig[k].forEach(function(v){
+      html += '<i class="'+(v===1?'on':v===0?'off':'')+'"></i>';
+    });
+    html += '</span></div>';
+  });
+  html += '<div class="months"><span></span><span class="m-cells"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></span></div>';
+  html += '<div class="sig-key"><span><i style="background:var(--good)"></i>signal active</span><span><i style="background:#F0C7BF"></i>dormant</span><span><i style="background:var(--line)"></i>no data / n-a</span></div>';
+  return html;
+}
+var spT=document.getElementById('spTitle'), spD=document.getElementById('spDef'),
+    spTh=document.getElementById('spThen'), spS=document.getElementById('spSignals');
+function setState(key){
+  var s = states[key];
+  spT.textContent = s.title; spD.textContent = s.def; spTh.innerHTML = s.then;
+  spS.innerHTML = renderSignals(s);
+  document.querySelectorAll('.state-tab').forEach(function(t){ t.classList.toggle('active', t.dataset.s===key); });
+}
+document.querySelectorAll('.state-tab').forEach(function(t){
+  t.addEventListener('click', function(){ setState(t.dataset.s); });
+});
+setState('occ');
+
+// ---- flow diagram ----
+var flowInfo = {
+  gd:{t:'Base registry',h:'GeoDirectory as the address spine',p:'This covers every building in the State, keyed on Eircode and Building ID, with an occupancy indicator derived from deliveries. In this model it would become the common join key, so that every record in every other system carries the Eircode. The address spine already exists but is not yet used as the join point.'},
+  te:{t:'Base registry',h:'Land Register (Tailte Éireann)',p:'This is the ownership data, including registered owner, burdens and the folio map linking legal title to a physical site. It is likely to be strongest for recently sold property and weakest where dereliction concentrates, such as unregistered land, folios not updated after a death and company holders. The model would list the unregistered and out-of-date cases as a worklist rather than assuming the data is complete.'},
+  rev:{t:'Base registry',h:'Revenue LPT and VHT returns',p:'These returns hold self-declared use and valuation for about 2 million properties. Self-declaration is a known weakness, so here it would be one signal among several, tested continuously against facts the declarant does not control.'},
+  rtb:{t:'Base registry',h:'RTB tenancy register',p:'The register can confirm that a dwelling is let, but it is known to be incomplete (the CSO found 73,002 rented homes not registered, about 25,000 of them likely formal tenancies), so it would be supporting evidence rather than proof on its own. The model\u2019s cross-checks might also reveal unregistered lets.'},
+  esb:{t:'Base registry',h:'ESB Networks meter activity',p:'This is probably the hardest signal to fake and is the basis of the CSO\u2019s existing electricity-based vacancy series, which suggests that the inference approach can work. Routine use would need a clear legal gateway.'},
+  rbo:{t:'Base registry',h:'CRO / RBO beneficial ownership',p:'This is a possible route from a company-held folio to the person who controls it. It is not currently linked to property data, so company-held dereliction may go unseen.'},
+  key:{t:'Exchange layer',h:'Join key service',p:'The service would resolve every query to the Eircode or Building ID, using exact matches where Eircode and folio align, probabilistic address matching where they do not, and a manual queue for the rest, with each match carrying a confidence score.'},
+  rec:{t:'Exchange layer',h:'Reconciliation engine (rolling 12-month classifier)',p:'This is the part that X-Road does not have. For every dwelling it would keep a 12-month view of all signals, assign one of five use-states (occupied, transient, long-term recoverable, derelict or holiday) and flag sustained, corroborated contradictions between what is declared and what is observed, producing a ranked worklist for staff to review rather than a verdict.'},
+  log:{t:'Exchange layer',h:'Immutable query log',p:'Every access by every official would be recorded permanently and be visible to the property owner. This is Estonia\u2019s transparency mechanism and is probably the strongest answer to the Public Services Card objection, since unjustified access could then be detected and penalised.'},
+  enf:{t:'Gateway',h:'Enforcement gateway (identified, case-level)',p:'The gateway would release named, address-level records only to bodies acting under a specific legal power, such as a local authority serving a derelict sites notice or Revenue assessing a tax, and would be purpose-bound under the Data Sharing and Governance Act 2019<sup class="fnref"><a href="#fn5">5</a></sup>.'},
+  stat:{t:'Gateway',h:'Statistical gateway (anonymised, aggregate)',p:'This would be a one-way route into the Statistics Act ring-fence, where record-level data goes in for linkage and only small-area aggregates, with small numbers suppressed, come out, and nothing that enters could be used for enforcement.'},
+  la:{t:'Consumer',h:'Local authorities',p:'Local authorities would receive the owner to serve, current address, burdens and beneficial owner for each case, plus a prioritised queue of the hard files, and unpaid charges could be registered as burdens on the folio so that the debt stays with the property if it is sold.'},
+  revc:{t:'Consumer',h:'Revenue',p:'VHT and proposed Derelict Property Tax liability could be pre-populated from independent 12-month signals, so that it no longer depends only on honest self-declaration, and an "uninhabitable" LPT claim could go to the local authority for derelict review instead of ending as an exemption.'},
+  cso:{t:'Consumer',h:'CSO and planning policy',p:'This would provide a continuous official vacancy series with five use-states at small-area level, which could help settle the argument between the 8% and 3.2% figures and feed Housing Need and Demand Assessments and brownfield-first zoning, using aggregates only behind the ring-fence.'},
+  own:{t:'Consumer',h:'Owner portal',p:'Every owner could see their property\u2019s derived state, dispute it with evidence before any notice or tax is issued, and read who has queried their record. This would provide due process for the constitutional property-rights test and could also correct data errors at little cost.'}
+};
+var fd = document.getElementById('flowDetail');
+document.querySelectorAll('.fnode').forEach(function(n){
+  n.addEventListener('click', function(){
+    document.querySelectorAll('.fnode').forEach(function(x){x.classList.remove('active');});
+    n.classList.add('active');
+    var i = flowInfo[n.dataset.k];
+    fd.innerHTML = '<div class="fd-tag">'+i.t+'</div><h4>'+i.h+'</h4><p>'+i.p+'</p>';
+  });
+});
+// ---- CPO stepper ----
+(function(){
+  var steps=[
+   {n:0,t:'Establish derelict',c:'fix',h:'Establish dereliction and prove duration',a:'The local authority inspects and gathers evidence that the condition persists.',d:'Building ID, 12-month status history and burdens.',w:'The classifier could give a dated, independent record of long-term non-use instead of a single inspection, and from 2027 the same evidence might help local authorities build the Derelict Property Tax register in towns of 4,000 or more.'},
+   {n:1,t:'Acquire (s.14)',c:'part',h:'Acquire by agreement or compulsorily (s.14)',a:'The local authority decides to acquire and tries agreement first.',d:'The owner\u2019s identity and a contact route.',w:'The folio owner could be provided for each case, although agreement is not possible if the owner cannot be found.'},
+   {n:2,t:'Notice (s.15)',c:'part',h:'Serve notice of intention to acquire (s.15)',a:'The notice must reach the owner and others with an interest.',d:'The owner, address for service, mortgagees and burdens.',w:'Better data would help for registered title, but unregistered title, estates and untraceable owners would probably still fail here.'},
+   {n:3,t:'Objection (s.16)',c:'fix',h:'Objection window (s.16)',a:'The owner may object, and recent notices allowed about a month, with an unwithdrawn objection moving the case to the consent step.',d:'Proof of service and a record of what was served.',w:'The query log and owner portal could give an auditable record that service happened.'},
+   {n:4,t:'Consent',c:'fix',h:'Apply for consent',a:'The local authority applies to An Coimisiún Pleanála within one month after the objection period.',d:'An evidence pack covering status history, service record and owner response.',w:'The pack could be assembled from the exchange rather than from scratch.'},
+   {n:5,t:'Vesting (s.17)',c:'part',h:'Vesting order (s.17)',a:'An order is made after consent, with notification within 14 days.',d:'Everyone with an interest must be notified again.',w:'This has the same ownership dependency as step 2, so it would probably inherit the same gaps.'},
+   {n:6,t:'Register (s.18)',c:'part',h:'Register title (s.18)',a:'The local authority becomes the registered owner.',d:'Folio and map linkage.',w:'Tailte processes the registration, and unregistered land needs first registration.'},
+   {n:7,t:'Compensation (s.19)',c:'part',h:'Compensation (s.19)',a:'Compensation is assessed under the 1919 Act, with levy set-off.',d:'Who is entitled to be paid and what charges to set off.',w:'Burdens on the folio would help, but disputed estates and absent heirs may leave no one to pay.'},
+   {n:8,t:'Reuse (s.20)',c:'no',h:'Put the building to use (s.20)',a:'The local authority lets, sells or develops the site.',d:'Funding, design and demand.',w:'No data model would solve this, because it is a delivery problem.'}
+  ];
+  var lab={fix:'Data fix',part:'Partly',no:'Not a data problem'};
+  var rail=document.getElementById('cpoRail'),det=document.getElementById('cpoDetail');
+  if(!rail||!det) return;
+  function show(i){
+    var s=steps[i];
+    rail.querySelectorAll('.cpo-step').forEach(function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i);});
+    det.innerHTML='<div><span class="cpo-pill '+s.c+'">'+lab[s.c]+'</span><h4>'+s.h+'</h4><p>'+s.a+'</p><div class="lbl">Data needed</div><p>'+s.d+'</p></div><div><div class="lbl">What the exchange changes</div><p>'+s.w+'</p></div>';
+  }
+  steps.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='cpo-step '+s.c;b.setAttribute('role','tab');
+    b.innerHTML='<span class="n">Step '+s.n+'</span><span class="t">'+s.t+'</span>';
+    b.addEventListener('click',function(){show(i);});
+    rail.appendChild(b);
+  });
+  show(0);
+})();
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body></html>

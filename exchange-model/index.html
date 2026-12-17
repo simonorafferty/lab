@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property Data Exchange model, annotated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Lab design system. Shared by every lab project while it is a lab project.
+   Source of truth: the schema explorer (schema-explorer/index.html). See DESIGN.md. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--quiet:light-dark(#5c5c58,#a8a8a3);
+  --plane:light-dark(#d8d8d4,#2c2c2a);--card:light-dark(#ffffff,#222220);--line:light-dark(#b9b9b4,#4a4a46);
+  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-soft:light-dark(#fffbd6,#2b2814);--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
+  --good:light-dark(#2e7d4f,#5fbf86);--mid:light-dark(#b7791f,#e0a84a);--low:light-dark(#b3261e,#ff8a80);
+  --warn:light-dark(#8a5a00,#e0b060);--err:light-dark(#a1260d,#ff9b85);
+  --radius:8px;--font:"Hanken Grotesk",system-ui,sans-serif;--gutter:max(3vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:inherit}
+.weak{color:var(--quiet)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* Page header: title, one-line context, pill navigation */
+header{padding:20px var(--gutter) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-top:14px}
+.tabs button,.tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;transition:background .15s,color .15s}
+.tabs button:hover,.tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
+.tabs [aria-selected=true],.tabs [aria-current]{background:light-dark(#1a1a1a,#ededeb);color:light-dark(#ffffff,#111111);border-color:light-dark(#1a1a1a,#ededeb)}
+.tabs small{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums}
+main{padding:18px var(--gutter) 40px}
+
+/* Controls */
+button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+button:disabled{opacity:.5;cursor:default}
+input[type=search],input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+label{font-size:13px;color:var(--quiet);display:block;margin-bottom:4px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px}
+.chips button small{color:var(--quiet);margin-left:4px}.chips button.on small{color:var(--hi-ink)}
+
+/* Status and trust marks */
+.badge{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.badge.open{color:var(--ink)}.badge.res{color:var(--res)}
+.flag{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;border:1px dashed currentColor;color:var(--warn);white-space:nowrap}
+.flag.inf{color:var(--err)}
+.tag{font-weight:600;background:var(--hi);color:var(--hi-ink);padding:0 5px;border-radius:3px;font-size:11px}
+.key{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12.5px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fc,var(--line))}
+.good{--fc:var(--good)}.mid{--fc:var(--mid)}.low{--fc:var(--low)}
+
+/* Surfaces */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px max(2vw,14px)}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+.card .domain{font-size:12px;color:var(--quiet);padding:8px 12px 0}
+.card h3{margin:0;font-size:14.5px;line-height:1.25;font-weight:600;padding:10px 12px 2px}
+.card .meta{padding:0 12px 8px;color:var(--quiet);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-weight:600;font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px}
+.nums div{min-width:110px}.nums b{display:block;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--quiet)}
+.intro{font-size:14px;margin:0 0 12px}
+
+/* Tables (stack on phones; pair with the small labelling script in DESIGN.md) */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Additions from Cistin (see DESIGN.md) */
+header .lede{color:var(--ink);font-size:clamp(16px,1.4vw,18px);line-height:1.5;max-width:68ch}
+.item{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);margin-bottom:10px}
+.item>.top{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.item>.top .id{font-size:12px;color:var(--quiet);flex:none;width:64px;padding-top:2px;font-variant-numeric:tabular-nums}
+.item>.top h3{margin:0 0 4px;font-size:15px;line-height:1.3;font-weight:600}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--quiet)}
+.item.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
+.item .body{padding:0 12px 14px 86px;font-size:14.5px}
+@media(max-width:600px){.item .body{padding-left:12px}.item>.top .id{width:auto}}
+.sugg{border:1px dashed var(--line);border-radius:var(--radius);padding:10px 12px;margin:8px 0;background:var(--soft)}
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.matrix .ax{color:var(--quiet);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.matrix .cell{border:1px solid var(--line);border-radius:6px;padding:8px;min-height:64px;background:var(--card)}
+.matrix .cell.hot{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+.matrix .cell b{font-size:20px;display:block;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 22px}
+.steps div{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}.steps div:last-child{border-right:0}
+.steps b{display:block;font-size:15px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.pipe div{padding:8px 12px;border-right:1px solid var(--line)}.pipe div:last-child{border-right:0}
+.pipe b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.pipe span{font-size:12px;color:var(--quiet)}
+.links{margin:6px 0;padding-left:18px;font-size:14px}.links li{padding:2px 0;overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgb(0 0 0/.35)}
+
+/* Project page header: back link, name with status tag (see DESIGN.md) */
+.backlab{display:inline-block;flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none;margin-bottom:-2px}.backlab:hover{color:var(--ink);text-decoration:underline}
+.titlerow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%}
+.status{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.status.sm{font-size:11.5px;padding:3px 8px}
+.status.alpha{background:var(--hi);color:var(--hi-ink)}
+.status.beta{background:var(--good);color:var(--bg)}
+.notice{font-size:14px;color:var(--quiet)}
+.choices{border:0;padding:0;margin:0;display:grid;gap:6px}.choices legend{font-size:13px;color:var(--quiet);margin-bottom:4px;padding:0}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px;margin:0}
+.choice input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}.choice b{display:block;font-weight:600}.choice .note{display:block;margin-top:2px}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
+.gantt{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;margin:8px 0;background:var(--card)}
+.g-row,.g-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr);border-top:1px solid var(--line)}
+.g-head{border-top:0;background:var(--soft);font-size:12px;color:var(--quiet)}
+.g-phase{padding:6px 12px;background:var(--soft);font-weight:600;font-size:13px;border-top:1px solid var(--line)}
+.g-task{padding:8px 12px;display:flex;gap:8px;align-items:flex-start}.g-task b{font-weight:600;display:block;line-height:1.3}
+.g-task input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
+.g-task>div{flex:1}.g-edit{flex:none;min-height:32px;padding:2px 10px;font-size:12.5px}
+.g-track{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;padding:0 8px;column-gap:2px}
+.g-head .g-track span{font-size:11.5px;white-space:nowrap;overflow:visible;padding:6px 0}
+.g-bar{height:12px;border-radius:3px;background:var(--ink)}
+.g-bar.ms{justify-self:end;width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:var(--hi);border:2px solid var(--ink)}
+.g-row.done b{text-decoration:line-through;color:var(--quiet)}.g-row.done .g-bar{background:var(--line)}.g-row.done .g-bar.ms{background:var(--line);border-color:var(--line)}
+@media(max-width:600px){.g-head{display:none}.g-row{grid-template-columns:minmax(0,1fr)}.g-track{display:none}}
+
+/* Additions from the Cistin redesign: page layout with a coach panel, stage bar, decisions, balance grid */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:24px;align-items:start}
+.col{display:grid;gap:20px;align-content:start}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.crumbs{font-size:14px;color:var(--quiet);margin:0 0 6px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 28px;margin:0 0 18px}
+.head>div:first-child{max-width:760px}
+.head .nums{margin:0}.head .nums div{min-width:0}
+h2.title{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600}
+p.q{margin:0;font-size:clamp(16px,1.4vw,18px);line-height:1.45}
+.panel .bar{margin:0 0 6px}.panel .bar h2{margin:0}
+.panel h2 small{font-size:15px;font-weight:400}
+ol.steps{list-style:none;padding:0}ol.steps li{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}ol.steps li:last-child{border-right:0}ol.steps b{display:block;font-size:15px}
+.card .prog{padding:8px 12px;margin:0;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.coach{border:2px solid var(--hi);border-radius:10px;padding:16px 18px;background:var(--hi-soft)}
+.coach h2{margin:0 0 4px;font-size:18px;line-height:1.2}
+.coach details{margin-top:8px}.coach summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.coach summary small{color:var(--quiet);font-weight:400}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:q}
+.qs li{counter-increment:q}
+.qs button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.45;color:var(--ink);min-height:44px}
+.qs button::before{content:counter(q) ". ";color:var(--quiet)}
+.qs button:hover{border-color:var(--line)}
+.qs button.on{border-color:var(--ink);background:var(--card);box-shadow:inset 4px 0 0 var(--hi)}
+.coach label{margin-top:10px}
+button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.linkish{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}
+button.small{min-height:32px;padding:2px 10px;font-size:12.5px}
+.btnlike{display:inline-flex;align-items:center;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input.vh:focus-visible+*,.btnlike:has(+input.vh:focus-visible){outline:3px solid var(--hi);outline-offset:1px}
+.stage{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.stage.go{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}.stage.res{color:var(--quiet)}
+.tog{border-radius:999px;font-size:13px;min-height:36px;white-space:nowrap}.tog.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul.plain{list-style:none;margin:8px 0 0;padding:0}
+ul.plain li{padding:10px 2px;border-top:1px solid var(--line);font-size:14.5px}
+ul.plain li .note{display:block;margin-top:2px}
+ul.ideas li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.grow{flex:1 1 320px}
+ul.ideas .grow .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+h3.sub{font-size:14px;margin:14px 0 0}
+dl.f.wide{grid-template-columns:150px minmax(0,1fr);column-gap:16px}
+@media(max-width:600px){dl.f.wide{grid-template-columns:minmax(0,1fr)}}
+dl.clamp dd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.stagebar{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stagebar li{padding:10px 12px;font-size:14px;font-weight:600;color:var(--quiet);border-right:1px solid var(--line);text-align:center}.stagebar li:last-child{border-right:0}
+.stagebar li.done{color:var(--ink)}.stagebar li.now{background:var(--hi);color:var(--hi-ink)}
+@media(max-width:600px){.stagebar li{font-size:12px;padding:8px 4px}}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.decide button{text-align:left;min-height:56px}.decide .note{display:block}
+.panel.strong{border:2px solid var(--ink)}
+.wait{padding:8px 0;border-top:1px solid var(--line)}.wait:first-of-type{border-top:0}
+.logrow{padding:12px 0;border-top:1px solid var(--line)}
+details.rev{border-top:1px solid var(--line);padding:8px 0}details.rev summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.balance{display:grid;gap:8px;margin-top:12px}
+.br{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:14px}
+.br .ax{text-align:center;font-weight:600}
+.balance .cell{width:100%;min-height:56px;font-size:20px;font-weight:600;line-height:1.1;display:block}
+.balance .cell small{display:block;font-size:11.5px;font-weight:500;color:var(--quiet)}
+.balance .cell.gap{border:2px dashed var(--warn);color:var(--warn);background:var(--hi-soft)}
+.balance .cell.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+ul.cover li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center}
+ul.cover li .note{margin:0}
+.meter{display:block;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:3px;overflow:hidden}.meter span{display:block;height:100%;background:var(--ink)}
+@media(max-width:600px){ul.cover li{grid-template-columns:minmax(0,1fr)}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
+
+
+/* Page-specific layout, built only from lab tokens */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start;margin-top:14px}
+@media(max-width:1180px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow h2{font-size:15px;margin:0 0 2px;line-height:1.2}.flow .colnote{margin:0 0 10px;font-size:13px;color:var(--quiet);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stk{display:grid;gap:10px}
+.card p{margin:0;padding:4px 12px}.card .qq{font-style:italic;color:var(--quiet);padding-top:0}
+.card .blind{font-size:12.5px;color:var(--quiet);border-top:1px solid var(--line);margin-top:4px;padding:8px 12px}.card .blind b{color:var(--ink)}
+.card .meta{padding:4px 12px}
+.rts{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 6px}
+.rt{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--soft)}
+.panel.sm{padding:12px 14px;font-size:14px}.panel.sm h3{margin:0 0 4px;font-size:15px}.panel.sm p{margin:4px 0}.panel.sm .rts{padding:6px 0 0}
+.law{font-size:12.5px;color:var(--quiet)}
+.states{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keyline{list-style:none;margin:0;padding:0}
+ol.steps b,ul.keyline b{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.sec{margin-top:20px}.sec>h2{margin-top:0}
+footer{padding:16px var(--gutter) 32px;border-top:1px solid var(--line);color:var(--quiet);font-size:13px}
+.reg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:960px){.reg3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.reg3{grid-template-columns:minmax(0,1fr)}}
+.reg3 .card{display:flex;flex-direction:column}.reg3 .card h3{padding-bottom:0}.reg3 .what.no{flex:1}.reg3 .card p.domain{padding-top:8px}.reg3 .what{font-size:13.5px;padding:6px 12px}.reg3 .what b{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--quiet);margin-bottom:2px}
+.reg3 .what.no{border-top:1px solid var(--line);margin-top:6px;padding-bottom:12px;background:var(--hi-soft)}
+</style></head><body>
+<header>
+<a class="backlab" href="../">← Córas</a>
+<div class="titlerow"><h1>Property Data Exchange model</h1><span class="status alpha">Alpha</span><span class="notice">Personal prototype, not an official position</span></div>
+
+<nav class="tabs" aria-label="Sections"><a href="#data" aria-current="true">The data</a><a href="#vacancy">Vacancy</a><a href="#ireland">Why Ireland differs</a><a href="#barriers">Barriers</a><a href="#window">12-month window</a><a href="#model">The model</a><a href="#query">One query</a></nav>
+</header>
+<main>
+<section id="data" class="panel"><h2>Most of the data exists, but in six places that do not connect</h2>
+<p class="intro">Most of the facts needed to classify a dwelling and find its owner are already collected by a public or semi-state body. Each register was built for its own legal purpose and uses its own identifier, with no common link or legal route to the others.</p><div class="reg3"><article class="card"><p class="domain">Address spine</p><h3>GeoDirectory</h3><p class="what"><b>What it holds</b>Holds every building in the State with its Eircode, coordinates, use class and a delivery-derived occupancy signal. It is jointly owned by An Post and Tailte Éireann and updated quarterly.</p><p class="what no"><b>What it does not show</b>It shows emptiness but not the reason, and it holds no owner.</p></article><article class="card"><p class="domain">Ownership and title</p><h3>Tailte Éireann</h3><p class="what"><b>What it holds</b>The Land Register holds State-guaranteed title, registered owner, burdens and folio boundary maps, searchable on Landdirect.ie. Tailte Éireann has also been responsible for national mapping and valuation since the 2023 merger.</p><p class="what no"><b>What it does not show</b>About 300,000 titles, mostly in Dublin and Cork, are still unregistered, folios can go out of date after a death, and the register shows legal owners rather than beneficial owners.</p></article><article class="card"><p class="domain">Tax status</p><h3>Revenue</h3><p class="what"><b>What it holds</b>Holds LPT returns for about 2 million properties, including declared use, valuation band and exemptions such as "uninhabitable". Revenue administers the Vacant Homes Tax and would administer the proposed Derelict Property Tax if it is enacted.</p><p class="what no"><b>What it does not show</b>The data is self-assessed, and an "uninhabitable" claim earns an exemption without the information going any further.</p></article><article class="card"><p class="domain">Tenancies</p><h3>RTB</h3><p class="what"><b>What it holds</b>The statutory register of residential tenancies shows which dwellings are rented, to whom and at what rent.</p><p class="what no"><b>What it does not show</b>CSO matching found 73,002 rented homes not on the register, about 25,000 of them likely formal tenancies, so a missing tenancy proves little on its own.</p></article><article class="card"><p class="domain">Utility signal</p><h3>ESB Networks</h3><p class="what"><b>What it holds</b>Holds meter-level consumption for every connection, which is already used for the CSO vacancy series and is probably the hardest signal for an owner to fake.</p><p class="what no"><b>What it does not show</b>ESB Networks is a network operator rather than a register, so routine sharing would need a legal basis.</p></article><article class="card"><p class="domain">Who is behind it</p><h3>CRO and beneficial ownership</h3><p class="what"><b>What it holds</b>Holds company filings and the Register of Beneficial Ownership, which is a possible route from a company-held folio to the person who controls it.</p><p class="what no"><b>What it does not show</b>It is not linked to property records, so company-held dereliction may go unseen. Public access was restricted after the 2022 CJEU ruling, and 2026 regulations allow access on a demonstrated legitimate interest from 10 November 2026.</p></article></div></section>
+<section id="vacancy" class="panel sec"><h2>Five vacancy numbers for one housing system</h2><p class="intro">The official figures do not necessarily contradict each other, because each is correct for its own definition. They set different thresholds on one range, from empty on one night to empty for a year, habitable, not exempt and honestly declared, and a policy judged against the wrong threshold is likely to disappoint. Vacancy is largely an occupancy problem, whereas dereliction is largely an ownership problem, because the State must find the owner before it can serve a notice or levy a tax.</p><div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Source</th><th>Homes</th><th>Share of stock</th><th>What it counts</th></tr></thead><tbody><tr><td><b>Census night</b></td><td>CSO, Census 2022</td><td>163,433</td><td>8.0%</td><td>Every dwelling with nobody home on one night in April 2022, for any reason, including homes for sale, between lets or under renovation.</td></tr><tr><td><b>GeoDirectory</b></td><td>An Post and Tailte Éireann, Q2 2026</td><td>81,373</td><td>3.7%</td><td>Postal delivery activity and field observation over time, so short-term vacancy largely drops out. It counts 19,137 derelict residential buildings separately.</td></tr><tr><td><b>Metered electricity</b></td><td>CSO and ESB Networks, Q4 2024</td><td>70,149</td><td>3.2%</td><td>Dwellings using under 180 kWh for four consecutive quarters, including holiday homes. A Frontier Series release whose method is still developing.</td></tr><tr><td><b>Two-census vacant</b></td><td>Empty in 2016 and 2022</td><td>about 48,000</td><td>2.0%</td><td>One duration condition cuts the census count from 163,000 to 48,000, which suggests persistence separates long-term vacancy from normal turnover.</td></tr><tr><td><b>Vacant Homes Tax liable</b></td><td>Revenue, self-declared</td><td>2,377</td><td>0.1%</td><td>A habitable home used for fewer than 30 days in a 12-month period, in scope, not exempt and self-declared. A later Department of Finance reply cited 3,942 liable from 6,655 returns.</td></tr></tbody></table></div><p class="intro" style="margin-top:12px">This may help explain why local authorities had registered about 1,900 derelict properties in 2023 against about 19,000 identified by GeoDirectory.</p></section><section id="ireland" class="panel sec"><h2>Why Ireland cannot easily copy other countries</h2><p class="intro">Other states answer the occupancy question by recording it directly. In Ireland, registering every resident and verifying at the door could face serious constitutional and data-protection challenges. These are not ruled out by law, but they would probably be hard to justify and politically costly, so a model that protects privacy through its design may be the safer route.</p><div class="reg3"><article class="card"><p class="domain">Register and verify</p><h3>Belgium</h3><p class="what">Residence registration is mandatory, and after registering a local police officer visits to confirm that the person lives there.</p><p class="what no"><b>In Ireland</b>this could raise serious problems under Article 40.5 (inviolability of the dwelling) and the constitutional right to privacy, because entry would need a clear legal basis and routine door-to-door verification would be hard to justify as proportionate.</p></article><article class="card"><p class="domain">Population register</p><h3>Estonia</h3><p class="what">Every resident must register their address, which is linked to land, building and tax registers by a universal personal ID, so the State records occupancy rather than inferring it.</p><p class="what no"><b>In Ireland</b>there is no mandatory residence registration and the PPSN is legally limited to public services. The Data Protection Commission found in 2019 that making the Public Services Card mandatory beyond social welfare lacked an adequate legal basis, and a new register would probably face similar scrutiny.</p></article><article class="card"><p class="domain">Infer, do not register</p><h3>Ireland</h3><p class="what">Property rights (Articles 43 and 40.3.2) may be regulated for the common good, so taxing vacancy and dereliction is likely to be lawful, whereas a register of who lives where would probably face constitutional objections as well as cultural ones.</p><p class="what no"><b>In Ireland</b>A possible path is to keep data federated, infer occupancy from independent indicators, log every access and let owners see who looked.</p></article></div></section><section id="barriers" class="panel sec"><h2>Six barriers to compulsory purchase</h2>
+<p class="intro">Compulsory purchase of a derelict property can stall for several different reasons. A local authority has to find the owner and serve notice correctly, and it may then meet estates with absent heirs, company or trust ownership, objections to its application, and the cost of bringing the property back into use. A data exchange could help with some of these and is unlikely to help with others, so each part of the model below is tagged with the barriers it could affect. Parts without a tag for a barrier, such as estates and funding for reuse, are not expected to help with it. The tags are my own judgement from the compulsory purchase analysis rather than an evaluation, so they are marked <span class="flag inf">Inferred</span>. A pilot with a few local authorities could test them.</p>
+<ol class="steps"><li><b>B1</b>Finding the owner</li><li><b>B2</b>Serving notice and proving service</li><li><b>B3</b>Estates and absent heirs</li><li><b>B4</b>Company and trust ownership</li><li><b>B5</b>Objection, consent and evidence burden</li><li><b>B6</b>Compensation and reuse</li></ol>
+<div class="legend"><span class="rt"><i class="dot good"></i>could help</span><span class="rt"><i class="dot mid"></i>might help in part</span></div></section>
+<section id="window" class="panel sec"><h2>A rolling 12-month window, not a snapshot</h2><p class="intro">Instead of asking whether a dwelling is empty on one night, the model would classify every dwelling over a rolling 12-month window using independent signals that the owner does not control. The signals would include electricity use, postal delivery, tenancy, the LPT declaration, and probate or planning events. No single signal would be trusted and no single moment would decide, so a dwelling's state would reflect the pattern over the last twelve months. The window allows for temporary vacancy, and it also turns false declarations into evidence, because a false primary residence declaration would leave a growing contradiction with a dormant meter and returned post.</p><div class="reg3"><article class="card"><h3>Occupied</h3><p class="what">Any sustained positive signal across the window, such as an active meter, regular deliveries, a registered tenancy or consistent declarations that nothing contradicts. Nothing further would happen unless the signals change.</p></article><article class="card"><h3>Transient vacancy</h3><p class="what">Empty for a clear and recent reason, such as a sale, probate, renovation or a gap between lets. It would be counted as short-term vacancy and excluded from tax and enforcement unless it continued beyond the expected period.</p></article><article class="card"><h3>Long-term recoverable</h3><p class="what">No occupancy signal across the whole window, the building is habitable and no exemption applies. It would be flagged to the owner first and, if undisputed, passed to Revenue for the Vacant Homes Tax and to the local authority for reactivation measures.</p></article><article class="card"><h3>Derelict</h3><p class="what">Structurally unsound or formally declared uninhabitable, which is a different problem under a different legal regime. It would go to the local authority for review for the Derelict Sites Register and, if the tax is enacted, the Derelict Property Tax register.</p></article><article class="card"><h3>Holiday or second home</h3><p class="what">A seasonal pattern with no tenancy and a consistent non-principal-residence declaration. It would be counted as its own state to inform second-home policy, separate from vacancy and enforcement.</p></article></div></section><section id="model" class="sec"><h2 class="title" style="font-size:24px">From registers to consumers</h2>
+<p class="intro">The model has four stages, and an answer moves through them from left to right. Six existing registers would be read live and never copied. The exchange layer would join them, classify the result and keep a log of the request. A gateway would then release the answer, and only to the extent that the asker's legal power supports. The four consumers on the right would each receive a different view of the same underlying records. The panels below describe each stage and the diagram that follows shows the same movement in one picture.</p>
+<div class="flow">
+<div><h2>Base registries</h2><p class="colnote">Data stays where it is</p><div class="stk"><article class="card"><h3>Land Register</h3><p class="qq">Who owns it, and what is charged on it?</p><div class="rts"><span class="rt" title="could help"><i class="dot good"></i>B1<span class="vh"> could help</span></span><span class="rt" title="could help"><i class="dot good"></i>B2<span class="vh"> could help</span></span></div><p class="meta"><span class="key">Folio number</span><span>Tailte Éireann</span></p></article><article class="card"><h3>Revenue, LPT and VHT</h3><p class="qq">Who is liable, and what have they declared?</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B1<span class="vh"> might help in part</span></span><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div><p class="meta"><span class="key">Eircode, PPSN</span><span>Revenue</span></p></article><article class="card"><h3>RTB tenancy register</h3><p class="qq">Is there a registered tenancy?</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B1<span class="vh"> might help in part</span></span><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div><p class="meta"><span class="key">Tenancy number</span><span>RTB</span></p></article><article class="card"><h3>GeoDirectory</h3><p class="qq">Does the building exist, and does it show use?</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div><p class="meta"><span class="key">Building ID</span><span>An Post, Tailte Éireann</span></p></article><article class="card"><h3>ESB Networks metering</h3><p class="qq">Is electricity being used?</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div><p class="meta"><span class="key">MPRN</span><span>ESB Networks</span></p></article><article class="card"><h3>CRO and beneficial ownership</h3><p class="qq">Who controls the company that owns it?</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B4<span class="vh"> might help in part</span></span></div><p class="meta"><span class="key">Company number</span><span>CRO</span></p></article></div></div>
+<div><h2>Exchange layer</h2><p class="colnote">Joins per query and stores nothing</p><div class="stk">
+<div class="panel sm strong"><h3>1. Join key service</h3><p>Translates each native key to one Eircode and Building ID. Matching would be exact where keys align and probabilistic elsewhere, and unmatched cases would go to a named manual queue rather than failing silently.</p><div class="rts"><span class="rt" title="could help"><i class="dot good"></i>B1<span class="vh"> could help</span></span></div></div>
+<div class="panel sm strong"><h3>2. Rolling 12-month classifier</h3><p>Keeps a trailing 12-month view of each signal for each dwelling and derives one of five states, acting only where declared and observed use are contradicted over a sustained period.</p><div class="states"><span class="stage">Occupied</span><span class="stage">Transient</span><span class="stage go">Long-term recoverable</span><span class="stage go">Derelict</span><span class="stage">Holiday</span></div><p>The two highlighted states are the ones most likely to lead to action. Long-term recoverable homes would more often be dealt with through the Vacant Homes Tax and reactivation measures, and derelict properties would be the main trigger for compulsory purchase. The output would be a ranked worklist for officers with dated evidence, never an automatic penalty. It would not be a legal finding of dereliction.</p><div class="rts"><span class="rt" title="could help"><i class="dot good"></i>B5<span class="vh"> could help</span></span></div></div>
+<div class="panel sm strong"><h3>3. Immutable query log</h3><p>The only thing that would persist. Each access records which body asked, in what role, under which statutory power and when, and the owner could read it. It could also give local authorities an auditable record of the checks made before a notice.</p><div class="rts"><span class="rt" title="could help"><i class="dot good"></i>B2<span class="vh"> could help</span></span><span class="rt" title="could help"><i class="dot good"></i>B5<span class="vh"> could help</span></span></div></div>
+<div class="sugg"><h3 style="margin:0 0 4px;font-size:15px">No central property database, by design</h3><p style="margin:0;font-size:14px">Joined records would be assembled in memory, answered and discarded, so there would be no warehouse to breach and no copy to go stale. The safeguard would be the architecture itself, which is a lesson from the Public Services Card.</p></div>
+<div class="panel sm"><h3>What is this drawing from</h3><p>The same federated pattern has run Estonia's data exchange since 2001 and is open source, with Finland and Iceland also using it. Ireland could adopt a proven codebase and add the classifier, because Ireland would infer use where Estonia registers it.</p></div>
+</div></div>
+<div><h2>Gateways</h2><p class="colnote">Bound to a purpose</p><div class="stk">
+<div class="panel sm strong"><h3>Enforcement gateway</h3><p>Would release identified, case-level records only to a body using a named statutory power on a named property. Releases would be case by case, never bulk, and always logged.</p><p class="law">Data Sharing and Governance Act 2019</p></div>
+<div class="panel sm strong"><h3>Statistical gateway</h3><p>Would work as a one-way valve. Unit data would enter the Statistics Act ring-fence for linkage and only anonymised small-area aggregates would leave. Nothing that enters could return for enforcement.</p><p class="law">Statistics Act 1993, CSO ring-fence</p></div>
+<div class="panel sm"><h3>Audit trail to the owner</h3><p>The query log would run directly to the property owner, so that anyone who looked at a record could be seen.</p></div>
+</div></div>
+<div><h2>Consumers</h2><p class="colnote">What each one needs</p><div class="stk"><article class="card"><h3>Local authority</h3><p class="qq">The owner to serve, and evidence that it was done properly</p><p>Owner, service address, burdens, beneficial owner and a dated evidence chain to support a notice and a consent application to An Coimisiún Pleanála.</p><div class="rts"><span class="rt" title="could help"><i class="dot good"></i>B1<span class="vh"> could help</span></span><span class="rt" title="could help"><i class="dot good"></i>B2<span class="vh"> could help</span></span><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div></article><article class="card"><h3>Revenue</h3><p class="qq">Liability it can check</p><p>Vacant Homes Tax, and the Derelict Property Tax if enacted as proposed, could be checked against independent signals. The local authority would identify the property and Revenue would collect.</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B5<span class="vh"> might help in part</span></span></div></article><article class="card"><h3>CSO and planners</h3><p class="qq">The picture, never a name</p><p>A continuous small-area series across the five states could narrow the gap between the census 8.0% and the metered 3.2%, and inform housing and infrastructure planning.</p><div class="rts"></div></article><article class="card"><h3>Property owner</h3><p class="qq">Due process</p><p>Could see the derived state before a notice or tax issues, dispute it with evidence such as probate or a works contract, and read the log. This may also help a local authority reach an owner who responds.</p><div class="rts"><span class="rt" title="might help in part"><i class="dot mid"></i>B1<span class="vh"> might help in part</span></span><span class="rt" title="might help in part"><i class="dot mid"></i>B3<span class="vh"> might help in part</span></span></div></article></div></div>
+</div>
+<h3 class="sub" style="font-size:18px;margin:28px 0 4px">The model in one picture</h3><p class="intro">The diagram shows the same movement as the panels above, with the barrier tags carried across. Registers are read in place, joined and classified inside the exchange layer, and released through one of two gateways to the consumer that is entitled to the answer.</p><div class="scroll"><svg viewBox="0 0 1200 400" role="img" aria-labelledby="dg-t dg-d" style="min-width:820px;width:100%;height:auto;display:block;margin-top:10px">
+<title id="dg-t">How a query moves through the exchange</title><desc id="dg-d">Six registers are read live by the exchange layer, which joins and classifies the records and logs the request. An enforcement gateway releases identified records to a local authority. A statistical gateway releases anonymised aggregates to the CSO and planners. The log is readable by the property owner.</desc>
+<style>.d-b{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.d-h{fill:var(--hi-soft);stroke:var(--ink);stroke-width:2}.d-t{font:600 14px var(--font);fill:var(--ink)}.d-s{font:12.5px var(--font);fill:var(--quiet)}.d-l{font:600 12px var(--font);fill:var(--quiet);letter-spacing:.06em;text-transform:uppercase}.d-a{stroke:var(--ink);stroke-width:1.6;fill:none}.d-dash{stroke:var(--quiet);stroke-width:1.4;stroke-dasharray:6 5;fill:none}</style>
+<defs><marker id="dg-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1.5 1.5L8 5L1.5 8.5" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="dg-ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1.5 1.5L8 5L1.5 8.5" fill="none" stroke="var(--quiet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="20" y="22" class="d-l">Base registries</text><text x="330" y="22" class="d-l">Exchange layer</text><text x="710" y="22" class="d-l">Gateways</text><text x="1000" y="22" class="d-l">Consumers</text>
+<rect x="20" y="40" width="240" height="250" rx="8" class="d-b"/>
+<text x="36" y="72" class="d-t">Land Register</text><text x="36" y="104" class="d-t">Revenue, LPT and VHT</text><text x="36" y="136" class="d-t">RTB tenancy register</text><text x="36" y="168" class="d-t">GeoDirectory</text><text x="36" y="200" class="d-t">ESB Networks metering</text><text x="36" y="232" class="d-t">CRO and beneficial ownership</text><text x="36" y="270" class="d-s">Each stays the source of truth</text>
+<line x1="262" y1="165" x2="326" y2="165" class="d-a" marker-end="url(#dg-ah)"/><text x="268" y="152" class="d-s">read live</text><text x="262" y="188" class="d-s">not copied</text>
+<rect x="330" y="40" width="310" height="250" rx="8" class="d-b" stroke-dasharray="0"/>
+<rect x="344" y="54" width="282" height="64" rx="6" class="d-h"/><text x="358" y="78" class="d-t">1. Join key service</text><text x="358" y="98" class="d-s">One Eircode and Building ID</text><circle cx="545" cy="96" r="5" fill="var(--good)"/><text x="555" y="100" class="d-s">B1</text>
+<rect x="344" y="126" width="282" height="76" rx="6" class="d-h"/><text x="358" y="150" class="d-t">2. Rolling 12-month classifier</text><text x="358" y="170" class="d-s">Five states from four signals</text><circle cx="545" cy="188" r="5" fill="var(--good)"/><text x="555" y="192" class="d-s">B5</text>
+<rect x="344" y="210" width="282" height="64" rx="6" class="d-h"/><text x="358" y="234" class="d-t">3. Immutable query log</text><text x="358" y="251" class="d-s">Who asked, why and when</text><circle cx="363" cy="263" r="5" fill="var(--good)"/><text x="373" y="267" class="d-s">B2</text><circle cx="417" cy="263" r="5" fill="var(--good)"/><text x="427" y="267" class="d-s">B5</text>
+<line x1="642" y1="110" x2="706" y2="110" class="d-a" marker-end="url(#dg-ah)"/><line x1="642" y1="230" x2="706" y2="230" class="d-a" marker-end="url(#dg-ah)"/>
+<rect x="710" y="60" width="220" height="90" rx="8" class="d-b" stroke-width="2.5"/><text x="724" y="88" class="d-t">Enforcement gateway</text><text x="724" y="108" class="d-s">Identified, case-level,</text><text x="724" y="126" class="d-s">named legal power</text>
+<rect x="710" y="180" width="220" height="90" rx="8" class="d-b" stroke-width="2.5"/><text x="724" y="208" class="d-t">Statistical gateway</text><text x="724" y="228" class="d-s">Anonymised aggregates,</text><text x="724" y="246" class="d-s">one-way into the ring-fence</text>
+<line x1="932" y1="105" x2="996" y2="68" class="d-a" marker-end="url(#dg-ah)"/><line x1="932" y1="105" x2="996" y2="132" class="d-a" marker-end="url(#dg-ah)"/><line x1="932" y1="225" x2="996" y2="198" class="d-a" marker-end="url(#dg-ah)"/>
+<rect x="1000" y="40" width="180" height="56" rx="6" class="d-b"/><text x="1012" y="64" class="d-t">Local authority</text><circle cx="1017" cy="80" r="5" fill="var(--good)"/><text x="1027" y="84" class="d-s">B1</text><circle cx="1071" cy="80" r="5" fill="var(--good)"/><text x="1081" y="84" class="d-s">B2</text><circle cx="1125" cy="80" r="5" fill="var(--mid)"/><text x="1135" y="84" class="d-s">B5</text>
+<rect x="1000" y="106" width="180" height="56" rx="6" class="d-b"/><text x="1012" y="130" class="d-t">Revenue</text><circle cx="1017" cy="146" r="5" fill="var(--mid)"/><text x="1027" y="150" class="d-s">B5</text>
+<rect x="1000" y="172" width="180" height="56" rx="6" class="d-b"/><text x="1012" y="196" class="d-t">CSO and planners</text><text x="1012" y="216" class="d-s">Aggregates only</text>
+<rect x="1000" y="238" width="180" height="52" rx="6" class="d-b"/><text x="1012" y="262" class="d-t">Property owner</text><circle cx="1017" cy="276" r="5" fill="var(--mid)"/><text x="1027" y="280" class="d-s">B1</text><circle cx="1071" cy="276" r="5" fill="var(--mid)"/><text x="1081" y="280" class="d-s">B3</text>
+<path d="M 485 276 V 336 H 1090 V 292" class="d-dash" marker-end="url(#dg-ah2)"/><text x="500" y="328" class="d-s">The log would be readable by the property owner</text>
+<text x="20" y="372" class="d-s">No central property database. Joined records would be assembled in memory, answered and discarded.</text>
+<circle cx="30" cy="392" r="5" fill="var(--good)"/><text x="42" y="396" class="d-s">could help</text><circle cx="130" cy="392" r="5" fill="var(--mid)"/><text x="142" y="396" class="d-s">might help in part</text>
+</svg></div></section>
+<section id="query" class="panel sec"><h2>How a local authority request might run</h2>
+<p class="intro">A single request shows how the parts fit together. A local authority officer preparing a notice under the Derelict Sites Act would ask about one property, and the exchange would log the request, find the records, assess the evidence and return only what the officer is entitled to see. The six steps below describe that sequence.</p>
+<ol class="steps"><li><b>1. Ask</b>The officer enters an Eircode, the statutory power and a case reference.</li><li><b>2. Log</b>The query would be written to the immutable log first, and the owner could see it from that point.</li><li><b>3. Resolve</b>The join key would map the Eircode to the folio, LPT ID, meter and tenancy records with a match confidence.</li><li><b>4. Fetch</b>Each register would be read live and in place, and nothing would be copied.</li><li><b>5. Classify</b>The 12-month window would attach dated evidence such as a dormant meter, no deliveries and no tenancy.</li><li><b>6. Release and discard</b>The enforcement gateway would return owner, service address, burdens and evidence. The joined record would be discarded and only the log kept.</li></ol>
+<p class="intro">If the owner cannot be found at the fetch step, the case would be queued for manual investigation. Estates, absent heirs and unregistered title would most often end up there, which is where the model probably helps least. The model would most likely reduce the evidence and process burden of compulsory purchase and would be least likely to resolve the hardest ownership cases or the funding of reuse.</p></section>
+</main>
+
+<script>if(window.parent!==window||!/github\.io$/.test(location.hostname))document.querySelector('.backlab').hidden=true</script>
+</body></html>
