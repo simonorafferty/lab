@@ -31,7 +31,7 @@ A project that must also run as a single file elsewhere (for example as a Claude
 | `--line` | #b9b9b4 | #4a4a46 | Borders, rules |
 | `--soft` | #fbfaf7 | #232321 | Unselected pills, boxes |
 | `--hi` / `--hi-ink` | #ffe600 / #111111 | same | Accent, selection, focus |
-| `--hi-soft` | #fffbd6 | #2b2814 | Pale yellow ground for coach panels and empty “gap” cells |
+| `--hi-soft` | #fee47f | #2b2814 | Pale yellow ground for coach panels and empty “gap” cells |
 | `--res` | #8a8a85 | #77776f | Restricted or secondary status |
 | `--good` `--mid` `--low` | #2e7d4f #b7791f #b3261e | #5fbf86 #e0a84a #ff8a80 | Ratings |
 | `--warn` / `--err` | #8a5a00 / #a1260d | #e0b060 / #ff9b85 | "To confirm" / "Inferred" and errors |
