@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plean</title>
+<meta name="claude:search" content="Plean, Irish for plan, is a governance-aware project planner prototype. It gathers evidence from any source (files, notes, chat, research, Cistin results), drafts a Tailte Éireann innovation business case, builds the PID, work breakdown, Gantt plan and RAID log, and produces highlight reports for the Project Steering Group.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--quiet:light-dark(#5c5c58,#a8a8a3);
+  --plane:light-dark(#d8d8d4,#2c2c2a);--card:light-dark(#ffffff,#222220);--line:light-dark(#b9b9b4,#4a4a46);
+  --soft:light-dark(#fbfaf7,#232321);--hi:#ffe600;--hi-soft:light-dark(#fffbd6,#2b2814);--hi-ink:#111111;--res:light-dark(#8a8a85,#77776f);
+  --good:light-dark(#2e7d4f,#5fbf86);--mid:light-dark(#b7791f,#e0a84a);--low:light-dark(#b3261e,#ff8a80);
+  --warn:light-dark(#8a5a00,#e0b060);--err:light-dark(#a1260d,#ff9b85);
+  --radius:8px;--font:"Hanken Grotesk",system-ui,sans-serif;--gutter:max(3vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:inherit}
+.weak{color:var(--quiet)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* Page header: title, one-line context, pill navigation */
+header{padding:20px var(--gutter) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:0;color:var(--quiet);font-size:14px;flex-basis:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin-top:14px}
+.tabs button,.tabs a{border-radius:999px;min-height:40px;padding:8px 20px;font-size:15px;font-weight:500;background:var(--soft);color:light-dark(#8a8a85,#9a9a94);border:1px solid light-dark(#e6e4df,#3a3a37);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;transition:background .15s,color .15s}
+.tabs button:hover,.tabs a:hover{color:var(--ink);border-color:light-dark(#cfcdc7,#55554f)}
+.tabs [aria-selected=true],.tabs [aria-current]{background:light-dark(#1a1a1a,#ededeb);color:light-dark(#ffffff,#111111);border-color:light-dark(#1a1a1a,#ededeb)}
+.tabs small{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums}
+main{padding:18px var(--gutter) 40px}
+
+/* Controls */
+button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+button:disabled{opacity:.5;cursor:default}
+input[type=search],input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+label{font-size:13px;color:var(--quiet);display:block;margin-bottom:4px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px}
+.chips button small{color:var(--quiet);margin-left:4px}.chips button.on small{color:var(--hi-ink)}
+
+/* Status and trust marks */
+.badge{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.badge.open{color:var(--ink)}.badge.res{color:var(--res)}
+.flag{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;border:1px dashed currentColor;color:var(--warn);white-space:nowrap}
+.flag.inf{color:var(--err)}
+.tag{font-weight:600;background:var(--hi);color:var(--hi-ink);padding:0 5px;border-radius:3px;font-size:11px}
+.key{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12.5px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fc,var(--line))}
+.good{--fc:var(--good)}.mid{--fc:var(--mid)}.low{--fc:var(--low)}
+
+/* Surfaces */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px max(2vw,14px)}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+.card .domain{font-size:12px;color:var(--quiet);padding:8px 12px 0}
+.card h3{margin:0;font-size:14.5px;line-height:1.25;font-weight:600;padding:10px 12px 2px}
+.card .meta{padding:0 12px 8px;color:var(--quiet);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-weight:600;font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 22px}
+.nums div{min-width:110px}.nums b{display:block;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--quiet)}
+.intro{font-size:14px;margin:0 0 12px}
+
+/* Tables (stack on phones; pair with the small labelling script in DESIGN.md) */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Additions from Cistin (see DESIGN.md) */
+header .lede{color:var(--ink);font-size:clamp(16px,1.4vw,18px);line-height:1.5;max-width:68ch}
+.item{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);margin-bottom:10px}
+.item>.top{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer}
+.item>.top .id{font-size:12px;color:var(--quiet);flex:none;width:64px;padding-top:2px;font-variant-numeric:tabular-nums}
+.item>.top h3{margin:0 0 4px;font-size:15px;line-height:1.3;font-weight:600}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--quiet)}
+.item.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
+.item .body{padding:0 12px 14px 86px;font-size:14.5px}
+@media(max-width:600px){.item .body{padding-left:12px}.item>.top .id{width:auto}}
+.sugg{border:1px dashed var(--line);border-radius:var(--radius);padding:10px 12px;margin:8px 0;background:var(--soft)}
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.matrix .ax{color:var(--quiet);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.matrix .cell{border:1px solid var(--line);border-radius:6px;padding:8px;min-height:64px;background:var(--card)}
+.matrix .cell.hot{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}
+.matrix .cell b{font-size:20px;display:block;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 22px}
+.steps div{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}.steps div:last-child{border-right:0}
+.steps b{display:block;font-size:15px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.pipe div{padding:8px 12px;border-right:1px solid var(--line)}.pipe div:last-child{border-right:0}
+.pipe b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.pipe span{font-size:12px;color:var(--quiet)}
+.links{margin:6px 0;padding-left:18px;font-size:14px}.links li{padding:2px 0;overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgb(0 0 0/.35)}
+
+/* Project page header: back link, name with status tag (see DESIGN.md) */
+.backlab{display:inline-block;flex-basis:100%;font-size:14px;color:var(--quiet);text-decoration:none;margin-bottom:-2px}.backlab:hover{color:var(--ink);text-decoration:underline}
+.titlerow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%}
+.status{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.status.sm{font-size:11.5px;padding:3px 8px}
+.status.alpha{background:var(--hi);color:var(--hi-ink)}
+.status.beta{background:var(--good);color:var(--bg)}
+.notice{font-size:14px;color:var(--quiet)}
+.choices{border:0;padding:0;margin:0;display:grid;gap:6px}.choices legend{font-size:13px;color:var(--quiet);margin-bottom:4px;padding:0}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px;margin:0}
+.choice input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}.choice b{display:block;font-weight:600}.choice .note{display:block;margin-top:2px}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:inset 4px 0 0 var(--hi)}
+.gantt{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px;margin:8px 0;background:var(--card)}
+.g-row,.g-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr);border-top:1px solid var(--line)}
+.g-head{border-top:0;background:var(--soft);font-size:12px;color:var(--quiet)}
+.g-phase{padding:6px 12px;background:var(--soft);font-weight:600;font-size:13px;border-top:1px solid var(--line)}
+.g-task{padding:8px 12px;display:flex;gap:8px;align-items:flex-start}.g-task b{font-weight:600;display:block;line-height:1.3}
+.g-task input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
+.g-task>div{flex:1}.g-edit{flex:none;min-height:32px;padding:2px 10px;font-size:12.5px}
+.g-track{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;padding:0 8px;column-gap:2px}
+.g-head .g-track span{font-size:11.5px;white-space:nowrap;overflow:visible;padding:6px 0}
+.g-bar{height:12px;border-radius:3px;background:var(--ink)}
+.g-bar.ms{justify-self:end;width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:var(--hi);border:2px solid var(--ink)}
+.g-row.done b{text-decoration:line-through;color:var(--quiet)}.g-row.done .g-bar{background:var(--line)}.g-row.done .g-bar.ms{background:var(--line);border-color:var(--line)}
+@media(max-width:600px){.g-head{display:none}.g-row{grid-template-columns:minmax(0,1fr)}.g-track{display:none}}
+
+/* Additions from the Cistin redesign: page layout with a coach panel, stage bar, decisions, balance grid */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:24px;align-items:start}
+.col{display:grid;gap:20px;align-content:start}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.crumbs{font-size:14px;color:var(--quiet);margin:0 0 6px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 28px;margin:0 0 18px}
+.head>div:first-child{max-width:760px}
+.head .nums{margin:0}.head .nums div{min-width:0}
+h2.title{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600}
+p.q{margin:0;font-size:clamp(16px,1.4vw,18px);line-height:1.45}
+.panel .bar{margin:0 0 6px}.panel .bar h2{margin:0}
+.panel h2 small{font-size:15px;font-weight:400}
+ol.steps{list-style:none;padding:0}ol.steps li{padding:12px 14px;border-right:1px solid var(--line);font-size:13.5px}ol.steps li:last-child{border-right:0}ol.steps b{display:block;font-size:15px}
+.card .prog{padding:8px 12px;margin:0;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.coach{border:2px solid var(--hi);border-radius:10px;padding:16px 18px;background:var(--hi-soft)}
+.coach h2{margin:0 0 4px;font-size:18px;line-height:1.2}
+.coach details{margin-top:8px}.coach summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.coach summary small{color:var(--quiet);font-weight:400}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:q}
+.qs li{counter-increment:q}
+.qs button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.45;color:var(--ink);min-height:44px}
+.qs button::before{content:counter(q) ". ";color:var(--quiet)}
+.qs button:hover{border-color:var(--line)}
+.qs button.on{border-color:var(--ink);background:var(--card);box-shadow:inset 4px 0 0 var(--hi)}
+.coach label{margin-top:10px}
+button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.linkish{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}
+button.small{min-height:32px;padding:2px 10px;font-size:12.5px}
+.btnlike{display:inline-flex;align-items:center;font-size:14px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input.vh:focus-visible+*,.btnlike:has(+input.vh:focus-visible){outline:3px solid var(--hi);outline-offset:1px}
+.stage{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.stage.go{background:var(--hi);color:var(--hi-ink);border-color:var(--hi)}.stage.res{color:var(--quiet)}
+.tog{border-radius:999px;font-size:13px;min-height:36px;white-space:nowrap}.tog.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul.plain{list-style:none;margin:8px 0 0;padding:0}
+ul.plain li{padding:10px 2px;border-top:1px solid var(--line);font-size:14.5px}
+ul.plain li .note{display:block;margin-top:2px}
+ul.ideas li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.grow{flex:1 1 320px}
+ul.ideas .grow .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+h3.sub{font-size:14px;margin:14px 0 0}
+dl.f.wide{grid-template-columns:150px minmax(0,1fr);column-gap:16px}
+@media(max-width:600px){dl.f.wide{grid-template-columns:minmax(0,1fr)}}
+dl.clamp dd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.stagebar{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stagebar li{padding:10px 12px;font-size:14px;font-weight:600;color:var(--quiet);border-right:1px solid var(--line);text-align:center}.stagebar li:last-child{border-right:0}
+.stagebar li.done{color:var(--ink)}.stagebar li.now{background:var(--hi);color:var(--hi-ink)}
+@media(max-width:600px){.stagebar li{font-size:12px;padding:8px 4px}}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.decide button{text-align:left;min-height:56px}.decide .note{display:block}
+.panel.strong{border:2px solid var(--ink)}
+.wait{padding:8px 0;border-top:1px solid var(--line)}.wait:first-of-type{border-top:0}
+.logrow{padding:12px 0;border-top:1px solid var(--line)}
+details.rev{border-top:1px solid var(--line);padding:8px 0}details.rev summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.balance{display:grid;gap:8px;margin-top:12px}
+.br{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:14px}
+.br .ax{text-align:center;font-weight:600}
+.balance .cell{width:100%;min-height:56px;font-size:20px;font-weight:600;line-height:1.1;display:block}
+.balance .cell small{display:block;font-size:11.5px;font-weight:500;color:var(--quiet)}
+.balance .cell.gap{border:2px dashed var(--warn);color:var(--warn);background:var(--hi-soft)}
+.balance .cell.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+ul.cover li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center}
+ul.cover li .note{margin:0}
+.meter{display:block;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:3px;overflow:hidden}.meter span{display:block;height:100%;background:var(--ink)}
+@media(max-width:600px){ul.cover li{grid-template-columns:minmax(0,1fr)}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
+
+/* Shared with Cistin (inline there too) */
+h2.sec{font-size:22px;margin:26px 0 10px;line-height:1.15}
+.bar{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+dl.f{margin:8px 0 0;display:grid;gap:10px}dl.f dt{font-size:13px;color:var(--quiet)}dl.f dd{margin:0;font-size:15px;white-space:pre-wrap}
+.matrix .cell button{min-height:28px;padding:2px 8px;font-size:12px;margin-top:6px;background:transparent;color:inherit;border-color:currentColor}
+.checks{list-style:none;padding:0;margin:8px 0;font-size:14px}.checks li{display:flex;gap:8px;align-items:center;padding:2px 0}
+dialog form{padding:18px 20px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:20px}
+.note{font-size:13px;color:var(--quiet);margin:0}
+footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+
+/* Additions from Plean (see DESIGN.md) */
+.prose{white-space:pre-wrap;margin:8px 0 0;font-size:15px;max-width:75ch}
+.todo{color:var(--warn);font-weight:600}
+.g-head .g-track span.now{color:var(--ink);font-weight:700}
+.sheet{max-width:860px}
+.sheet h3{font-size:16px;margin:16px 0 4px}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{font-size:11pt;background:#fff;color:#000}
+  header .tabs,header .lede,.backlab,footer,.noprint,button,.sugg{display:none!important}
+  header{padding:0 0 8px}main{padding:8px 0}
+  .panel,.layout{border:0;padding:0;display:block}
+  .layout>.col+.col{display:none}
+  .stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;padding:4px 6px}.stack td::before{content:none}
+  a{text-decoration:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<a href="../" id="home" class="backlab" hidden>← Córas</a>
+<div class="titlerow"><h1 lang="ga">Plean</h1><span class="status alpha">Alpha</span><span class="notice">Personal prototype, not an official position</span></div>
+<p class="lede"><span lang="ga">Plean</span> (Irish for plan) takes a project from evidence to delivery under governance. Gather evidence from any source, draft the business case, plan the work, and report to each group from one record. It follows Tailte Éireann’s own stages; anything added from PRINCE2 or Agile is marked.</p>
+<nav class="tabs" aria-label="Plean" id="tabs"></nav>
+</header>
+<main id="main" aria-live="polite"></main>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<footer><span lang="ga">Plean</span> · Alpha 1 · <span id="save">Not saved yet</span> · <button type="button" id="exp">Copy all data as JSON</button> <span id="expmsg" class="weak"></span></footer>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const dateOf=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const addDays=(s,n)=>{const d=dateOf(s)||new Date();d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>{const d=dateOf(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():''};
+const fmtShort=s=>{const d=dateOf(s);return d?d.getDate()+' '+MON[d.getMonth()]:''};
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const weekOf=(p,s)=>{const a=dateOf(p.start),b=dateOf(s);return a&&b?Math.floor((b-a)/864e5/7)+1:1};
+const nowWeek=p=>weekOf(p,today());
+const weekDate=(p,w)=>addDays(p.start,(w-1)*7);
+const num=x=>{const n=Number(String(x??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const eur=n=>'€'+Math.round(num(n)).toLocaleString('en-IE');
+const clampN=(x,a,b,d)=>{const n=Math.round(Number(x));return isFinite(n)?Math.min(b,Math.max(a,n)):d};
+const arr=x=>Array.isArray(x)?x:[];
+const str=x=>x==null?'':typeof x==='string'?x:Array.isArray(x)?x.map(str).join('; '):typeof x==='object'?Object.values(x).map(str).join('; '):String(x);
+const nextId=(list,p,w)=>p+String(Math.max(0,...list.map(x=>+String(x.id).split('-').pop()||0))+1).padStart(w,'0');
+
+// ── Method: Tailte Éireann's own stages and template; additions are marked ──
+const FROM={prince:'From PRINCE2',agile:'From Agile'};
+const from=k=>`<span class="badge res" title="Not part of Tailte Éireann’s own method: an addition for this prototype">${FROM[k]}</span>`;
+const STAGES=['Evidence','Business case','Initiation','Delivery','Closure'];
+const BODIES=['Project Team','Project Steering Group','Programme Board','Management Board'];
+const BODYROLE={
+ 'Management Board':'Sets organisational priorities and receives escalations the Programme Board cannot resolve.',
+ 'Programme Board':'Approves business cases and stage gates, and sets priorities across projects.',
+ 'Project Steering Group':'Oversees the project month to month, resolves escalated issues and approves changes within tolerance.',
+ 'Project Team':'Delivers the work, updates progress and raises risks and issues.'};
+const GATES=[
+ {stage:'Evidence',name:'Gate 0: start a business case',body:'Project Steering Group'},
+ {stage:'Business case',name:'Gate 1: approve the business case',body:'Programme Board'},
+ {stage:'Initiation',name:'Gate 2: approve the PID and baseline plan',body:'Programme Board'},
+ {stage:'Delivery',name:'Gate 3: accept the deliverables and close',body:'Programme Board'}];
+const OUTCOMES=[{v:'Approved',d:'Move to the next stage'},{v:'Approved with conditions',d:'Move on, and record the conditions'},{v:'Not yet',d:'Stay in this stage and rework'},{v:'Stopped',d:'Close the project now'}];
+
+const BC=[
+ {k:'exec',n:3,t:'Executive Summary',g:'One or two paragraphs a senior reader can act on alone: what the project is, why it is needed, what it costs and what it delivers. Write it last.'},
+ {k:'background',n:4,t:'Background and Context',g:'The current situation, what has changed, and any reports, reviews or strategies behind the need to act.'},
+ {k:'needs',n:5,t:'Business Needs and Drivers',g:'The problems to solve and the drivers (operational, regulatory, strategic, customer). Use evidence: volumes, failure rates, complaints. Separate must-haves from nice-to-haves.'},
+ {k:'policy',n:6,t:'Alignment with Government Policies',g:'Which Government policies or frameworks this advances, and how.'},
+ {k:'strategy',n:7,t:'Alignment with Tailte Éireann Strategy',g:'Which goals or priorities of the Statement of Strategy this advances, and how.'},
+ {k:'options',n:8,t:'Evaluation of Alternative Options',g:'Options considered, including do nothing: description, pros and cons, cost or effort, and why the recommended option wins.'},
+ {k:'scope',n:9,t:'Project Scope, Structure and Timeline',g:'Fill each part below. Timelines are confirmed at the Project Initiation / Detailed Planning Phase.'},
+ {k:'costs',n:10,t:'Cost Projections',g:'Separate one-off from recurring costs, say whether VAT is included, and flag tendering or backfill. Say how estimates were made.'},
+ {k:'benefits',n:11,t:'Business Benefits',g:'Financial, operational, customer and strategic benefits, with measurable targets where possible. Short and long term.'},
+ {k:'risks',n:12,t:'Risks and Mitigation Measures',g:'Drawn from the RAID log, so the business case and the plan never disagree.'},
+ {k:'stakeholders',n:13,t:'Stakeholders and Consultation',g:'Internal and external stakeholders, their interest, and whether and when they were consulted.'},
+ {k:'governance',n:14,t:'Project Governance',g:'Methodology, governance structure, reporting lines, escalation and decision-making authority.'},
+ {k:'conclusions',n:15,t:'Conclusions and Recommendations',g:'Key findings, the recommended approach, and a clear recommendation with any conditions.'},
+ {k:'appendices',n:0,t:'Appendices',g:'Supporting material as needed: cost detail, data, consultation feedback, references.'}];
+const SCOPE=[
+ ['type','High Level Solution Scope: type','select',['Bespoke Development','Off the Shelf','Combination','Process Change','Other']],
+ ['solution','High Level Solution Scope','area'],['out','Out of Scope','area'],['deliverables','High-Level Deliverables','area',null,'One per line. These seed the work breakdown.'],
+ ['dependencies','Critical Dependencies','area'],['constraints','Known Constraints and Challenges','area'],['assumptions','Known Assumptions','area'],
+ ['start','Expected Start Date','text'],['end','Projected End Date','text']];
+const SCOPENOTE={assumptions:'Further details of Constraints, Challenges and Assumptions will be outlined at the Project Initiation / Detailed Planning Phase.',start:'Project timelines will be determined at the Project Initiation / Detailed Planning Phase.',end:'Project timelines will be determined at the Project Initiation / Detailed Planning Phase.'};
+const COSTCATS=['Set-up / Capital costs','Ongoing maintenance costs','Procurement / Tendering costs','Staff backfill costs'];
+const SSTAT=['Empty','Draft','Ready'];
+const KINDS=['Experiment result','Discovery research','Document','Notes','Chat','Data','Link','Challenge framing'];
+const TRUST=['Confirmed','To confirm','Inferred'];
+const RTYPES=['Risk','Assumption','Issue','Dependency'];
+const LMH=['Low','Medium','High'];
+const RAGS=['Green','Amber','Red'];
+const ragCls=r=>r==='Green'?'good':r==='Amber'?'mid':r==='Red'?'low':'';
+const ragDot=r=>r?`<span class="dot ${ragCls(r)}" aria-hidden="true"></span> ${esc(r)}`:'<span class="weak">Not set</span>';
+const flagOf=t=>t==='To confirm'?'<span class="flag">To confirm</span>':t==='Inferred'?'<span class="flag inf">Inferred</span>':'';
+const score=r=>(LMH.indexOf(r.l)+1)*(LMH.indexOf(r.i)+1);
+
+// ── Worked example: a fictional project ──────────────────────────────────
+function demo(){
+  const s=addDays(monday(),-63),w=n=>addDays(s,(n-1)*7);
+  const ev=[
+   {id:'E-01',kind:'Experiment result',title:'T-01 Walk ten recent executors through a paper prototype of the guide',source:'Cistin test T-01 (hypothesis H-89)',date:w(-10),trust:'Confirmed',sections:['exec','needs','options','benefits'],
+    summary:'7 of 10 recent executors said they would do every step themselves with the joined-up guide. All 10 could name the next form at each stage. Decision in Cistin: Scale.',
+    text:'Method: 10 people who administered an estate in the last two years talked through their own case using a paper prototype.\nResult: 7 of 10 would do every step themselves; 3 wanted a solicitor for a contested will or a farm.\nLearned: people get stuck at the hand-off between Revenue and Tailte, not inside either body.\nDecision: Scale. Make the case for a live guide.'},
+   {id:'E-02',kind:'Discovery research',title:'Interview synthesis: twelve executors and two solicitors',source:'Discovery interviews (fictional)',date:w(-14),trust:'Confirmed',sections:['background','needs','stakeholders'],
+    summary:'Executors do not know Tailte is involved until a solicitor or bank tells them. Guidance is organised by body and by form, so people stall between bodies.',text:''},
+   {id:'E-03',kind:'Data',title:'Contact centre call sample, four weeks',source:'Contact centre sample (fictional)',date:w(-12),trust:'To confirm',sections:['needs','benefits'],
+    summary:'About 1 in 6 calls in the sample were about registering property after a death. The top three questions repeat. Volumes need checking against the full year.',text:''},
+   {id:'E-04',kind:'Chat',title:'Teams thread with the Probate Office liaison',source:'Teams chat, pasted (fictional)',date:w(-9),trust:'Inferred',sections:['scope','stakeholders'],
+    summary:'The liaison is supportive of linking to their guidance, but any shared content needs their sign-off. Timing of their own site changes is unclear.',text:'“Happy to link both ways. We would need to sign off anything that describes our process.”'},
+   {id:'E-05',kind:'Document',title:'Statement of Strategy extract',source:'Strategy document (fictional extract)',date:w(-15),trust:'To confirm',sections:['strategy','policy'],
+    summary:'Customer goals: simpler services and digital by default. Check wording against the current Statement of Strategy.',text:''},
+   {id:'E-06',kind:'Notes',title:'Sponsor’s brief',source:'Meeting notes (fictional)',date:w(-11),trust:'Confirmed',sections:['background','scope','governance'],
+    summary:'Sponsor wants a live guide within six months, built with existing web tools, with no change to legislation or forms in this phase.',text:''}];
+  const bc={
+   exec:{status:'Draft',ev:['E-01'],text:'This business case seeks approval for a joined-up online guide that takes executors through registering property after a death, across Tailte Éireann, Revenue and the Probate Office. A Cistin pilot found 7 of 10 executors would complete every step themselves with the guide. The project costs an estimated €86,000 excluding VAT over six months and aims to cut related contact centre calls and unregistered transmissions.'},
+   background:{status:'Ready',ev:['E-02','E-06'],text:'Registering property after a death crosses several bodies. Each publishes its own guidance, organised by body and by form. Nobody owns the whole journey, so many executors pay a solicitor for routine steps or stall part-way, and transmissions can stay unregistered for years.'},
+   needs:{status:'Ready',ev:['E-01','E-02','E-03'],text:'Must have:\n- One plain-English route through the steps, across bodies\n- Correct hand-offs to Revenue and the Probate Office\n\nNice to have:\n- A checklist people can save\n- Welsh-style “tell us once” links in a later phase\n\nEvidence: about 1 in 6 calls in a four-week sample were about this journey (to confirm against a full year).'},
+   policy:{status:'Draft',ev:['E-05'],text:'Supports the Digital Ireland Framework aim of simpler, joined-up public services. [Policy references to be checked.]'},
+   strategy:{status:'Draft',ev:['E-05'],text:'Advances the customer goals of the Statement of Strategy: simpler services and digital by default.'},
+   options:{status:'Ready',ev:['E-01'],text:'1. Do nothing: guidance stays split by body. No cost, no change in calls.\n2. Update Tailte guidance only: low cost, but the hand-offs that cause most problems stay broken.\n3. Joined-up guide with partner bodies (recommended): tested in the pilot; needs partner sign-off.\n4. Full transactional service: highest benefit, but needs legislation and 2 to 3 years.'},
+   scope:{status:'Ready',ev:['E-06'],sub:{type:'Combination',solution:'A guided web journey on the existing website, with content agreed with Revenue and the Probate Office, and a saved checklist.',out:'Changes to legislation or forms\nOnline payment or submission\nContested wills and farm transfers',deliverables:'Joined-up guide content\nGuided web journey\nUser-tested checklist\nContact centre script and training\nHandover to the business owner',dependencies:'Probate Office sign-off on content\nWeb team capacity in weeks 8 to 16',constraints:'Existing web platform only\nNo personal data in the journey',assumptions:'Partner bodies agree to link both ways\nContent designer seconded for six months',start:'Subject to approval, '+fmt(w(1)),end:fmt(w(24))}},
+   costs:{status:'Ready',ev:[],text:'Estimates are based on day rates for a content designer and a developer, and the pilot effort. Costs exclude VAT.'},
+   benefits:{status:'Draft',ev:['E-01','E-03'],text:'Operational: fewer calls about this journey (target: 25% fewer within a year, to be baselined).\nCustomer: 7 of 10 executors in the pilot could do every step themselves.\nStrategic: a model for other life-event journeys.'},
+   risks:{status:'Ready',ev:[],text:''},
+   stakeholders:{status:'Ready',ev:['E-02','E-04'],text:''},
+   governance:{status:'Ready',ev:['E-06'],text:'The project follows Tailte Éireann’s project management methodology, with tolerances and highlight reports added from PRINCE2 and a weekly team checkpoint from Agile.\nThe Project Steering Group oversees the project monthly and reports to the Programme Board, which approves stage gates. Issues beyond Programme Board authority go to the Management Board.'},
+   conclusions:{status:'Empty',ev:[],text:''},
+   appendices:{status:'Empty',ev:[],text:''}};
+  const wps=[{id:'WP-1',name:'Initiation',owner:'Project manager',deliverable:'Approved PID and baseline plan'},{id:'WP-2',name:'Content design',owner:'Content designer',deliverable:'Joined-up guide content'},{id:'WP-3',name:'Build',owner:'Web team',deliverable:'Guided web journey'},{id:'WP-4',name:'Test with users',owner:'User researcher',deliverable:'User-tested checklist'},{id:'WP-5',name:'Launch and handover',owner:'Project manager',deliverable:'Handover to the business owner'}];
+  const T=(id,wp,name,owner,start,weeks,o={})=>({id,wp,name,owner,start,weeks,milestone:false,gate:false,done:false,...o});
+  const tasks=[
+   T('T-01','WP-1','Write the PID','Project manager',1,2,{done:true}),T('T-02','WP-1','Baseline the plan and RAID log','Project manager',2,1,{done:true}),T('T-03','WP-1','Gate 2: PID approved','Programme Board',3,1,{milestone:true,gate:true,done:true}),
+   T('T-04','WP-2','Map the journey across bodies','Content designer',3,3,{done:true}),T('T-05','WP-2','Draft guide content','Content designer',5,4),T('T-06','WP-2','Probate Office sign-off','Probate Office liaison',9,2),
+   T('T-07','WP-3','Build the guided journey','Web team',8,6),T('T-08','WP-3','Accessibility audit','Web team',14,2),
+   T('T-09','WP-4','Round 1 testing with executors','User researcher',11,2),T('T-10','WP-4','Round 2 testing','User researcher',15,2),T('T-11','WP-4','Testing complete','User researcher',17,1,{milestone:true}),
+   T('T-12','WP-5','Contact centre script and training','Contact centre lead',18,3),T('T-13','WP-5','Go live','Project manager',21,1,{milestone:true}),T('T-14','WP-5','Gate 3: deliverables accepted','Programme Board',24,1,{milestone:true,gate:true})];
+  const raid=[
+   {id:'R-01',type:'Risk',text:'Probate Office sign-off takes longer than two weeks',l:'High',i:'High',owner:'Project manager',mitigation:'Agree a review slot now; share drafts early',status:'Open',level:'Project Steering Group'},
+   {id:'R-02',type:'Risk',text:'Web team pulled onto other priorities in weeks 8 to 16',l:'Medium',i:'High',owner:'Sponsor',mitigation:'Programme Board to confirm capacity at Gate 2',status:'Open',level:'Programme Board'},
+   {id:'R-03',type:'Risk',text:'Call volumes in the sample are not typical of the year',l:'Medium',i:'Medium',owner:'Contact centre lead',mitigation:'Pull a full year of call codes before launch',status:'Open',level:'Project Team'},
+   {id:'R-04',type:'Risk',text:'Guide is read as legal advice',l:'Low',i:'High',owner:'Content designer',mitigation:'Clear “not legal advice” wording; legal review',status:'Open',level:'Project Team'},
+   {id:'A-01',type:'Assumption',text:'Content designer seconded for six months',l:'Medium',i:'High',owner:'Sponsor',mitigation:'Backfill costed in the business case',status:'Open',level:'Project Steering Group'},
+   {id:'I-01',type:'Issue',text:'Draft content is two weeks behind plan',l:'High',i:'Medium',owner:'Content designer',mitigation:'Cut the checklist to essentials for round 1 testing',status:'Open',level:'Project Steering Group'},
+   {id:'D-01',type:'Dependency',text:'Revenue page changes due in the same quarter',l:'Medium',i:'Medium',owner:'Project manager',mitigation:'Monthly check-in with Revenue web team',status:'Open',level:'Project Team'}];
+  for(const e of ev)for(const k of e.sections)if(bc[k]&&!bc[k].ev.includes(e.id))bc[k].ev.push(e.id);
+  return {id:'demo',example:true,name:'Joined-up guide for executors',summary:'Take a tested Cistin pilot to a live, joined-up guide that helps executors register property after a death.',
+   stage:'Delivery',start:s,budget:86000,spend:31500,
+   evidence:ev,bc,costs:[{cat:COSTCATS[0],detail:'Content design and build, 6 months',amount:52000,vat:'excl'},{cat:COSTCATS[1],detail:'Content upkeep, per year',amount:9000,vat:'excl'},{cat:COSTCATS[2],detail:'Not needed: existing framework',amount:0,vat:'excl'},{cat:COSTCATS[3],detail:'Backfill for seconded content designer',amount:25000,vat:'excl'}],
+   stakeholders:[{name:'Executors and families',role:'Main users',consulted:'Yes',notes:'Pilot and 12 interviews'},{name:'Probate Office',role:'Partner; signs off its content',consulted:'Yes',notes:'Supportive; needs sign-off'},{name:'Revenue',role:'Partner; owns tax steps',consulted:'Not yet',notes:'Planned in week 4'},{name:'Contact centre',role:'Takes the calls today',consulted:'Yes',notes:'Supplied call sample'},{name:'Solicitors',role:'Act for many executors',consulted:'Yes',notes:'Two interviews'}],
+   pid:{objectives:'Launch a joined-up guide within six months, tested with executors, and cut related calls by 25% within a year.',approach:'Agile delivery in two-week iterations inside Tailte Éireann’s stage gates.',sponsor:'Director of Customer Services (fictional)',pm:'A. Byrne (fictional)',psg:'Sponsor (chair), Head of Digital, Contact centre lead, Probate Office liaison',team:'Project manager, content designer, user researcher, two web developers',tolTime:'2 weeks',tolCost:'10% (€8,600)',tolScope:'Checklist features may be cut; the core guide may not',iteration:'2 weeks',cadence:'Team checkpoint weekly; highlight report to the Project Steering Group monthly; gate packs to the Programme Board',quality:'Two rounds of user testing; accessibility audit; partner sign-off on content',comms:'Monthly note to contact centre staff; partner updates at each sign-off'},
+   wps,tasks,raid,
+   decisions:[{id:'G-01',date:w(-8),body:'Project Steering Group',gate:'Gate 0: start a business case',outcome:'Approved',text:'Pilot evidence strong enough to write a business case.'},
+     {id:'G-02',date:w(-2),body:'Programme Board',gate:'Gate 1: approve the business case',outcome:'Approved with conditions',text:'Confirm web team capacity before Gate 2.'},
+     {id:'G-03',date:w(3),body:'Programme Board',gate:'Gate 2: approve the PID and baseline plan',outcome:'Approved',text:'Baseline: 24 weeks, €86,000.'}],
+   reports:[{id:'HR-01',date:w(6),period:'Month 1',rag:{overall:'Amber',time:'Amber',cost:'Green',scope:'Green',risks:'Amber'},narrative:'PID approved. Journey mapped across bodies. Content drafting started a week late because the content designer started late.',next:'Finish draft content; book Probate Office review.',decisions:'Confirm the web team will be free from week 8.',spend:14000,snap:null}]};
+}
+const blank=(id,name)=>({id,name,summary:'',stage:'Evidence',start:monday(),budget:0,spend:0,evidence:[],bc:Object.fromEntries(BC.map(s=>[s.k,{status:'Empty',ev:[],text:'',...(s.k==='scope'?{sub:{}}:{})}])),
+  costs:COSTCATS.map(c=>({cat:c,detail:'',amount:0,vat:'excl'})),stakeholders:[],pid:{},wps:[],tasks:[],raid:[],decisions:[],reports:[]});
+
+// ── Saving: Claude storage when inside Claude, this browser otherwise ─────
+let P=[demo()],edits={},db=null,mode='none';
+const saveEl=document.getElementById('save');
+const setSave=t=>{saveEl.textContent=t};
+function apply(){P=[demo()];for(const [id,v] of Object.entries(edits)){const i=P.findIndex(x=>x.id===id);if(v&&v._del){if(i>=0)P.splice(i,1)}else if(v){if(i>=0)P[i]=v;else P.push(v)}}for(const p of P)fix(p)}
+function fix(p){const b=blank(p.id,p.name);for(const k of Object.keys(b))if(p[k]==null)p[k]=b[k];for(const s of BC)if(!p.bc[s.k])p.bc[s.k]=b.bc[s.k];if(!p.bc.scope.sub)p.bc.scope.sub={};for(const k of ['evidence','costs','stakeholders','wps','tasks','raid','decisions','reports'])p[k]=arr(p[k])}
+function loadLocal(){try{edits=JSON.parse(localStorage.getItem('plean:projects')||'{}');mode='local';setSave('Changes saved in this browser')}catch{mode='none';setSave('Changes are not saved')}}
+function persist(p,quiet){
+  edits[p.id]=p;apply();if(!quiet)render();
+  if(mode==='db'){setSave('Saving…');db.doc('projects/'+p.id).set({k:p.id,v:JSON.stringify(p)}).then(()=>setSave('Saved to Claude')).catch(()=>setSave('Could not save: try again'))}
+  else if(mode==='local'){try{localStorage.setItem('plean:projects',JSON.stringify(edits));setSave('Changes saved in this browser')}catch{setSave('Changes are not saved')}}
+}
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+let sample=null;
+if(IN_CLAUDE){
+  setSave('Connecting…');
+  const fall=()=>{loadLocal();apply();render()};
+  const timer=setTimeout(()=>{if(mode==='none')fall()},10000);
+  claude.use('db').then(d=>{
+    if(!d){clearTimeout(timer);fall();return}
+    d.collection('projects').get().then(snap=>{clearTimeout(timer);db=d;mode='db';edits={};
+      for(const doc of snap.docs){try{const x=doc.data();edits[x.k]=JSON.parse(x.v)}catch{}}
+      setSave('Saved to Claude');apply();render()}).catch(()=>{clearTimeout(timer);fall()});
+  }).catch(()=>{clearTimeout(timer);fall()});
+  claude.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
+}else{document.getElementById('home').hidden=false;loadLocal();apply()}
+
+// ── Claude helpers: ask Claude here, or copy the prompt for another assistant ──
+const CONTEXT='You are helping a project manager at Tailte Éireann, Ireland’s land registration, valuation and mapping authority, plan and govern a project. Tailte Éireann’s governance runs Project Team > Project Steering Group > Programme Board > Management Board. Use only the evidence given; mark anything you are unsure of “to confirm”. Plain English, Irish/UK spelling, no hype.';
+const H={},SUG={};
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{return false}}
+const pickJSON=t=>{const s=String(t||''),a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('no json');return JSON.parse(s.slice(a,b+1))};
+async function ask(key,prompt,show,accept){
+  const done=v=>{SUG[key]={v,show,accept};H[key]={};render()};
+  if(!sample){
+    const ok=await copyText(CONTEXT+'\n\n'+prompt+'\n\nReply with JSON only.');
+    H[key]={paste:true,done,msg:ok?'Claude isn’t available here, so the prompt was copied. Paste it into Claude, Copilot or another assistant, then paste its answer below.':'Claude isn’t available here and the prompt couldn’t be copied. Use this page inside Claude to get help.'};render();return;
+  }
+  H[key]={busy:true};render();
+  try{done(await sample.json(CONTEXT+'\n\n'+prompt+'\n\nReply with JSON only.'))}
+  catch(e){H[key]={msg:e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude isn’t allowed on this page.':'Claude couldn’t answer that. Try again.'};render()}
+}
+const helperBtn=(key,label,act,v='')=>`<button type="button" data-act="${act}" data-v="${esc(v)}" ${H[key]&&H[key].busy?'disabled':''}>✦ ${H[key]&&H[key].busy?'Thinking…':esc(label)}</button>`;
+function helperOut(key){
+  const h=H[key]||{},s=SUG[key];let o='';
+  if(h.busy)o+=`<p class="note" role="status">✦ Working on it. This can take a minute.</p>`;
+  if(h.msg)o+=`<p class="note" role="status">${esc(h.msg)}</p>`;
+  if(h.paste)o+=`<div class="sugg"><label for="pa-${esc(key)}">Paste the assistant’s answer</label><textarea id="pa-${esc(key)}" rows="4"></textarea><div class="row" style="margin-top:8px"><button type="button" class="on" data-act="paste-use" data-v="${esc(key)}">Use this answer</button><button type="button" data-act="sugg-drop" data-v="${esc(key)}">Cancel</button></div></div>`;
+  if(s)o+=`<div class="sugg"><p><span class="tag">Suggested</span> Nothing is saved until you accept it.</p>${s.show(s.v)}<div class="row" style="margin-top:8px"><button type="button" class="on" data-act="sugg-ok" data-v="${esc(key)}">Accept</button><button type="button" data-act="sugg-drop" data-v="${esc(key)}">Discard</button></div></div>`;
+  return o;
+}
+function evidenceText(p,keys){
+  let left=14000;
+  return p.evidence.filter(e=>!keys||e.sections.some(k=>keys.includes(k))||!e.sections.length).map(e=>{const body=[e.summary&&'Summary: '+e.summary,e.text&&'Detail: '+e.text.slice(0,Math.max(0,Math.min(3000,left)))].filter(Boolean).join('\n');left-=Math.min(3000,(e.text||'').length);return `- ${e.id} ${e.title} (${e.kind}; ${e.trust}; source: ${e.source||'not given'})\n  ${body.replace(/\n/g,'\n  ')}`}).join('\n')||'- none yet';
+}
+const bcText=(p,skip)=>BC.filter(s=>s.k!==skip&&s.k!=='scope').map(s=>{const t=p.bc[s.k].text;return t?`${s.n?s.n+'. ':''}${s.t}: ${t.slice(0,600)}`:''}).filter(Boolean).join('\n')||'none yet';
+const scopeText=p=>{const x=p.bc.scope.sub||{};return SCOPE.map(([k,l])=>x[k]?`${l}: ${x[k]}`:'').filter(Boolean).join('\n')||'not written'};
+
+// ── Routing: plain #name hashes ──────────────────────────────────────────
+const VIEWS=[['overview','Overview'],['evidence','Evidence'],['case','Business case'],['pid','PID'],['plan','Plan'],['raid','RAID log'],['reports','Reports']];
+let route={view:'projects'},UI={planMode:'Timeline',raidType:'All',evKind:'All',open:null};
+function parse(){
+  const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^p-([A-Za-z0-9]+?)(?:-(overview|evidence|case|pid|plan|raid|reports))?$/);
+  route=m&&proj(m[1])?{view:m[2]||'overview',pid:m[1]}:{view:'projects'};
+}
+const proj=id=>P.find(p=>p.id===id);
+function go(hash){if(location.hash.slice(1)===hash){parse();render()}else location.hash=hash}
+addEventListener('hashchange',()=>{parse();render()});
+const main=document.getElementById('main'),tabsEl=document.getElementById('tabs');
+function tabs(){
+  const p=proj(route.pid);
+  if(!p){tabsEl.innerHTML=`<a href="#projects" aria-current="page">Projects <small>${P.length}</small></a>`;return}
+  const c={evidence:p.evidence.length,case:BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length+'/13',plan:p.tasks.length,raid:p.raid.filter(r=>r.status!=='Closed').length,reports:p.reports.length};
+  tabsEl.innerHTML=`<a href="#projects">All projects</a>`+VIEWS.map(([k,l])=>`<a href="#p-${esc(p.id)}-${k}"${route.view===k?' aria-current="page"':''}>${l}${c[k]!=null?` <small>${esc(c[k])}</small>`:''}</a>`).join('');
+}
+const crumbs=(p,l)=>`<p class="crumbs"><a href="#projects">Projects</a> › ${l?`<a href="#p-${esc(p.id)}">${esc(p.name)}</a> › ${esc(l)}`:esc(p.name)}</p>`;
+const exampleBanner=p=>p.example?`<div class="banner noprint"><span>Fictional example project. Names, figures and evidence are made up to show how Plean works.</span></div>`:'';
+
+// ── Views ────────────────────────────────────────────────────────────────
+function vProjects(){
+  return `<div class="head"><div><h2 class="title">Projects</h2><p class="q">Each project gathers its evidence, builds the business case and PID, plans the work, and reports to its governance groups from one record.</p></div><div class="row"><button type="button" class="on" data-act="proj-new">New project</button></div></div>
+<ol class="steps" aria-label="How a project moves through Plean">${STAGES.map((s,i)=>`<li><b>${i+1}. ${s}</b>${['Gather evidence from any source','Write the business case','PID, work breakdown, plan, RAID','Deliver and report','Accept, hand over, close'][i]}</li>`).join('')}</ol>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${P.map(p=>{const r=p.reports.at(-1);return `<a class="card" href="#p-${esc(p.id)}" style="text-decoration:none;color:inherit;display:block"><p class="domain">${esc(p.stage)}${p.example?' · Example':''}</p><h3>${esc(p.name)}</h3><p class="meta">${r?ragDot(r.rag.overall)+' · last report '+esc(fmtShort(r.date)):'No report yet'}</p><div class="pipe"><div><b>${p.evidence.length}</b><span>Evidence</span></div><div><b>${BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length}</b><span>Sections ready</span></div><div><b>${p.tasks.filter(t=>t.done).length}/${p.tasks.length}</b><span>Tasks</span></div><div><b>${p.raid.filter(x=>x.status!=='Closed').length}</b><span>Open RAID</span></div></div></a>`}).join('')}</div>`;
+}
+function gateChecks(p){
+  const bcReady=BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length;
+  return {Evidence:[[p.evidence.length>0,'At least one piece of evidence'],[p.evidence.some(e=>e.kind==='Experiment result'||e.kind==='Discovery research'),'Research or a test result in the evidence'],[!!p.summary,'A one-line purpose for the project']],
+   'Business case':[[bcReady===13,`All 13 sections ready (${bcReady} of 13)`],[p.costs.some(c=>num(c.amount)>0),'Costs estimated'],[p.raid.some(r=>r.type==='Risk'),'Risks recorded'],[p.stakeholders.length>0,'Stakeholders listed']],
+   Initiation:[[!!(p.pid.sponsor&&p.pid.pm),'Sponsor and project manager named'],[!!p.pid.tolTime,'Tolerances agreed'],[p.wps.length>0&&p.tasks.length>0,'Work breakdown and plan in place'],[p.tasks.some(t=>t.gate),'Gate 3 milestone on the plan']],
+   Delivery:[[p.tasks.length>0&&p.tasks.every(t=>t.done||t.gate),'All tasks done'],[!p.raid.some(r=>r.type==='Issue'&&r.status!=='Closed'),'No open issues'],[p.reports.length>0,'Latest highlight report filed']],Closure:[]}[p.stage]||[];
+}
+function decisionsNeeded(p){return p.raid.filter(r=>r.status!=='Closed'&&r.level!=='Project Team')}
+function vOverview(p){
+  const g=GATES.find(x=>x.stage===p.stage),checks=gateChecks(p),cw=nowWeek(p),open=p.raid.filter(r=>r.status!=='Closed'),r=p.reports.at(-1);
+  const late=p.tasks.filter(t=>!t.done&&t.start+t.weeks-1<cw);
+  return exampleBanner(p)+crumbs(p)+`<div class="head"><div><h2 class="title">${esc(p.name)}</h2><p class="q">${p.summary?esc(p.summary):'<span class="todo">Add a one-line purpose</span>'} <button type="button" class="linkish small" data-act="proj-edit">Edit</button></p></div>
+<div class="nums"><div><b>${p.evidence.length}</b><span>Evidence</span></div><div><b>${BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length}/13</b><span>Sections ready</span></div><div><b>${p.tasks.filter(t=>t.done).length}/${p.tasks.length}</b><span>Tasks done</span></div><div><b>${late.length}</b><span>Overdue</span></div><div><b>${open.length}</b><span>Open RAID</span></div></div></div>
+<ol class="stagebar" aria-label="Stage">${STAGES.map(s=>`<li class="${s===p.stage?'now':STAGES.indexOf(s)<STAGES.indexOf(p.stage)?'done':''}"${s===p.stage?' aria-current="step"':''}>${s}</li>`).join('')}</ol>
+<div class="layout"><div class="col">
+${g?`<section class="panel strong" aria-labelledby="gate"><h2 id="gate">${esc(g.name)}</h2><p class="note">Decided by the ${esc(g.body)} <span class="flag">To confirm</span></p><ul class="checks">${checks.map(([ok,l])=>`<li><span aria-hidden="true">${ok?'✓':'○'}</span><span class="vh">${ok?'Done: ':'Not yet: '}</span>${esc(l)}</li>`).join('')}</ul>
+<p class="note">Record the decision when the ${esc(g.body)} has met.</p><div class="decide" role="group" aria-label="Gate decision">${OUTCOMES.map(o=>`<button type="button" data-act="gate" data-v="${esc(o.v)}"><b>${esc(o.v)}</b><span class="note">${esc(o.d)}</span></button>`).join('')}</div></section>`:`<section class="panel"><h2>Closed</h2><p class="note">This project has passed its last gate. Lessons learned and a closure report arrive in a later alpha.</p></section>`}
+<section class="panel" aria-labelledby="dl"><h2 id="dl">Decision log <small class="weak">${p.decisions.length}</small></h2>${p.decisions.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Gate</th><th>Decided by</th><th>Outcome</th><th>Notes</th></tr></thead><tbody>${p.decisions.slice().reverse().map(d=>`<tr><td>${esc(fmt(d.date))}</td><td>${esc(d.gate)}</td><td>${esc(d.body)}</td><td><b>${esc(d.outcome)}</b></td><td>${esc(d.text)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No gate decisions yet.</p>'}</section>
+</div><div class="col">
+<section class="coach" aria-labelledby="gov"><h2 id="gov">Governance</h2><p class="note">Issues escalate up this line when they go beyond a group’s tolerance ${from('prince')}.</p><ul class="plain">${BODIES.slice().reverse().map(b=>`<li><b>${esc(b)}</b><span class="note">${esc(BODYROLE[b])}${b==='Project Steering Group'&&p.pid.psg?' Members: '+esc(p.pid.psg)+'.':''}${b==='Project Team'&&p.pid.team?' Members: '+esc(p.pid.team)+'.':''}</span>${decisionsNeeded(p).filter(x=>x.level===b).length?`<span class="note"><span class="tag">${decisionsNeeded(p).filter(x=>x.level===b).length} escalated</span></span>`:''}</li>`).join('')}</ul></section>
+<section class="panel"><h2>Latest report</h2>${r?`<p>${ragDot(r.rag.overall)} · ${esc(r.period)} · ${esc(fmt(r.date))}</p><p class="note">${esc(r.narrative.slice(0,220))}${r.narrative.length>220?'…':''}</p>`:'<p class="note">No highlight report yet.</p>'}<p style="margin-top:8px"><a href="#p-${esc(p.id)}-reports">Go to reports</a></p></section>
+<section class="panel"><h2>Method</h2><p class="note">Plean follows Tailte Éireann’s own stages and business case template. Parts marked ${from('prince')} or ${from('agile')} are additions, not part of the Tailte Éireann method.</p></section>
+</div></div>`;
+}
+
+function vEvidence(p){
+  const list=p.evidence.filter(e=>UI.evKind==='All'||e.kind===UI.evKind);
+  return exampleBanner(p)+crumbs(p,'Evidence')+`<div class="head"><div><h2 class="title">Evidence</h2><p class="q">Anything that supports the case: files, notes, chat, research, data, links or Cistin results. Each item keeps its source and a trust mark, and shows where it is used.</p></div></div>
+<section class="panel noprint" aria-labelledby="add" style="margin-bottom:18px"><h2 id="add">Add evidence</h2><div class="row" style="margin-top:8px">
+<label class="btnlike" for="up">Upload a file</label><input class="vh" type="file" id="up" data-act="upload">
+<button type="button" data-act="ev-add" data-v="Notes">Paste text or notes</button><button type="button" data-act="ev-add" data-v="Chat">Paste a chat</button><button type="button" data-act="ev-add" data-v="Link">Add a link</button>
+<label class="btnlike" for="upc">Import from Cistin</label><input class="vh" type="file" id="upc" accept=".json,application/json" data-act="cistin-file"><button type="button" data-act="cistin-paste">Paste Cistin JSON</button></div>
+<p class="note" style="margin-top:8px">Plean reads text, Markdown, CSV, JSON and HTML files in the browser. For PDFs, Word files and slides, add a summary and paste the key passages. Files themselves are not stored.</p>${helperOut('cistin')}</section>
+<div class="chips" role="group" aria-label="Show" style="margin-bottom:12px">${['All',...KINDS].map(k=>{const n=k==='All'?p.evidence.length:p.evidence.filter(e=>e.kind===k).length;return n||k==='All'?`<button type="button" class="${UI.evKind===k?'on':''}" aria-pressed="${UI.evKind===k}" data-act="ev-kind" data-v="${esc(k)}">${esc(k)}<small>${n}</small></button>`:''}).join('')}</div>
+${list.map(e=>{const sel=UI.open===e.id;return `<div class="item${sel?' sel':''}" id="i-${esc(e.id)}"><div class="top" data-act="toggle" data-v="${esc(e.id)}" role="button" tabindex="0" aria-expanded="${sel}"><span class="id">${esc(e.id)}</span><div><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.kind)}</span>${e.date?`<span>· ${esc(fmt(e.date))}</span>`:''}${flagOf(e.trust)}${e.sections.length?`<span>· Used in ${e.sections.map(k=>{const s=BC.find(x=>x.k===k)||{t:k};return esc(s.n?s.n+'. '+s.t:s.t)}).join(', ')}</span>`:'<span>· Not used yet</span>'}</div></div></div>
+${sel?`<div class="body">${e.summary?`<p class="prose">${esc(e.summary)}</p>`:'<p class="todo">No summary yet</p>'}${e.text?`<details class="rev"><summary>Key passages</summary><p class="prose">${esc(e.text)}</p></details>`:''}<p class="note">Source: ${safeUrl(e.source)?`<a href="${esc(safeUrl(e.source))}" target="_blank" rel="noopener">${esc(e.source)}</a>`:esc(e.source||'not given')}</p>
+<div class="row" style="margin-top:8px"><button type="button" data-act="ev-edit" data-v="${esc(e.id)}">Edit</button>${helperBtn('ev-'+e.id,'Summarise and sort','ev-sort',e.id)}</div>${helperOut('ev-'+e.id)}</div>`:''}</div>`}).join('')||'<p class="note">No evidence yet. Add a file, some notes, a chat or a Cistin export above.</p>'}`;
+}
+const safeUrl=u=>/^https:\/\/[^\s]+$/.test(String(u||'').trim())?String(u).trim():'';
+
+function secStatus(st){return st==='Ready'?'<span class="stage go">Ready</span>':st==='Draft'?'<span class="stage">Draft</span>':'<span class="stage res">Empty</span>'}
+const TBC='<p class="todo">[TO BE COMPLETED]</p>';
+function costTable(p,ro){const tot=p.costs.reduce((a,c)=>a+num(c.amount),0);return `<div class="scroll"><table class="stack"><thead><tr><th>Cost category</th><th>Detail</th><th>Amount (€)</th><th>VAT incl/excl</th></tr></thead><tbody>${p.costs.map(c=>`<tr><td>${esc(c.cat)}</td><td>${esc(c.detail)||'<span class="todo">[TO BE COMPLETED]</span>'}</td><td>${esc(eur(c.amount))}</td><td>${esc(c.vat)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${esc(eur(tot))}</b></td><td></td></tr></tbody></table></div>`}
+function riskTable(p){const rs=p.raid.filter(r=>r.type==='Risk').sort((a,b)=>score(b)-score(a));return rs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Risk</th><th>Likelihood (H/M/L)</th><th>Impact (H/M/L)</th><th>Mitigation Measure</th><th>Owner</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.text)}</td><td>${esc(r.l[0])}</td><td>${esc(r.i[0])}</td><td>${esc(r.mitigation)}</td><td>${esc(r.owner)}</td></tr>`).join('')}</tbody></table></div>`:TBC}
+function stakeTable(p){return p.stakeholders.length?`<div class="scroll"><table class="stack"><thead><tr><th>Stakeholder</th><th>Role / Interest</th><th>Consulted?</th><th>Notes</th><th class="noprint"></th></tr></thead><tbody>${p.stakeholders.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${esc(s.consulted)}</td><td>${esc(s.notes)}</td><td class="noprint"><button type="button" class="small" data-act="st-edit" data-v="${i}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:TBC}
+function vCase(p){
+  const ready=BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length;
+  return exampleBanner(p)+crumbs(p,'Business case')+`<div class="head sheet"><div><h2 class="title">Business case</h2><p class="q">Tailte Éireann innovation project business case, sections 3 to 15, drafted from the evidence. Gaps show as [TO BE COMPLETED].</p></div><div class="nums"><div><b>${ready}/13</b><span>Sections ready</span></div></div></div>
+<div class="row noprint" style="margin-bottom:16px"><button type="button" data-act="case-copy">Copy as text</button><button type="button" data-act="print">Print</button><span id="cmsg" class="weak" role="status"></span></div>
+<div class="sheet">${BC.map(s=>{const b=p.bc[s.k],key='bc-'+s.k;let body='';
+  if(s.k==='scope'){const x=b.sub||{};body=SCOPE.map(([k,l])=>`<h3>${esc(l)}</h3>${x[k]?`<p class="prose">${esc(x[k])}</p>`:TBC}${SCOPENOTE[k]?`<p class="note"><i>${esc(SCOPENOTE[k])}</i></p>`:''}`).join('')}
+  else if(s.k==='costs')body=costTable(p)+(b.text?`<p class="prose">${esc(b.text)}</p>`:'');
+  else if(s.k==='risks')body=riskTable(p)+`<p class="note noprint">Edit risks in the <a href="#p-${esc(p.id)}-raid">RAID log</a>.</p>`;
+  else if(s.k==='stakeholders')body=stakeTable(p)+(b.text?`<p class="prose">${esc(b.text)}</p>`:'');
+  else body=b.text?`<p class="prose">${esc(b.text)}</p>`:TBC;
+  const evs=b.ev.map(id=>p.evidence.find(e=>e.id===id)).filter(Boolean);
+  return `<section class="panel" style="margin-bottom:14px" id="s-${s.k}" aria-labelledby="h-${s.k}"><div class="bar"><h2 id="h-${s.k}">${s.n?s.n+'. ':''}${esc(s.t)}</h2>${secStatus(b.status)}</div><p class="note noprint">${esc(s.g)}</p>${body}
+${evs.length?`<p class="note" style="margin-top:8px">Evidence: ${evs.map(e=>`<a href="#p-${esc(p.id)}-evidence" data-act="ev-open" data-v="${esc(e.id)}">${esc(e.id)}</a> ${flagOf(e.trust)}`).join(' ')}</p>`:''}
+<div class="row noprint" style="margin-top:10px"><button type="button" data-act="${s.k==='costs'?'cost-edit':s.k==='scope'?'scope-edit':'sec-edit'}" data-v="${s.k}">Edit</button>${s.k==='stakeholders'?'<button type="button" data-act="st-edit" data-v="new">Add a stakeholder</button>':''}${['costs','risks'].includes(s.k)?'':helperBtn(key,'Draft from evidence','sec-draft',s.k)}</div>${helperOut(key)}</section>`}).join('')}</div>`;
+}
+
+function vPid(p){
+  const x=p.pid,sc=p.bc.scope.sub||{},row=(l,v,m)=>`<dt>${esc(l)} ${m?from(m):''}</dt><dd>${v?esc(v):'<span class="todo">Not set</span>'}</dd>`;
+  return exampleBanner(p)+crumbs(p,'PID')+`<div class="head sheet"><div><h2 class="title">Project Initiation Document</h2><p class="q">Carries scope and governance forward from the approved business case, and adds how the project will be run.</p></div></div>
+<div class="row noprint" style="margin-bottom:16px"><button type="button" class="on" data-act="pid-edit">Edit the PID</button><button type="button" data-act="print">Print</button></div>
+<div class="sheet"><section class="panel" style="margin-bottom:14px"><h2>From the business case</h2><p class="note">Change these in the <a href="#p-${esc(p.id)}-case">business case</a>, so the two documents stay the same.</p><dl class="f wide">${row('Objectives',x.objectives)}${row('Solution',sc.solution)}${row('Out of scope',sc.out)}${row('Deliverables',sc.deliverables)}${row('Dependencies',sc.dependencies)}${row('Constraints',sc.constraints)}${row('Assumptions',sc.assumptions)}${row('Budget',p.budget?eur(p.budget):'')}</dl></section>
+<section class="panel" style="margin-bottom:14px"><h2>Project organisation</h2><dl class="f wide">${row('Management Board','Receives escalations beyond Programme Board authority')}${row('Programme Board','Approves the business case and stage gates')}${row('Project Sponsor',x.sponsor)}${row('Project Steering Group',x.psg)}${row('Project Manager',x.pm)}${row('Project Team',x.team)}</dl></section>
+<section class="panel" style="margin-bottom:14px"><h2>Tolerances and escalation ${from('prince')}</h2><p class="note">If a forecast goes beyond these limits, the Project Steering Group is told at once and the issue escalates one level.</p><dl class="f wide">${row('Time',x.tolTime)}${row('Cost',x.tolCost)}${row('Scope',x.tolScope)}</dl></section>
+<section class="panel" style="margin-bottom:14px"><h2>How the project runs</h2><dl class="f wide">${row('Approach',x.approach)}${row('Iteration length',x.iteration,'agile')}${row('Reporting',x.cadence)}${row('Quality',x.quality)}${row('Communications',x.comms)}</dl></section></div>`;
+}
+
+function vPlan(p){
+  const cw=nowWeek(p),N=Math.max(4,cw,...p.tasks.map(t=>t.start+t.weeks-1)),k=N>16?4:N>8?2:1;
+  const mode=UI.planMode;
+  const late=t=>!t.done&&t.start+t.weeks-1<cw;
+  const range=t=>t.weeks>1?`${fmtShort(weekDate(p,t.start))} to ${fmtShort(addDays(weekDate(p,t.start+t.weeks-1),4))}`:fmtShort(weekDate(p,t.start));
+  const rowsFor=wp=>p.tasks.filter(t=>t.wp===wp.id).sort((a,b)=>a.start-b.start);
+  const orphan=p.tasks.filter(t=>!p.wps.some(w=>w.id===t.wp));
+  const groups=[...p.wps,...(orphan.length?[{id:'',name:'No work package',owner:''}]:[])];
+  const timeline=`<div class="gantt" role="table" aria-label="Plan"><div class="g-head" role="row"><div class="g-task" role="columnheader">Task</div><div class="g-track" style="--n:${N}" aria-hidden="true">${Array.from({length:N},(_,i)=>`<span class="${i+1===cw?'now':''}">${i+1===cw?'Now':(i%k===0&&Math.abs(i+1-cw)>=Math.max(2,k/2))?esc(fmtShort(weekDate(p,i+1))):''}</span>`).join('')}</div></div>
+${groups.map(w=>`<div class="g-phase" role="row">${w.id?esc(w.id)+' · ':''}${esc(w.name)}${w.owner?` <span class="note" style="display:inline">· ${esc(w.owner)}</span>`:''} ${w.id?`<button type="button" class="g-edit" data-act="wp-edit" data-v="${esc(w.id)}">Edit</button>`:''}</div>${(w.id?rowsFor(w):orphan).map(t=>`<div class="g-row ${t.done?'done':''}" role="row"><div class="g-task" role="cell"><input type="checkbox" data-act="task-done" data-v="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done: ${esc(t.name)}"><div><b>${t.milestone?'◆ ':''}${esc(t.name)}</b><span class="note">${esc(t.owner||'No owner yet')} · ${esc(range(t))}</span>${t.gate?' <span class="tag">Gate</span>':''}${late(t)?' <span class="flag inf">Overdue</span>':''}</div><button type="button" class="g-edit" data-act="task-edit" data-v="${esc(t.id)}" aria-label="Edit task: ${esc(t.name)}">Edit</button></div><div class="g-track" style="--n:${N}" aria-hidden="true"><span class="g-bar${t.milestone?' ms':''}" style="grid-column:${Math.min(t.start,N)} / span ${Math.max(1,Math.min(t.weeks,N-t.start+1))}"></span></div></div>`).join('')}`).join('')}</div>`;
+  const breakdown=`<div class="scroll"><table class="stack"><thead><tr><th>WBS</th><th>Work package or task</th><th>Deliverable or owner</th><th>Start</th><th>Weeks</th><th>Status</th></tr></thead><tbody>${p.wps.map((w,i)=>`<tr><td><b>${i+1}</b></td><td><b>${esc(w.name)}</b></td><td>${esc(w.deliverable||'')}</td><td></td><td></td><td>${rowsFor(w).filter(t=>t.done).length}/${rowsFor(w).length} done</td></tr>${rowsFor(w).map((t,j)=>`<tr><td>${i+1}.${j+1}</td><td>${t.milestone?'◆ ':''}${esc(t.name)}</td><td>${esc(t.owner)}</td><td>${esc(fmtShort(weekDate(p,t.start)))}</td><td>${t.weeks}</td><td>${t.done?'Done':late(t)?'<span class="flag inf">Overdue</span>':t.start<=cw?'In progress':'Not started'}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
+  return exampleBanner(p)+crumbs(p,'Plan')+`<div class="head"><div><h2 class="title">Plan</h2><p class="q">The work breakdown structure and the schedule in one place. Work packages come from the business case deliverables; gates are milestones.</p></div><div class="nums"><div><b>${p.wps.length}</b><span>Work packages</span></div><div><b>${p.tasks.filter(t=>t.done).length}/${p.tasks.length}</b><span>Tasks done</span></div><div><b>${p.tasks.filter(late).length}</b><span>Overdue</span></div></div></div>
+<div class="bar noprint"><div class="row" role="group" aria-label="View">${['Timeline','Breakdown'].map(m=>`<button type="button" class="tog${mode===m?' on':''}" aria-pressed="${mode===m}" data-act="plan-mode" data-v="${m}">${m}</button>`).join('')}</div>
+<div class="row"><button type="button" class="on" data-act="task-edit" data-v="new">Add a task</button><button type="button" data-act="wp-edit" data-v="new">Add a work package</button><button type="button" data-act="plan-start">Start date: ${esc(fmt(p.start))}</button>${helperBtn('wbs','Suggest a breakdown','wbs')}</div></div>${helperOut('wbs')}
+${p.tasks.length||p.wps.length?(mode==='Timeline'?timeline:breakdown):'<p class="note">No plan yet. Add a work package, or ask for a suggested breakdown from the business case deliverables.</p>'}`;
+}
+
+function vRaid(p){
+  const list=p.raid.filter(r=>UI.raidType==='All'||r.type===UI.raidType).sort((a,b)=>(a.status==='Closed')-(b.status==='Closed')||score(b)-score(a));
+  const risks=p.raid.filter(r=>r.type==='Risk'&&r.status!=='Closed');
+  const cell=(l,i)=>{const n=risks.filter(r=>r.l===l&&r.i===i).length;return `<div class="cell${l==='High'&&i==='High'&&n?' hot':''}"><b>${n}</b><span>${n===1?'risk':'risks'}</span></div>`};
+  return exampleBanner(p)+crumbs(p,'RAID log')+`<div class="head"><div><h2 class="title">RAID log</h2><p class="q">Risks, assumptions, issues and dependencies. Risks feed section 12 of the business case; items escalated above the Project Team appear in the highlight report as decisions needed.</p></div></div>
+<div class="two"><section class="panel"><h2>Open risks by likelihood and impact</h2><div class="matrix" style="margin-top:10px"><div class="ax"></div><div class="ax">Low impact</div><div class="ax">Medium impact</div><div class="ax">High impact</div>${LMH.slice().reverse().map(l=>`<div class="ax">${l} likelihood</div>${LMH.map(i=>cell(l,i)).join('')}`).join('')}</div></section>
+<section class="panel"><div class="bar"><h2>Items <small class="weak">${list.length}</small></h2><div class="row"><button type="button" class="on" data-act="raid-edit" data-v="new">Add an item</button>${helperBtn('raid','Suggest risks','raid-suggest')}</div></div>${helperOut('raid')}
+<div class="chips" role="group" aria-label="Show" style="margin-bottom:10px">${['All',...RTYPES].map(t=>`<button type="button" class="${UI.raidType===t?'on':''}" aria-pressed="${UI.raidType===t}" data-act="raid-type" data-v="${t}">${t}<small>${t==='All'?p.raid.length:p.raid.filter(r=>r.type===t).length}</small></button>`).join('')}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Description</th><th>L × I</th><th>Owner</th><th>Escalated to</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>{const s=score(r);return `<tr><td style="white-space:nowrap">${esc(r.id)}</td><td><b>${esc(r.text)}</b>${r.mitigation?`<span class="note" style="display:block">${esc(r.mitigation)}</span>`:''}</td><td><span class="dot ${s>=6?'low':s>=3?'mid':'good'}" aria-hidden="true"></span> ${esc(r.l)} × ${esc(r.i)}</td><td>${esc(r.owner)}</td><td>${esc(r.level)}</td><td>${esc(r.status)}</td><td><button type="button" class="small" data-act="raid-edit" data-v="${esc(r.id)}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="7" class="weak">None yet.</td></tr>'}</tbody></table></div></section></div>`;
+}
+
+function snapshot(p){
+  const cw=nowWeek(p);
+  return {week:cw,done:p.tasks.filter(t=>t.done).length,total:p.tasks.length,
+   late:p.tasks.filter(t=>!t.done&&t.start+t.weeks-1<cw).map(t=>t.name),
+   milestones:p.tasks.filter(t=>t.milestone).map(t=>({name:t.name,date:weekDate(p,t.start),done:t.done})),
+   risks:p.raid.filter(r=>r.status!=='Closed'&&(r.type==='Risk'||r.type==='Issue')).sort((a,b)=>score(b)-score(a)).slice(0,5).map(r=>({id:r.id,type:r.type,text:r.text,l:r.l,i:r.i,mitigation:r.mitigation})),
+   escalated:decisionsNeeded(p).map(r=>({id:r.id,text:r.text,level:r.level}))};
+}
+function reportSheet(p,r){
+  const s=r.snap||snapshot(p);
+  return `<div class="sheet"><div class="bar"><h2>Highlight report: ${esc(p.name)}</h2><span class="weak">${esc(r.period)} · ${esc(fmt(r.date))}</span></div><p class="note">For the Project Steering Group ${from('prince')}</p>
+<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Overall</th><th>Time</th><th>Cost</th><th>Scope</th><th>Risks</th></tr></thead><tbody><tr>${['overall','time','cost','scope','risks'].map(k=>`<td>${ragDot(r.rag[k])}</td>`).join('')}</tr></tbody></table></div>
+<h3>This period</h3><p class="prose">${esc(r.narrative)||'<span class="todo">Not written</span>'}</p>
+<h3>Next period</h3><p class="prose">${esc(r.next)||'<span class="todo">Not written</span>'}</p>
+<h3>Progress</h3><p>${s.done} of ${s.total} tasks done in week ${s.week}. Spend ${esc(eur(r.spend))} of ${esc(eur(p.budget))}. ${s.late.length?`<span class="flag inf">${s.late.length} overdue</span> ${esc(s.late.join('; '))}`:'Nothing overdue.'}</p>
+<h3>Milestones</h3><ul class="checks">${s.milestones.map(m=>`<li><span aria-hidden="true">${m.done?'✓':'◆'}</span>${esc(m.name)} · ${esc(fmt(m.date))}${m.done?' · done':''}</li>`).join('')||'<li class="weak">None on the plan</li>'}</ul>
+<h3>Top risks and issues</h3><div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Description</th><th>L × I</th><th>Mitigation</th></tr></thead><tbody>${s.risks.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.text)}</td><td>${esc(x.l)} × ${esc(x.i)}</td><td>${esc(x.mitigation)}</td></tr>`).join('')||'<tr><td colspan="4" class="weak">None open.</td></tr>'}</tbody></table></div>
+<h3>Decisions needed</h3><p class="prose">${esc(r.decisions)||'None.'}</p>${s.escalated.length?`<ul class="checks">${s.escalated.map(x=>`<li>${esc(x.id)} ${esc(x.text)} · <b>${esc(x.level)}</b></li>`).join('')}</ul>`:''}</div>`;
+}
+function vReports(p){
+  const cw=nowWeek(p),due=p.tasks.filter(t=>!t.done&&t.start<=cw+2&&t.start+t.weeks-1>=cw-0),late=p.tasks.filter(t=>!t.done&&t.start+t.weeks-1<cw),team=p.raid.filter(r=>r.status!=='Closed'&&r.type==='Issue');
+  const sel=p.reports.find(r=>r.id===UI.report)||p.reports.at(-1);
+  return exampleBanner(p)+crumbs(p,'Reports')+`<div class="head"><div><h2 class="title">Reports</h2><p class="q">One plan, a report for each group. Write a short narrative; Plean fills in progress, milestones, risks and escalations from the plan and RAID log.</p></div></div>
+<div class="layout"><div class="col">
+<section class="panel" aria-labelledby="hl"><div class="bar noprint"><h2 id="hl">Project Steering Group</h2><div class="row"><button type="button" class="on" data-act="rep-new">Write a new report</button>${helperBtn('rep','Draft with Claude','rep-draft')}${sel?'<button type="button" data-act="print">Print</button><button type="button" data-act="rep-copy">Copy as text</button>':''}<span id="rmsg" class="weak" role="status"></span></div></div>${helperOut('rep')}
+${sel?reportSheet(p,sel):'<p class="note">No highlight report yet. Write one each month for the Project Steering Group.</p>'}</section>
+</div><div class="col noprint">
+<section class="panel" aria-labelledby="ck"><div class="bar"><h2 id="ck">Team checkpoint ${from('agile')}</h2><button type="button" class="small" data-act="ck-copy">Copy</button></div><p class="note">For the weekly team check-in, week ${cw}.</p>
+<h3 class="sub">Overdue</h3><ul class="plain">${late.map(t=>`<li>${esc(t.name)}<span class="note">${esc(t.owner)}</span></li>`).join('')||'<li class="weak">Nothing overdue</li>'}</ul>
+<h3 class="sub">Due in the next two weeks</h3><ul class="plain">${due.filter(t=>!late.includes(t)).map(t=>`<li>${esc(t.name)}<span class="note">${esc(t.owner)}</span></li>`).join('')||'<li class="weak">Nothing due</li>'}</ul>
+<h3 class="sub">Open issues</h3><ul class="plain">${team.map(r=>`<li>${esc(r.text)}<span class="note">${esc(r.owner)} · ${esc(r.level)}</span></li>`).join('')||'<li class="weak">None</li>'}</ul></section>
+<section class="panel"><h2>Past reports <small class="weak">${p.reports.length}</small></h2><ul class="plain">${p.reports.slice().reverse().map(r=>`<li><button type="button" class="linkish" data-act="rep-show" data-v="${esc(r.id)}">${esc(r.period)} · ${esc(fmt(r.date))}</button> <span class="note">${ragDot(r.rag.overall)}</span></li>`).join('')||'<li class="weak">None yet</li>'}</ul></section>
+<section class="panel"><h2>Coming in Alpha 2</h2><p class="note">Stage-gate packs and a decision pack for the Programme Board, resource demand for line managers, and baseline against actual on the plan.</p></section>
+</div></div>`;
+}
+
+function render(){
+  tabs();
+  const p=proj(route.pid);
+  main.innerHTML=p?({overview:vOverview,evidence:vEvidence,case:vCase,pid:vPid,plan:vPlan,raid:vRaid,reports:vReports}[route.view]||vOverview)(p):vProjects();
+  document.title=(p?p.name+' · ':'')+'Plean';
+}
+
+// ── Forms ────────────────────────────────────────────────────────────────
+const dlg=document.getElementById('dlg'),frm=document.getElementById('frm');
+let onSave=null;
+function form(title,fields,vals,save,note='',extra=''){
+  frm.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${fields.map(f=>{const id='f-'+f.k,v=vals[f.k]??'',h=f.h?`<p class="note">${esc(f.h)}</p>`:'';
+    if(f.t==='select')return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>${h}</div>`;
+    if(f.t==='date')return `<div><label for="${id}">${esc(f.l)}</label><input type="date" id="${id}" name="${f.k}" value="${esc(v)}">${h}</div>`;
+    if(f.t==='check')return `<label class="choice"><input type="checkbox" name="${f.k}" ${v?'checked':''}><span><b>${esc(f.l)}</b>${f.h?`<span class="note">${esc(f.h)}</span>`:''}</span></label>`;
+    if(f.t==='checks')return `<fieldset class="choices"><legend>${esc(f.l)}</legend>${f.o.map(o=>`<label class="choice"><input type="checkbox" name="${f.k}" value="${esc(o.v)}" ${arr(v).includes(o.v)?'checked':''}><span><b>${esc(o.l)}</b>${o.d?`<span class="note">${esc(o.d)}</span>`:''}</span></label>`).join('')||'<p class="note">None yet.</p>'}</fieldset>`;
+    if(f.t==='area')return `<div><label for="${id}">${esc(f.l)}</label><textarea id="${id}" name="${f.k}" rows="${f.rows||4}"${f.req?' required':''}>${esc(v)}</textarea>${h}</div>`;
+    return `<div><label for="${id}">${esc(f.l)}</label><input type="text" id="${id}" name="${f.k}" value="${esc(v)}"${f.req?' required':''}>${h}</div>`}).join('')}
+<div class="row"><button type="submit" class="on" value="save">Save</button><button type="button" data-act="close">Cancel</button>${extra}</div>`;
+  onSave=save;dlg.showModal();
+}
+frm.addEventListener('submit',e=>{
+  if(e.submitter&&e.submitter.value!=='save')return;
+  const fd=new FormData(frm),v={};
+  for(const el of frm.elements){if(!el.name)continue;if(el.type==='checkbox'&&el.closest('fieldset'))v[el.name]=fd.getAll(el.name);else if(el.type==='checkbox')v[el.name]=el.checked;else v[el.name]=String(fd.get(el.name)??'').trim()}
+  if(onSave)onSave(v);
+});
+const P_=()=>proj(route.pid);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function editProject(p){
+  form(p?'Edit project':'New project',[{k:'name',l:'Project name',req:1},{k:'summary',l:'Purpose in one line',t:'area',rows:2},{k:'start',l:'Plan starts',t:'date'},{k:'budget',l:'Budget (€)',h:'Total from the business case.'},{k:'spend',l:'Spend to date (€)'},{k:'stage',l:'Stage',t:'select',o:STAGES}],
+    p?{...p}:{start:monday(),stage:'Evidence'},v=>{
+      if(p){const n=clone(p);Object.assign(n,{name:v.name,summary:v.summary,start:v.start||n.start,budget:num(v.budget),spend:num(v.spend),stage:v.stage});persist(n)}
+      else{const id='P'+(Math.max(0,...P.map(x=>+String(x.id).slice(1)||0))+1);const n=blank(id,v.name);Object.assign(n,{summary:v.summary,start:v.start||monday(),budget:num(v.budget),spend:num(v.spend),stage:v.stage});persist(n,true);go('p-'+id)}
+    },'',p&&!p.example?'<button type="button" data-act="proj-del">Delete project</button>':p&&p.example?'<button type="button" data-act="proj-reset">Reset the example</button>':'');
+}
+function editEv(p,e,preset){
+  const n=!e;e=e||{id:nextId(p.evidence,'E-',2),kind:'Notes',title:'',source:'',date:today(),trust:'Confirmed',summary:'',text:'',sections:[],...preset};
+  form(n?'Add evidence':'Edit evidence '+e.id,[{k:'title',l:'Title',req:1},{k:'kind',l:'Kind',t:'select',o:KINDS},{k:'source',l:e.kind==='Link'?'Link (https://…)':'Source',h:'Where it came from: a file, a meeting, a Cistin test, a web page.'},{k:'date',l:'Date',t:'date'},{k:'trust',l:'How far to trust it',t:'select',o:TRUST,h:'To confirm: not checked yet. Inferred: someone’s reading, not a fact.'},{k:'summary',l:'Summary',t:'area',rows:3},{k:'text',l:e.kind==='Chat'?'The chat (paste it)':'Key passages or full text',t:'area',rows:6},
+    {k:'sections',l:'Use in the business case',t:'checks',o:BC.map(s=>({v:s.k,l:(s.n?s.n+'. ':'')+s.t}))}],e,v=>{
+      const np=clone(p),x={...e,...v,text:String(v.text||'').slice(0,20000)};const i=np.evidence.findIndex(y=>y.id===e.id);if(i>=0)np.evidence[i]=x;else np.evidence.push(x);
+      for(const s of BC){const ev=np.bc[s.k].ev;const has=ev.includes(x.id);if(x.sections.includes(s.k)&&!has)ev.push(x.id);if(!x.sections.includes(s.k)&&has)np.bc[s.k].ev=ev.filter(y=>y!==x.id)}
+      UI.open=x.id;persist(np)},preset&&preset._note||'',n?'':`<button type="button" data-act="ev-del" data-v="${esc(e.id)}">Remove</button>`);
+}
+function editSec(p,k){const s=BC.find(x=>x.k===k),b=p.bc[k];
+  form(`${s.n?s.n+'. ':''}${s.t}`,[{k:'text',l:k==='costs'?'Notes on the estimate':k==='stakeholders'?'Summary of consultation':'Text',t:'area',rows:10},{k:'status',l:'Status',t:'select',o:SSTAT},{k:'ev',l:'Evidence behind it',t:'checks',o:p.evidence.map(e=>({v:e.id,l:e.id+' '+e.title,d:e.trust!=='Confirmed'?e.trust:''}))}],
+    {text:b.text,status:b.status==='Empty'&&b.text?'Draft':b.status,ev:b.ev},v=>{const np=clone(p);np.bc[k]={...np.bc[k],text:v.text,status:v.text&&v.status==='Empty'?'Draft':v.status,ev:v.ev};syncEv(np);persist(np)},s.g)}
+function editScope(p){const b=p.bc.scope,x=b.sub||{};
+  form('9. Project Scope, Structure and Timeline',[...SCOPE.map(([k,l,t,o,h])=>({k,l,t:t==='area'?'area':t==='select'?'select':'',o,h,rows:3})),{k:'status',l:'Status',t:'select',o:SSTAT}],{...x,status:b.status},v=>{const np=clone(p);const {status,...sub}=v;np.bc.scope={...np.bc.scope,sub,status:status==='Empty'&&Object.values(sub).some(Boolean)?'Draft':status};persist(np)})}
+function editCosts(p){const f=[];p.costs.forEach((c,i)=>{f.push({k:'d'+i,l:c.cat+': detail'},{k:'a'+i,l:c.cat+': amount (€)'})});const vals={vat:p.costs[0]?.vat||'excl'};p.costs.forEach((c,i)=>{vals['d'+i]=c.detail;vals['a'+i]=c.amount||''});
+  form('10. Cost Projections',[...f,{k:'vat',l:'VAT',t:'select',o:['excl','incl']},{k:'status',l:'Status',t:'select',o:SSTAT}],{...vals,status:p.bc.costs.status},v=>{const np=clone(p);np.costs=np.costs.map((c,i)=>({...c,detail:v['d'+i],amount:num(v['a'+i]),vat:v.vat}));np.bc.costs.status=v.status;if(!np.budget)np.budget=np.costs.reduce((a,c)=>a+c.amount,0);persist(np)},'One-off and recurring costs. Say how the estimates were made in the notes (Edit the section text below the table).')}
+function editStake(p,i){const n=i==='new',s=n?{consulted:'Not yet'}:p.stakeholders[+i];
+  form(n?'Add a stakeholder':'Edit stakeholder',[{k:'name',l:'Stakeholder',req:1},{k:'role',l:'Role / Interest'},{k:'consulted',l:'Consulted?',t:'select',o:['Yes','Not yet','Planned']},{k:'notes',l:'Notes',t:'area',rows:2}],s,v=>{const np=clone(p);if(n)np.stakeholders.push(v);else np.stakeholders[+i]=v;persist(np)},'',n?'':`<button type="button" data-act="st-del" data-v="${i}">Remove</button>`)}
+function syncEv(np){for(const e of np.evidence)e.sections=BC.filter(s=>np.bc[s.k].ev.includes(e.id)).map(s=>s.k)}
+function editPid(p){
+  form('Edit the PID',[{k:'objectives',l:'Objectives',t:'area',rows:3},{k:'sponsor',l:'Project Sponsor'},{k:'pm',l:'Project Manager'},{k:'psg',l:'Project Steering Group members',t:'area',rows:2},{k:'team',l:'Project Team',t:'area',rows:2},
+   {k:'tolTime',l:'Time tolerance (from PRINCE2)',h:'For example: 2 weeks'},{k:'tolCost',l:'Cost tolerance (from PRINCE2)',h:'For example: 10%'},{k:'tolScope',l:'Scope tolerance (from PRINCE2)'},
+   {k:'approach',l:'Approach',t:'area',rows:2},{k:'iteration',l:'Iteration length (from Agile)'},{k:'cadence',l:'Reporting',t:'area',rows:2},{k:'quality',l:'Quality approach',t:'area',rows:2},{k:'comms',l:'Communications plan',t:'area',rows:2}],p.pid,v=>{const np=clone(p);np.pid={...np.pid,...v};persist(np)});
+}
+function editWp(p,id){const n=id==='new',w=n?{id:nextId(p.wps,'WP-',1)}:p.wps.find(x=>x.id===id);
+  form(n?'Add a work package':'Edit '+w.id,[{k:'name',l:'Work package',req:1},{k:'deliverable',l:'Deliverable'},{k:'owner',l:'Owner'}],w,v=>{const np=clone(p);const x={...w,...v};const i=np.wps.findIndex(y=>y.id===w.id);if(i>=0)np.wps[i]=x;else np.wps.push(x);persist(np)},'',n?'':`<button type="button" data-act="wp-del" data-v="${esc(w.id)}">Remove</button>`)}
+function editTask(p,id){const n=id==='new',t=n?{id:nextId(p.tasks,'T-',2),wp:p.wps[0]?.id||'',start:Math.max(1,nowWeek(p)),weeks:1}:p.tasks.find(x=>x.id===id);
+  const wpo=['',...p.wps.map(w=>w.id+' '+w.name)];
+  form(n?'Add a task':'Edit task',[{k:'name',l:'Task',req:1},{k:'wpl',l:'Work package',t:'select',o:wpo},{k:'owner',l:'Owner'},{k:'startDate',l:'Starts in the week of',t:'date'},{k:'weeks',l:'Weeks'},{k:'milestone',l:'Milestone',t:'check',h:'Shown as a diamond on the plan and in the highlight report.'},{k:'gate',l:'Stage gate',t:'check',h:'A decision point for the Programme Board.'},{k:'done',l:'Done',t:'check'}],
+   {...t,wpl:wpo.find(o=>o.startsWith((t.wp||'#')+' '))||'',startDate:weekDate(p,t.start)},v=>{const np=clone(p);const x={...t,name:v.name,wp:v.wpl.split(' ')[0]||'',owner:v.owner,start:clampN(weekOf(np,v.startDate||weekDate(p,t.start)),1,156,1),weeks:clampN(v.weeks,1,104,1),milestone:v.milestone,gate:v.gate,done:v.done};const i=np.tasks.findIndex(y=>y.id===t.id);if(i>=0)np.tasks[i]=x;else np.tasks.push(x);persist(np)},'',n?'':`<button type="button" data-act="task-del" data-v="${esc(t.id)}">Remove</button>`)}
+function editRaid(p,id){const n=id==='new',r=n?{type:'Risk',l:'Medium',i:'Medium',status:'Open',level:'Project Team'}:p.raid.find(x=>x.id===id);
+  form(n?'Add to the RAID log':'Edit '+r.id,[{k:'type',l:'Type',t:'select',o:RTYPES},{k:'text',l:'Description',t:'area',rows:2,req:1},{k:'l',l:'Likelihood',t:'select',o:LMH},{k:'i',l:'Impact',t:'select',o:LMH},{k:'mitigation',l:'Mitigation or action',t:'area',rows:2},{k:'owner',l:'Owner'},{k:'level',l:'Escalated to',t:'select',o:BODIES,h:'Raise it one level when it goes beyond that group’s tolerance.'},{k:'status',l:'Status',t:'select',o:['Open','Closed']}],r,v=>{
+    const np=clone(p);let x={...r,...v};if(n||x.type!==r.type){const pre={Risk:'R-',Assumption:'A-',Issue:'I-',Dependency:'D-'}[x.type];x.id=nextId(np.raid.filter(y=>y.id.startsWith(pre)),pre,2)}
+    const i=np.raid.findIndex(y=>y.id===r.id);if(i>=0)np.raid[i]=x;else np.raid.push(x);persist(np)},'',n?'':`<button type="button" data-act="raid-del" data-v="${esc(r.id)}">Remove</button>`)}
+function editReport(p,pre){const last=p.reports.at(-1);const r={id:nextId(p.reports,'HR-',2),date:today(),period:'Month '+(p.reports.length+1),rag:{overall:'Green',time:'Green',cost:'Green',scope:'Green',risks:'Green'},narrative:'',next:'',decisions:decisionsNeeded(p).filter(x=>x.level!=='Project Team').map(x=>x.id+' '+x.text).join('\n'),spend:p.spend,...pre};
+  form('Highlight report',[{k:'period',l:'Period'},{k:'date',l:'Date',t:'date'},...['overall','time','cost','scope','risks'].map(k=>({k:'rag_'+k,l:(k==='overall'?'Overall':k[0].toUpperCase()+k.slice(1))+' status',t:'select',o:RAGS})),{k:'narrative',l:'What happened this period',t:'area',rows:5},{k:'next',l:'Plans for next period',t:'area',rows:3},{k:'decisions',l:'Decisions needed from the Project Steering Group',t:'area',rows:3},{k:'spend',l:'Spend to date (€)'}],
+   {...r,...Object.fromEntries(Object.entries(r.rag).map(([k,v])=>['rag_'+k,v]))},v=>{const np=clone(p);const x={id:r.id,date:v.date||today(),period:v.period,rag:Object.fromEntries(['overall','time','cost','scope','risks'].map(k=>[k,v['rag_'+k]])),narrative:v.narrative,next:v.next,decisions:v.decisions,spend:num(v.spend),snap:snapshot(np)};np.reports.push(x);np.spend=x.spend;UI.report=x.id;persist(np)},last?'Last report: '+last.period+', '+fmt(last.date)+'. Progress, milestones and risks are filled in from the plan when you save.':'Progress, milestones and risks are filled in from the plan when you save.')}
+
+// ── Helpers that ask Claude ──────────────────────────────────────────────
+function draftSection(p,k){const s=BC.find(x=>x.k===k);const key='bc-'+k;
+  const ids=p.evidence.map(e=>e.id);
+  if(k==='scope'){ask(key,`Draft section 9 "Project Scope, Structure and Timeline" of a Tailte Éireann innovation business case.
+
+PROJECT: ${p.name}. ${p.summary}
+OTHER SECTIONS SO FAR
+${bcText(p,k)}
+
+EVIDENCE
+${evidenceText(p)}
+
+Return {"type" (one of ${SCOPE[0][3].join(', ')}),"solution","out","deliverables" (one per line),"dependencies","constraints","assumptions","start","end"}. Use "[TO BE COMPLETED]" where the evidence says nothing.`,v=>`<dl class="f">${SCOPE.map(([k2,l])=>`<dt>${esc(l)}</dt><dd>${esc(str(v[k2]))}</dd>`).join('')}</dl>`,v=>{const np=clone(P_());np.bc.scope.sub=Object.fromEntries(SCOPE.map(([k2])=>[k2,str(v[k2])]));np.bc.scope.status='Draft';persist(np)});return}
+  ask(key,`Draft section ${s.n?s.n+' ':''}"${s.t}" of a Tailte Éireann innovation project business case.
+Guidance for this section: ${s.g}
+
+PROJECT: ${p.name}. ${p.summary}
+SCOPE
+${scopeText(p)}
+OTHER SECTIONS SO FAR
+${bcText(p,k)}
+${k==='governance'?`GOVERNANCE: ${BODIES.join(' > ')}. Sponsor: ${p.pid.sponsor||'not named'}. Project manager: ${p.pid.pm||'not named'}. Tailte Éireann’s own methodology, with tolerances and highlight reports from PRINCE2 and a weekly team checkpoint from Agile, marked as additions.\n`:''}${k==='stakeholders'?`STAKEHOLDERS LISTED: ${p.stakeholders.map(x=>x.name+' ('+x.consulted+')').join('; ')||'none'}\n`:''}
+EVIDENCE
+${evidenceText(p)}
+
+Write in a professional, factual public-sector tone, in plain English. Cite evidence by its id in brackets, for example (E-01). Do not invent figures: write [TO BE COMPLETED] where the evidence is silent, and keep "to confirm" on anything the evidence marks that way.
+Return {"text" (the section text; short paragraphs or bullet lines starting "- "),"evidence" (ids of evidence used),"gaps" (things the project manager still needs to find out)}.`,
+   v=>`<p class="prose">${esc(str(v.text))}</p>${arr(v.gaps).length?`<p class="note" style="margin-top:6px">Still to find out: ${esc(arr(v.gaps).map(str).join('; '))}</p>`:''}`,
+   v=>{const np=clone(P_());const ev=arr(v.evidence).map(String).filter(x=>ids.includes(x));np.bc[k]={...np.bc[k],text:str(v.text),status:'Draft',ev:[...new Set([...np.bc[k].ev,...ev])]};syncEv(np);persist(np)});
+}
+function sortEvidence(p,id){const e=p.evidence.find(x=>x.id===id);const key='ev-'+id;
+  ask(key,`Summarise this piece of evidence for a business case, and say which sections it supports.
+
+EVIDENCE ${e.id}: ${e.title} (${e.kind}; source: ${e.source||'not given'})
+${e.summary?'Current summary: '+e.summary+'\n':''}${(e.text||'').slice(0,12000)||'(no text: summarise from the title and source only, and say so)'}
+
+SECTIONS (key: title): ${BC.map(s=>s.k+': '+s.t).join('; ')}
+Return {"summary" (two to four plain sentences with any figures),"sections" (keys from the list),"trust" (one of Confirmed, To confirm, Inferred: how far a board should rely on it as it stands),"why" (one sentence on the trust mark)}.`,
+   v=>`<p class="prose">${esc(str(v.summary))}</p><p class="note">Sections: ${esc(arr(v.sections).map(k=>(BC.find(s=>s.k===k)||{t:k}).t).join(', '))} · ${esc(str(v.trust))}: ${esc(str(v.why))}</p>`,
+   v=>{const np=clone(P_());const x=np.evidence.find(y=>y.id===id);x.summary=str(v.summary);x.sections=arr(v.sections).map(String).filter(k=>BC.some(s=>s.k===k));if(TRUST.includes(v.trust))x.trust=v.trust;for(const s of BC){const has=np.bc[s.k].ev.includes(id);if(x.sections.includes(s.k)&&!has)np.bc[s.k].ev.push(id)}persist(np)});
+}
+function suggestWbs(p){
+  ask('wbs',`Suggest a work breakdown structure and schedule for this project.
+
+PROJECT: ${p.name}. ${p.summary}
+SCOPE
+${scopeText(p)}
+APPROACH: ${p.pid.approach||'not set'}; iteration length ${p.pid.iteration||'not set'}
+EXISTING WORK PACKAGES: ${p.wps.map(w=>w.name).join('; ')||'none'}
+
+Group the work into 3 to 6 work packages, one per deliverable where possible. Weeks count from week 1 of the plan. Include Gate 3 (deliverables accepted by the Programme Board) as a final milestone with "gate":true.
+Return {"workpackages":[{"name","owner","deliverable","tasks":[{"name","owner","start" (week number),"weeks","milestone" (true or false),"gate" (true or false)}]}]}.`,
+   v=>`<ul class="plain">${arr(v.workpackages).map(w=>`<li><b>${esc(str(w.name))}</b><span class="note">${esc(str(w.deliverable))} · ${arr(w.tasks).length} tasks: ${esc(arr(w.tasks).map(t=>str(t.name)).join('; '))}</span></li>`).join('')}</ul>`,
+   v=>{const np=clone(P_());for(const w of arr(v.workpackages).slice(0,8)){const id=nextId(np.wps,'WP-',1);np.wps.push({id,name:str(w.name)||'Work package',owner:str(w.owner),deliverable:str(w.deliverable)});for(const t of arr(w.tasks).slice(0,20))np.tasks.push({id:nextId(np.tasks,'T-',2),wp:id,name:str(t.name)||'Task',owner:str(t.owner),start:clampN(t.start,1,156,1),weeks:clampN(t.weeks,1,104,1),milestone:!!t.milestone,gate:!!t.gate,done:false})}persist(np)});
+}
+function suggestRisks(p){
+  ask('raid',`Suggest risks, assumptions, issues and dependencies this project has not yet logged.
+
+PROJECT: ${p.name}. ${p.summary}
+SCOPE
+${scopeText(p)}
+ALREADY LOGGED
+${p.raid.map(r=>`${r.id} ${r.type}: ${r.text}`).join('\n')||'none'}
+EVIDENCE
+${evidenceText(p)}
+
+Be specific to this project, not generic. Return {"items":[{"type" (Risk, Assumption, Issue or Dependency),"text","likelihood" (Low, Medium or High),"impact" (Low, Medium or High),"mitigation","owner"}]}, at most 6.`,
+   v=>`<ul class="plain">${arr(v.items).map(x=>`<li><b>${esc(str(x.type))}: ${esc(str(x.text))}</b><span class="note">${esc(str(x.likelihood))} × ${esc(str(x.impact))} · ${esc(str(x.mitigation))}</span></li>`).join('')}</ul>`,
+   v=>{const np=clone(P_());for(const x of arr(v.items).slice(0,8)){const type=RTYPES.includes(x.type)?x.type:'Risk',pre={Risk:'R-',Assumption:'A-',Issue:'I-',Dependency:'D-'}[type];np.raid.push({id:nextId(np.raid.filter(y=>y.id.startsWith(pre)),pre,2),type,text:str(x.text),l:LMH.includes(x.likelihood)?x.likelihood:'Medium',i:LMH.includes(x.impact)?x.impact:'Medium',mitigation:str(x.mitigation),owner:str(x.owner),status:'Open',level:'Project Team'})}persist(np)});
+}
+function draftReport(p){const s=snapshot(p),last=p.reports.at(-1);
+  ask('rep',`Draft this month's highlight report for the Project Steering Group.
+
+PROJECT: ${p.name}. Stage: ${p.stage}. Week ${s.week} of the plan.
+TOLERANCES: time ${p.pid.tolTime||'not set'}, cost ${p.pid.tolCost||'not set'}, scope ${p.pid.tolScope||'not set'}
+PROGRESS: ${s.done} of ${s.total} tasks done. Overdue: ${s.late.join('; ')||'none'}. Spend ${eur(p.spend)} of ${eur(p.budget)}.
+MILESTONES: ${s.milestones.map(m=>`${m.name} ${fmt(m.date)}${m.done?' (done)':''}`).join('; ')||'none'}
+TOP RISKS AND ISSUES: ${s.risks.map(r=>`${r.id} ${r.text} (${r.l} x ${r.i})`).join('; ')||'none'}
+ESCALATED: ${s.escalated.map(r=>`${r.id} ${r.text} to ${r.level}`).join('; ')||'none'}
+LAST REPORT: ${last?`${last.period}: ${last.narrative} Next: ${last.next}`:'none'}
+
+Be factual and brief. Return {"narrative" (what happened this period),"next" (plans for next period),"decisions" (decisions needed from the Project Steering Group),"rag":{"overall","time","cost","scope","risks"} (each Green, Amber or Red, judged against the tolerances)}.`,
+   v=>`<dl class="f"><dt>This period</dt><dd>${esc(str(v.narrative))}</dd><dt>Next period</dt><dd>${esc(str(v.next))}</dd><dt>Decisions needed</dt><dd>${esc(str(v.decisions))}</dd><dt>Status</dt><dd>${['overall','time','cost','scope','risks'].map(k=>k+': '+esc(str(v.rag&&v.rag[k]))).join(' · ')}</dd></dl>`,
+   v=>{const rg=v.rag||{};editReport(P_(),{narrative:str(v.narrative),next:str(v.next),decisions:str(v.decisions),rag:Object.fromEntries(['overall','time','cost','scope','risks'].map(k=>[k,RAGS.includes(rg[k])?rg[k]:'Green']))})});
+}
+
+// ── Import ───────────────────────────────────────────────────────────────
+function importCistin(p,raw){
+  let d;try{d=typeof raw==='string'?pickJSON(raw):raw}catch{return 'That isn’t a Cistin export. In Cistin, use “Copy all data as JSON” in the footer.'}
+  const tests=arr(d.tests),hyps=arr(d.hypotheses),ideas=arr(d.ideas),chs=arr(d.challenges);
+  if(!tests.length&&!ideas.length)return 'No tests or ideas found in that export.';
+  const np=clone(p);let added=0,plan=null;
+  const hyp=id=>hyps.find(h=>h.id===id),ideaOf=t=>{const h=hyp(t.hyp);return h&&arr(h.options).map(o=>ideas.find(i=>i.id===o)).find(Boolean)};
+  const used=tests.filter(t=>t.status==='Done'||t.status==='Stopped'||t.decision||t.result);
+  for(const t of (used.length?used:tests).slice(0,30)){
+    if(np.evidence.some(e=>e.source===`Cistin test ${t.id}`))continue;
+    const h=hyp(t.hyp),o=ideaOf(t);
+    np.evidence.push({id:nextId(np.evidence,'E-',2),kind:'Experiment result',title:`${t.id} ${str(t.title)}`,source:`Cistin test ${t.id}`,date:str(t.updated)||today(),trust:t.result?'Confirmed':'To confirm',sections:[],
+      summary:[t.result&&'Result: '+str(t.result),t.learned&&'Learned: '+str(t.learned),t.decision&&'Decision: '+str(t.decision)].filter(Boolean).join('\n')||'No result recorded yet in Cistin.',
+      text:[o&&`Idea ${o.id}: ${str(o.title)}. ${str(o.summary)}`,h&&`Hypothesis ${h.id}: ${str(h.statement)}${h.signal?' (signal: '+str(h.signal)+')':''}`,t.method&&'Method: '+str(t.method),t.measure&&'Measure: '+str(t.measure),t.success&&'Success: '+str(t.success),t.stop&&'Stop if: '+str(t.stop),t.next&&'Next: '+str(t.next)].filter(Boolean).join('\n')});added++;
+    if(!plan&&t.plan&&arr(t.plan.tasks).length)plan=t;
+  }
+  const chIds=new Set(np.evidence.filter(e=>e.kind==='Experiment result').map(e=>e.text).join(' ').match(/OPT-\d+/g)||[]);
+  for(const c of chs.filter(c=>c.problem&&ideas.some(i=>i.theme===c.id&&chIds.has(i.id))).slice(0,5)){
+    if(np.evidence.some(e=>e.source===`Cistin challenge ${c.id}`))continue;
+    np.evidence.push({id:nextId(np.evidence,'E-',2),kind:'Challenge framing',title:str(c.name)+': '+str(c.challenge),source:`Cistin challenge ${c.id}`,date:today(),trust:'To confirm',sections:['background','needs'],summary:str(c.problem),text:[c.who&&'Who it affects: '+str(c.who),c.now&&'What happens now: '+str(c.now),c.limits&&'Constraints: '+str(c.limits)].filter(Boolean).join('\n')});added++;
+  }
+  for(const e of np.evidence)for(const k of e.sections)if(np.bc[k]&&!np.bc[k].ev.includes(e.id))np.bc[k].ev.push(e.id);
+  let msg=`Added ${added} item${added===1?'':'s'} from Cistin.`;
+  if(plan&&!np.tasks.length){const phases=[...new Set(arr(plan.plan.tasks).map(x=>str(x.phase)||'Tasks'))];for(const ph of phases){const id=nextId(np.wps,'WP-',1);np.wps.push({id,name:ph,owner:'',deliverable:''});for(const x of arr(plan.plan.tasks).filter(x=>(str(x.phase)||'Tasks')===ph))np.tasks.push({id:nextId(np.tasks,'T-',2),wp:id,name:str(x.name)||'Task',owner:str(x.owner),start:clampN(x.start,1,156,1),weeks:clampN(x.weeks,1,104,1),milestone:!!x.milestone,gate:false,done:!!x.done})}msg+=` The plan from ${plan.id} is now the starting plan.`}
+  persist(np);return msg;
+}
+async function readFile(f){return f.text?f.text():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsText(f)})}
+async function upload(input){
+  const f=input.files&&input.files[0];if(!f)return;input.value='';const p=P_();
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  const kind=['csv','xlsx','json'].includes(ext)?'Data':ext==='html'||ext==='htm'?'Link':['vtt','srt'].includes(ext)?'Chat':['pdf','doc','docx','pptx','key','odp','odt'].includes(ext)?'Document':'Notes';
+  const textual=['txt','md','csv','json','html','htm','vtt','srt'].includes(ext);
+  let text='';if(textual&&f.size<5e6){try{text=await readFile(f)}catch{}}
+  if(ext==='html'||ext==='htm')text=text.replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  editEv(p,null,{title:f.name.replace(/\.[^.]+$/,''),kind:kind==='Link'?'Document':kind,source:'Uploaded file: '+f.name,text:text.slice(0,20000),_note:text?'Plean read the file. Cut it down to what matters and add a short summary, or save it and use “Summarise and sort”. The file itself isn’t stored.':'Plean can’t read '+(ext?ext.toUpperCase():'this')+' files in the browser. Add a summary in your own words and paste the key passages. The file itself isn’t stored.'});
+}
+
+// ── Events ───────────────────────────────────────────────────────────────
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='TEXTAREA')return;
+  const a=b.dataset.act,v=b.dataset.v,p=P_();
+  if(a==='close'){dlg.close();return}
+  if(a==='toggle'){UI.open=UI.open===v?null:v;render();return}
+  if(a==='ev-open'){UI.open=v;return}
+  if(a==='proj-new'){editProject(null);return}
+  if(a==='proj-edit'){editProject(p);return}
+  if(a==='proj-del'||a==='proj-reset'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent=a==='proj-del'?'Click again to delete':'Click again to reset';return}dlg.close();
+    if(a==='proj-reset'){delete edits.demo;if(mode==='db')db.doc('projects/demo').delete?.();persist(demo());return}persist({id:p.id,_del:1},true);go('projects');return}
+  if(a==='gate'){const g=GATES.find(x=>x.stage===p.stage);form(g.name+': '+v,[{k:'date',l:'Date of the meeting',t:'date'},{k:'body',l:'Decided by',t:'select',o:BODIES},{k:'text',l:v==='Approved with conditions'?'Conditions':'Notes',t:'area',rows:3}],{date:today(),body:g.body},x=>{const np=clone(p);np.decisions.push({id:nextId(np.decisions,'G-',2),date:x.date||today(),body:x.body,gate:g.name,outcome:v,text:x.text});const i=STAGES.indexOf(np.stage);if(v.startsWith('Approved'))np.stage=STAGES[i+1];if(v==='Stopped')np.stage='Closure';persist(np)},v.startsWith('Approved')?'The project moves to the '+STAGES[STAGES.indexOf(p.stage)+1]+' stage.':v==='Stopped'?'The project moves to Closure.':'The project stays in this stage.');return}
+  if(a==='ev-kind'){UI.evKind=v;render();return}
+  if(a==='ev-add'){editEv(p,null,{kind:v,trust:v==='Chat'?'To confirm':'Confirmed',source:v==='Chat'?'Chat (pasted)':''});return}
+  if(a==='ev-edit'){editEv(p,p.evidence.find(x=>x.id===v));return}
+  if(a==='ev-del'||a==='st-del'||a==='wp-del'||a==='task-del'||a==='raid-del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to remove';return}dlg.close();const np=clone(p);
+    if(a==='ev-del'){np.evidence=np.evidence.filter(x=>x.id!==v);for(const s of BC)np.bc[s.k].ev=np.bc[s.k].ev.filter(x=>x!==v)}
+    if(a==='st-del')np.stakeholders.splice(+v,1);
+    if(a==='wp-del'){np.wps=np.wps.filter(x=>x.id!==v);np.tasks=np.tasks.map(t=>t.wp===v?{...t,wp:''}:t)}
+    if(a==='task-del')np.tasks=np.tasks.filter(x=>x.id!==v);
+    if(a==='raid-del')np.raid=np.raid.filter(x=>x.id!==v);
+    persist(np);return}
+  if(a==='ev-sort'){sortEvidence(p,v);return}
+  if(a==='cistin-paste'){form('Paste a Cistin export',[{k:'json',l:'Cistin data',t:'area',rows:10,h:'In Cistin, use “Copy all data as JSON” in the footer, then paste it here.'}],{},x=>{H.cistin={msg:importCistin(p,x.json)};render()});return}
+  if(a==='sec-edit'){editSec(p,v);return}
+  if(a==='scope-edit'){editScope(p);return}
+  if(a==='cost-edit'){editCosts(p);return}
+  if(a==='st-edit'){editStake(p,v);return}
+  if(a==='sec-draft'){draftSection(p,v);return}
+  if(a==='case-copy'){const t=caseText(p);document.getElementById('cmsg').textContent=await copyText(t)?'Copied. Paste it into the Word template.':'Couldn’t copy here.';return}
+  if(a==='print'){window.print&&window.print();return}
+  if(a==='pid-edit'){editPid(p);return}
+  if(a==='plan-mode'){UI.planMode=v;render();return}
+  if(a==='plan-start'){form('Plan start date',[{k:'start',l:'Week 1 starts on',t:'date',h:'Tasks keep their week numbers, so the whole plan moves.'}],{start:p.start},x=>{const np=clone(p);np.start=x.start||np.start;persist(np)});return}
+  if(a==='wp-edit'){editWp(p,v);return}
+  if(a==='task-edit'){editTask(p,v);return}
+  if(a==='wbs'){suggestWbs(p);return}
+  if(a==='raid-type'){UI.raidType=v;render();return}
+  if(a==='raid-edit'){editRaid(p,v);return}
+  if(a==='raid-suggest'){suggestRisks(p);return}
+  if(a==='rep-new'){editReport(p,{});return}
+  if(a==='rep-draft'){draftReport(p);return}
+  if(a==='rep-show'){UI.report=v;render();return}
+  if(a==='rep-copy'){const r=p.reports.find(x=>x.id===UI.report)||p.reports.at(-1);document.getElementById('rmsg').textContent=await copyText(reportText(p,r))?'Copied.':'Couldn’t copy here.';return}
+  if(a==='ck-copy'){await copyText(checkpointText(p));b.textContent='Copied';return}
+  if(a==='sugg-ok'){const s=SUG[v];delete SUG[v];delete H[v];if(s)s.accept(s.v);else render();return}
+  if(a==='sugg-drop'){delete SUG[v];delete H[v];render();return}
+  if(a==='paste-use'){const h=H[v],t=document.getElementById('pa-'+v);try{h.done(pickJSON(t.value))}catch{h.msg='That answer wasn’t in the expected JSON shape. Ask the assistant to reply with JSON only, then paste again.';render()}return}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',async e=>{
+  const x=e.target,p=P_();
+  if(x.dataset.act==='task-done'){const np=clone(p);const t=np.tasks.find(y=>y.id===x.dataset.v);t.done=x.checked;persist(np);return}
+  if(x.dataset.act==='upload'){upload(x);return}
+  if(x.dataset.act==='cistin-file'){const f=x.files&&x.files[0];x.value='';if(!f)return;let t='';try{t=await readFile(f)}catch{}H.cistin={msg:importCistin(p,t)};render();return}
+});
+
+// ── Text exports ─────────────────────────────────────────────────────────
+function caseText(p){
+  const out=[`# Business case: ${p.name}`,''];
+  for(const s of BC){const b=p.bc[s.k];out.push(`## ${s.n?s.n+'. ':''}${s.t}`,'');
+    if(s.k==='scope'){const x=b.sub||{};for(const [k,l] of SCOPE){out.push(`### ${l}`,'',x[k]||'[TO BE COMPLETED]','');if(SCOPENOTE[k])out.push(`*${SCOPENOTE[k]}*`,'')}}
+    else if(s.k==='costs'){out.push('| Cost Category | Detail | Amount (€) | VAT incl/excl |','|---|---|---|---|',...p.costs.map(c=>`| ${c.cat} | ${c.detail||'[TO BE COMPLETED]'} | ${eur(c.amount)} | ${c.vat} |`),`| **Total** | | ${eur(p.costs.reduce((a,c)=>a+num(c.amount),0))} | |`,'');if(b.text)out.push(b.text,'')}
+    else if(s.k==='risks'){out.push('| Risk | Likelihood (H/M/L) | Impact (H/M/L) | Mitigation Measure | Owner |','|---|---|---|---|---|',...p.raid.filter(r=>r.type==='Risk').map(r=>`| ${r.text} | ${r.l[0]} | ${r.i[0]} | ${r.mitigation} | ${r.owner} |`),'')}
+    else if(s.k==='stakeholders'){out.push('| Stakeholder | Role / Interest | Consulted? | Notes |','|---|---|---|---|',...p.stakeholders.map(x=>`| ${x.name} | ${x.role} | ${x.consulted} | ${x.notes} |`),'');if(b.text)out.push(b.text,'')}
+    else out.push(b.text||'[TO BE COMPLETED]','');
+    const evs=b.ev.map(id=>p.evidence.find(e=>e.id===id)).filter(Boolean);if(evs.length)out.push('Evidence: '+evs.map(e=>`${e.id} ${e.title}${e.trust!=='Confirmed'?' ('+e.trust.toLowerCase()+')':''}`).join('; '),'');
+  }
+  return out.join('\n');
+}
+function reportText(p,r){const s=r.snap||snapshot(p);return [`Highlight report: ${p.name}`,`${r.period}, ${fmt(r.date)}`,'',`Status: overall ${r.rag.overall}; time ${r.rag.time}; cost ${r.rag.cost}; scope ${r.rag.scope}; risks ${r.rag.risks}`,'','This period',r.narrative,'','Next period',r.next,'',`Progress: ${s.done} of ${s.total} tasks done. Spend ${eur(r.spend)} of ${eur(p.budget)}.${s.late.length?' Overdue: '+s.late.join('; '):''}`,'','Top risks and issues',...s.risks.map(x=>`- ${x.id} ${x.text} (${x.l} x ${x.i}): ${x.mitigation}`),'','Decisions needed',r.decisions||'None.'].join('\n')}
+function checkpointText(p){const cw=nowWeek(p);const late=p.tasks.filter(t=>!t.done&&t.start+t.weeks-1<cw),due=p.tasks.filter(t=>!t.done&&t.start<=cw+2&&!late.includes(t)&&t.start+t.weeks-1>=cw);return [`Team checkpoint: ${p.name}, week ${cw}`,'','Overdue',...late.map(t=>`- ${t.name} (${t.owner})`),'','Due in the next two weeks',...due.map(t=>`- ${t.name} (${t.owner})`),'','Open issues',...p.raid.filter(r=>r.status!=='Closed'&&r.type==='Issue').map(r=>`- ${r.text} (${r.owner})`)].join('\n')}
+
+document.getElementById('exp').addEventListener('click',async()=>{
+  document.getElementById('expmsg').textContent=await copyText(JSON.stringify({version:1,projects:P},null,2))?'Copied.':'Couldn’t copy here.';
+});
+parse();render();
+}
+</script>
+</body>
+</html>

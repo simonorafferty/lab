@@ -12,6 +12,7 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | `tools/build_catalogue.py` | Rebuilds the explorer's built-in data from the workbook |
 | `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
+| `plean/` | Plean (Irish for plan): a governance-aware project planner that takes evidence from any source through business case, PID, work breakdown, plan, RAID log and highlight reports |
 | `cistin/` | Cistin (Irish for kitchen): frame challenges with evidence and coaching, find ideas, and take each through a hypothesis, a safe-to-fail test, a plan and a decision |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
@@ -65,6 +66,18 @@ Saving:
 Starting content (challenges, ideas, hypotheses, example tests and the coach questions) lives in the arrays near the top of the page’s script. Edits saved by the earlier version still load: Shortlisted or Pursuing options become shortlisted ideas.
 
 Routes are plain `#name` hashes: `#challenges`, `#challenge-<id>`, `#idea-OPT-084`, `#ideas`, `#learning`, `#questions`. Old links (`#themes`, `#frame-…`, `#opt-…`, `#hyp-…`, `#test-…`, `#hypotheses`, `#tests`) still work and open the matching page.
+
+## Plean notes
+
+Plean runs as a Claude artifact too, from the same single file.
+
+- **Method:** it follows Tailte Éireann's own stages and innovation business case template (sections 3 to 15). Anything added from PRINCE2 (tolerances, highlight reports) or Agile (iterations, the team checkpoint) is marked "From PRINCE2" or "From Agile".
+- **Governance:** Project Team > Project Steering Group > Programme Board > Management Board. Who decides each gate is marked "To confirm".
+- **Evidence:** files (text, Markdown, CSV, JSON and HTML are read in the browser), pasted notes and chat, links, and Cistin exports ("Copy all data as JSON" in Cistin), which import as experiment results with their source IDs.
+- **Saving and helpers:** as in Cistin. Inside Claude, changes save to shared storage and the ✦ helpers ask Claude; outside, changes save in the browser (`plean:projects`) and the helpers copy a prompt and let you paste the answer back.
+- **Worked example:** a fictional project. "Reset the example" in its Edit dialog restores it.
+- Routes: `#projects`, `#p-demo`, `#p-demo-evidence`, `#p-demo-case`, `#p-demo-pid`, `#p-demo-plan`, `#p-demo-raid`, `#p-demo-reports`.
+- **Alpha 2:** stage-gate and decision packs for the Programme Board, resource demand, baseline against actual.
 
 ## Schema explorer notes
 

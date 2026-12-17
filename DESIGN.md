@@ -107,6 +107,20 @@ Added in the Cistin redesign (December 2026):
 | `ul.plain`, `ul.ideas`, `.grow` | Ruled lists; idea rows wrap so the stage and toggle drop under the title on phones |
 | `button.dark`, `button.linkish`, `button.small`, `.btnlike`, `.vh` | Ink button for the main assistant action, a button that looks like a link, a compact button, a label styled as a button (for file inputs), visually hidden |
 
+## Additions from Plean
+
+Plean (the project planner) reuses the explorer and Cistin components, including `.gantt`, `.matrix`, `.stagebar`, `.decide`, `.coach` and `.sugg`. It adds only these, all built from existing tokens and inlined in `plean/index.html`:
+
+| Class | What it is |
+| --- | --- |
+| `.prose` | A block of user-written text that keeps its line breaks, at reading width |
+| `.todo` | A gap still to fill, such as "[TO BE COMPLETED]", in `--warn` |
+| `.g-head .g-track span.now` | The current week on a `.gantt` header, in full ink and bold |
+| `.sheet` | A document-width column (860px) for business cases, PIDs and reports |
+| `@media print` | Prints the current document on A4: hides navigation, buttons, suggestions and side panels, and shows tables as tables |
+
+Method marks reuse `.badge.res` with the words "From PRINCE2" or "From Agile", for anything that is not part of Tailte Éireann's own method.
+
 ## Leaving the lab
 
 When a project graduates, it can take on its own or its organisation's design system. Until then, keep it on this one.

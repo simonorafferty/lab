@@ -57,6 +57,9 @@ const P = [
   {slug:'cistin', title:'Cistin', topic:'Innovation and experiments', status:'Alpha', updated:'13 December 2026',
    summary:'A place to try out ideas before anyone builds them: frame a challenge with evidence and coaching, find ideas, and take each through a hypothesis, a small test, a plan and a decision to scale or compost.',
    flags:['To confirm']},
+  {slug:'plean', title:'Plean', topic:'Projects and governance', status:'Alpha', updated:'17 December 2026',
+   summary:'A project planner that follows governance: gather evidence from any source, draft the business case, build the PID, work breakdown, plan and RAID log, and report to the Project Steering Group.',
+   flags:['To confirm']},
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses = ['All', ...new Set(P.map(p => p.status))];
