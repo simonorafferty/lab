@@ -121,6 +121,18 @@ Plean (the project planner) reuses the explorer and Cistin components, including
 
 Method marks reuse `.badge.res` with the words "From PRINCE2" or "From Agile", for anything that is not part of Tailte Éireann's own method.
 
+## Additions from Property Data Exchange
+
+The two Property Data Exchange pages add only layout components built from existing tokens, inlined in each page.
+
+| Class | What it is |
+| --- | --- |
+| `.rts`, `.rt` | A row of small pills, each with a `.dot` rating and a short label such as a barrier code. Used to tag which barriers a part of the model could help with |
+| `.reg3`, `.what`, `.what.no` | A three-column grid of cards that each have a "what it holds" part and a "what it does not show" part on `--hi-soft` |
+| `.flow`, `.stk`, `.colnote` | A four-column flow (registers, exchange, gateways, consumers) that drops to two and one columns on narrower screens |
+| `.cascade`, `.bar`, `.state-tab`, `.state-panel`, `.fnode`, `.cpo-step` | Main page only. Expandable bar rows, pill tabs, a selectable flow diagram and an eight-step stepper. Selected states use `--ink` on `--bg`, and ratings use `--good`, `--hi` and `--low` |
+| `.status.beta`, `.status.alpha` | As in "Project page header" |
+
 ## Leaving the lab
 
 When a project graduates, it can take on its own or its organisation's design system. Until then, keep it on this one.

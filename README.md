@@ -13,6 +13,8 @@ Experiments, prototypes and propositions for exploring how land, building and pu
 | `CLAUDE.md` | Rules for Claude Code sessions in this repository |
 | `schema-explorer/` | Building and land schema explorer: a catalogue of Irish building and land datasets, their identifiers, joins and data-sharing agreements |
 | `plean/` | Plean (Irish for plan): a governance-aware project planner that takes evidence from any source through business case, PID, work breakdown, plan, RAID log and highlight reports |
+| `property-data-exchange/` | Property Data Exchange (Beta): a proposal to tackle vacancy and dereliction with existing registers, read against the barriers to compulsory purchase |
+| `exchange-model/` | The exchange model, annotated (Alpha): registers, exchange layer, gateways and consumers on one page, with barrier tags |
 | `cistin/` | Cistin (Irish for kitchen): frame challenges with evidence and coaching, find ideas, and take each through a hypothesis, a safe-to-fail test, a plan and a decision |
 
 Every prototype is a single, self-contained HTML file, so the site needs no build step.
@@ -46,6 +48,15 @@ Beta projects keep the lab design system. A project leaves the lab when it gradu
 2. Optional custom domain: add a CNAME record at your DNS provider pointing `lab` at `simonorafferty.github.io`, then enter the domain in the Pages settings.
 
 GitHub Pages on a private repository needs a paid GitHub plan. On a free plan, make the repository public, or use Cloudflare Pages or Netlify, which can deploy from a private repository.
+
+## Property Data Exchange notes
+
+Two pages, both self-contained. `property-data-exchange/` is the main explainer and `exchange-model/` is the annotated model, which links back to the lab home page.
+
+- **Status:** the main page was set to Beta at the owner's request on 17 December 2026, and the model page is Alpha. The Beta criteria above have not all been met. In particular it has not yet been tested with three to five people from its audience, several legal points are marked "To confirm", and the barrier ratings on both pages are the author's judgement ("Inferred").
+- **Position date:** 16 December 2026. The Derelict Property Tax was a Bill (Finance (No. 2) Bill 2026) at that date and needs checking against the enacted text.
+- **Hidden sections:** the main page keeps four sections in the source with the `hidden` attribute (ownership of the layer, "Every signal is tested", the annotated model and "What changes"). Remove the attribute to restore them.
+- The "ratings" tags on the model page use the lab rating dots (`.dot.good`, `.dot.mid`).
 
 ## Cistin notes
 
