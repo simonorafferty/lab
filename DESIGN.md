@@ -31,10 +31,11 @@ A project that must also run as a single file elsewhere (for example as a Claude
 | `--line` | #b9b9b4 | #4a4a46 | Borders, rules |
 | `--soft` | #fbfaf7 | #232321 | Unselected pills, boxes |
 | `--hi` / `--hi-ink` | #ffe600 / #111111 | same | Accent, selection, focus |
-| `--hi-soft` | #fffbd6 | #2b2814 | Pale yellow ground for coach panels and empty “gap” cells |
+| `--hi-soft` | #fee47f | #2b2814 | Pale yellow ground for coach panels and empty “gap” cells |
 | `--res` | #8a8a85 | #77776f | Restricted or secondary status |
 | `--good` `--mid` `--low` | #2e7d4f #b7791f #b3261e | #5fbf86 #e0a84a #ff8a80 | Ratings |
 | `--warn` / `--err` | #8a5a00 / #a1260d | #e0b060 / #ff9b85 | "To confirm" / "Inferred" and errors |
+| `--beta` / `--beta-ink` | #ff8081 / #111111 | same | Beta status tag only. Coral with dark text (about 7.8 to 1 contrast). Do not use it for ratings or errors, which use `--low` and `--err` |
 
 Type: Hanken Grotesk 400 to 700. Page title 26 to 40px, weight 600, line-height 1.05. Body 16px. Labels 13px. Nothing smaller than 11px, and only for badges.
 
@@ -70,7 +71,7 @@ Every page follows the same order: a back link to the home page, the name with i
 | `.backlab` | "← Córas" link to `../` above the name. Hidden when the page runs as a Claude artifact |
 | `.titlerow` | The name (`h1`), a `.status` tag and a `.notice`, on one line that wraps |
 | `.status.alpha` | Yellow pill (`--hi`) for Alpha |
-| `.status.beta` | Green pill (`--good` with `--bg` text) for Beta |
+| `.status.beta` | Coral pill (`--beta` with `--beta-ink` text) for Beta |
 | `.status.sm` | Smaller tag, for cards and legends |
 | `.notice` | The lab notice beside the tag: "Personal prototype, not an official position" |
 
