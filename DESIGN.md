@@ -109,7 +109,7 @@ Added in the Cistin redesign (December 2026):
 
 ## Additions from Plean
 
-Plean (the project planner) reuses the explorer and Cistin components, including `.gantt`, `.matrix`, `.stagebar`, `.decide`, `.coach` and `.sugg`. It adds only these, all built from existing tokens and inlined in `plean/index.html`:
+Plean (the project planner) reuses shared components from `assets/lab.css`, including `.gantt`, `.matrix`, `.stagebar`, `.decide`, `.coach` and `.sugg`. It adds only these, all built from existing tokens and inlined in `plean/index.html`:
 
 | Class | What it is |
 | --- | --- |
@@ -118,6 +118,8 @@ Plean (the project planner) reuses the explorer and Cistin components, including
 | `.g-head .g-track span.now` | The current week on a `.gantt` header, in full ink and bold |
 | `.sheet` | A document-width column (860px) for business cases, PIDs and reports |
 | `@media print` | Prints the current document on A4: hides navigation, buttons, suggestions and side panels, and shows tables as tables |
+
+The policy and strategy library adds no new styles: it reuses `.item`, `.chips`, `.flag` (also for "Superseded") and the `.choices` checklist.
 
 Method marks reuse `.badge.res` with the words "From PRINCE2" or "From Agile", for anything that is not part of Tailte Éireann's own method.
 

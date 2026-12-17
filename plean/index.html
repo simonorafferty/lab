@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plean</title>
-<meta name="claude:search" content="Plean, Irish for plan, is a governance-aware project planner prototype. It gathers evidence from any source (files, notes, chat, research, Cistin results), drafts a Tailte Éireann innovation business case, builds the PID, work breakdown, Gantt plan and RAID log, and produces highlight reports for the Project Steering Group.">
+<meta name="claude:search" content="Plean, Irish for plan, is a governance-aware project planner prototype. It gathers evidence from any source (files, notes, chat, research, test results), keeps a shared library of policies and strategies, drafts a Tailte Éireann innovation business case, builds the PID, work breakdown, Gantt plan and RAID log, and produces highlight reports for the Project Steering Group.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -196,7 +196,7 @@ ul.cover li .note{margin:0}
 @media(max-width:600px){ul.cover li{grid-template-columns:minmax(0,1fr)}}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
 
-/* Shared with Cistin (inline there too) */
+/* Shared lab components */
 h2.sec{font-size:22px;margin:26px 0 10px;line-height:1.15}
 .bar{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
@@ -232,7 +232,7 @@ footer{padding:20px var(--gutter);border-top:1px solid var(--line);font-size:13p
 <header>
 <a href="../" id="home" class="backlab" hidden>← Córas</a>
 <div class="titlerow"><h1 lang="ga">Plean</h1><span class="status alpha">Alpha</span><span class="notice">Personal prototype, not an official position</span></div>
-<p class="lede"><span lang="ga">Plean</span> (Irish for plan) takes a project from evidence to delivery under governance. Gather evidence from any source, draft the business case, plan the work, and report to each group from one record. It follows Tailte Éireann’s own stages; anything added from PRINCE2 or Agile is marked.</p>
+<p class="lede"><span lang="ga">Plean</span> (Irish for plan) takes a project from evidence to delivery under governance. Gather evidence from any source, draft the business case with a shared library of policies and strategies, plan the work, and report to each group from one record. It follows Tailte Éireann’s own stages; anything added from PRINCE2 or Agile is marked.</p>
 <nav class="tabs" aria-label="Plean" id="tabs"></nav>
 </header>
 <main id="main" aria-live="polite"></main>
@@ -300,7 +300,7 @@ const SCOPE=[
 const SCOPENOTE={assumptions:'Further details of Constraints, Challenges and Assumptions will be outlined at the Project Initiation / Detailed Planning Phase.',start:'Project timelines will be determined at the Project Initiation / Detailed Planning Phase.',end:'Project timelines will be determined at the Project Initiation / Detailed Planning Phase.'};
 const COSTCATS=['Set-up / Capital costs','Ongoing maintenance costs','Procurement / Tendering costs','Staff backfill costs'];
 const SSTAT=['Empty','Draft','Ready'];
-const KINDS=['Experiment result','Discovery research','Document','Notes','Chat','Data','Link','Challenge framing'];
+const KINDS=['Experiment result','Discovery research','Document','Notes','Chat','Data','Link'];
 const TRUST=['Confirmed','To confirm','Inferred'];
 const RTYPES=['Risk','Assumption','Issue','Dependency'];
 const LMH=['Low','Medium','High'];
@@ -310,29 +310,49 @@ const ragDot=r=>r?`<span class="dot ${ragCls(r)}" aria-hidden="true"></span> ${e
 const flagOf=t=>t==='To confirm'?'<span class="flag">To confirm</span>':t==='Inferred'?'<span class="flag inf">Inferred</span>':'';
 const score=r=>(LMH.indexOf(r.l)+1)*(LMH.indexOf(r.i)+1);
 
+// ── Library of policies and strategies, shared by every project ──────────
+const LTYPES=['Government policy','Government strategy','Departmental strategy','Tailte Éireann strategy','Sectoral plan','Legislation','Other'];
+const LSTAT=['Current','Superseded','Draft or consultation'];
+const LUSES=[{v:'policy',l:'6. Alignment with Government Policies'},{v:'strategy',l:'7. Alignment with Tailte Éireann Strategy'}];
+const CHECK='Summary written for this prototype. Check it against the document and paste the passages your case relies on.';
+const LIB0=[
+ {id:'L-01',title:'Harnessing Digital: The Digital Ireland Framework',type:'Government strategy',publisher:'Department of the Taoiseach',year:'2022',url:'https://www.gov.ie/en/publication/adf42-harnessing-digital-the-digital-ireland-framework/',status:'Current',trust:'To confirm',uses:['policy'],
+  summary:'The Government’s national digital strategy. It covers the digital transformation of business, digital infrastructure, skills, and digital public services, with a target for most public services to be used online by 2030. '+CHECK,text:''},
+ {id:'L-02',title:'Connecting Government 2030: A Digital and ICT Strategy for Ireland’s Public Service',type:'Government strategy',publisher:'Department of Public Expenditure and Reform (Office of the Government Chief Information Officer)',year:'2022',url:'https://www.gov.ie/en/publication/136b9-connecting-government-2030-a-digital-and-ict-strategy-for-irelands-public-service/',status:'Current',trust:'To confirm',uses:['policy'],
+  summary:'The digital and ICT strategy for the public service. It aims for a digital-first public service, with services designed around people’s needs and life events, and better use of shared systems and data. '+CHECK,text:''},
+ {id:'L-03',title:'Better Public Services: Public Service Transformation 2030 Strategy',type:'Government strategy',publisher:'Department of Public Expenditure, NDP Delivery and Reform',year:'2023',url:'https://www.gov.ie/en/department-of-public-expenditure-infrastructure-public-service-reform-and-digitalisation/publications/better-public-services-public-service-transformation-2030-strategy/',status:'Current',trust:'To confirm',uses:['policy'],
+  summary:'The public service reform strategy to 2030: better, more joined-up services, a workforce and organisations ready for the future, and closer engagement with the people who use services. '+CHECK,text:''},
+ {id:'L-04',title:'Digital Public Services Plan 2030',type:'Government policy',publisher:'Department of Public Expenditure, Infrastructure, Public Service Reform and Digitalisation',year:'2025',url:'https://www.gov.ie/en/department-of-public-expenditure-infrastructure-public-service-reform-and-digitalisation/publications/digital-public-services-plan-2030/',status:'Current',trust:'To confirm',uses:['policy'],
+  summary:'Sets out what public bodies are expected to do to make their services digital by 2030. '+CHECK,text:''},
+ {id:'L-05',title:'National Planning Framework: First Revision (Project Ireland 2040)',type:'Government policy',publisher:'Department of Housing, Local Government and Heritage',year:'2025',url:'https://www.gov.ie/en/department-of-housing-local-government-and-heritage/publications/national-planning-framework-first-revision/',status:'Current',trust:'To confirm',uses:['policy'],
+  summary:'The national spatial strategy under Project Ireland 2040, revised in 2025. Relevant where a project touches land, housing, planning or spatial data. '+CHECK,text:''},
+ {id:'L-06',title:'Tailte Éireann Statement of Strategy 2023–2026',type:'Tailte Éireann strategy',publisher:'Tailte Éireann',year:'2023',url:'https://tailte.ie/wp-content/uploads/2025/08/tailte-eireann-statement-of-strategy-2023-2026.pdf',status:'Current',trust:'To confirm',uses:['strategy'],
+  summary:'Tailte Éireann’s strategy for its first years as one body bringing together property registration, valuation and mapping. Add its goals and actions as key passages. Check whether a newer statement has replaced it. '+CHECK,text:''}].map(x=>({...x,starter:true,quotes:[]}));
+const libOf=(p,k)=>arr(p.lib&&p.lib[k]);
+
 // ── Worked example: a fictional project ──────────────────────────────────
 function demo(){
   const s=addDays(monday(),-63),w=n=>addDays(s,(n-1)*7);
   const ev=[
-   {id:'E-01',kind:'Experiment result',title:'T-01 Walk ten recent executors through a paper prototype of the guide',source:'Cistin test T-01 (hypothesis H-89)',date:w(-10),trust:'Confirmed',sections:['exec','needs','options','benefits'],
-    summary:'7 of 10 recent executors said they would do every step themselves with the joined-up guide. All 10 could name the next form at each stage. Decision in Cistin: Scale.',
-    text:'Method: 10 people who administered an estate in the last two years talked through their own case using a paper prototype.\nResult: 7 of 10 would do every step themselves; 3 wanted a solicitor for a contested will or a farm.\nLearned: people get stuck at the hand-off between Revenue and Tailte, not inside either body.\nDecision: Scale. Make the case for a live guide.'},
+   {id:'E-01',kind:'Experiment result',title:'Pilot: ten recent executors try a paper prototype of the guide',source:'Pilot test write-up (fictional)',date:w(-10),trust:'Confirmed',sections:['exec','needs','options','benefits'],
+    summary:'7 of 10 recent executors said they would do every step themselves with the joined-up guide. All 10 could name the next form at each stage. The team recommends making the case for a live guide.',
+    text:'Method: 10 people who administered an estate in the last two years talked through their own case using a paper prototype.\nResult: 7 of 10 would do every step themselves; 3 wanted a solicitor for a contested will or a farm.\nLearned: people get stuck at the hand-off between Revenue and Tailte, not inside either body.\nRecommendation: make the case for a live guide.'},
    {id:'E-02',kind:'Discovery research',title:'Interview synthesis: twelve executors and two solicitors',source:'Discovery interviews (fictional)',date:w(-14),trust:'Confirmed',sections:['background','needs','stakeholders'],
     summary:'Executors do not know Tailte is involved until a solicitor or bank tells them. Guidance is organised by body and by form, so people stall between bodies.',text:''},
    {id:'E-03',kind:'Data',title:'Contact centre call sample, four weeks',source:'Contact centre sample (fictional)',date:w(-12),trust:'To confirm',sections:['needs','benefits'],
     summary:'About 1 in 6 calls in the sample were about registering property after a death. The top three questions repeat. Volumes need checking against the full year.',text:''},
    {id:'E-04',kind:'Chat',title:'Teams thread with the Probate Office liaison',source:'Teams chat, pasted (fictional)',date:w(-9),trust:'Inferred',sections:['scope','stakeholders'],
     summary:'The liaison is supportive of linking to their guidance, but any shared content needs their sign-off. Timing of their own site changes is unclear.',text:'“Happy to link both ways. We would need to sign off anything that describes our process.”'},
-   {id:'E-05',kind:'Document',title:'Statement of Strategy extract',source:'Strategy document (fictional extract)',date:w(-15),trust:'To confirm',sections:['strategy','policy'],
+   {id:'E-05',kind:'Document',title:'Statement of Strategy extract',source:'Strategy document (fictional extract)',date:w(-15),trust:'To confirm',sections:['strategy'],
     summary:'Customer goals: simpler services and digital by default. Check wording against the current Statement of Strategy.',text:''},
    {id:'E-06',kind:'Notes',title:'Sponsor’s brief',source:'Meeting notes (fictional)',date:w(-11),trust:'Confirmed',sections:['background','scope','governance'],
     summary:'Sponsor wants a live guide within six months, built with existing web tools, with no change to legislation or forms in this phase.',text:''}];
   const bc={
-   exec:{status:'Draft',ev:['E-01'],text:'This business case seeks approval for a joined-up online guide that takes executors through registering property after a death, across Tailte Éireann, Revenue and the Probate Office. A Cistin pilot found 7 of 10 executors would complete every step themselves with the guide. The project costs an estimated €86,000 excluding VAT over six months and aims to cut related contact centre calls and unregistered transmissions.'},
+   exec:{status:'Draft',ev:['E-01'],text:'This business case seeks approval for a joined-up online guide that takes executors through registering property after a death, across Tailte Éireann, Revenue and the Probate Office. A pilot found 7 of 10 executors would complete every step themselves with the guide. The project costs an estimated €86,000 excluding VAT over six months and aims to cut related contact centre calls and unregistered transmissions.'},
    background:{status:'Ready',ev:['E-02','E-06'],text:'Registering property after a death crosses several bodies. Each publishes its own guidance, organised by body and by form. Nobody owns the whole journey, so many executors pay a solicitor for routine steps or stall part-way, and transmissions can stay unregistered for years.'},
    needs:{status:'Ready',ev:['E-01','E-02','E-03'],text:'Must have:\n- One plain-English route through the steps, across bodies\n- Correct hand-offs to Revenue and the Probate Office\n\nNice to have:\n- A checklist people can save\n- Welsh-style “tell us once” links in a later phase\n\nEvidence: about 1 in 6 calls in a four-week sample were about this journey (to confirm against a full year).'},
-   policy:{status:'Draft',ev:['E-05'],text:'Supports the Digital Ireland Framework aim of simpler, joined-up public services. [Policy references to be checked.]'},
-   strategy:{status:'Draft',ev:['E-05'],text:'Advances the customer goals of the Statement of Strategy: simpler services and digital by default.'},
+   policy:{status:'Draft',ev:[],text:'The guide puts into practice the aim of Harnessing Digital (L-01) and Connecting Government 2030 (L-02) for simpler digital public services built around life events, here the death of a family member. It also follows Better Public Services (L-03) in joining up the work of several bodies around one journey. [Check each reference against the document before Gate 1.]'},
+   strategy:{status:'Draft',ev:['E-05'],text:'Expected to support the customer and digital goals of the Statement of Strategy (L-06), by making one of Tailte Éireann’s most common journeys simpler to complete online. [Goal names and numbers to confirm against the Statement of Strategy.]'},
    options:{status:'Ready',ev:['E-01'],text:'1. Do nothing: guidance stays split by body. No cost, no change in calls.\n2. Update Tailte guidance only: low cost, but the hand-offs that cause most problems stay broken.\n3. Joined-up guide with partner bodies (recommended): tested in the pilot; needs partner sign-off.\n4. Full transactional service: highest benefit, but needs legislation and 2 to 3 years.'},
    scope:{status:'Ready',ev:['E-06'],sub:{type:'Combination',solution:'A guided web journey on the existing website, with content agreed with Revenue and the Probate Office, and a saved checklist.',out:'Changes to legislation or forms\nOnline payment or submission\nContested wills and farm transfers',deliverables:'Joined-up guide content\nGuided web journey\nUser-tested checklist\nContact centre script and training\nHandover to the business owner',dependencies:'Probate Office sign-off on content\nWeb team capacity in weeks 8 to 16',constraints:'Existing web platform only\nNo personal data in the journey',assumptions:'Partner bodies agree to link both ways\nContent designer seconded for six months',start:'Subject to approval, '+fmt(w(1)),end:fmt(w(24))}},
    costs:{status:'Ready',ev:[],text:'Estimates are based on day rates for a content designer and a developer, and the pilot effort. Costs exclude VAT.'},
@@ -359,32 +379,40 @@ function demo(){
    {id:'I-01',type:'Issue',text:'Draft content is two weeks behind plan',l:'High',i:'Medium',owner:'Content designer',mitigation:'Cut the checklist to essentials for round 1 testing',status:'Open',level:'Project Steering Group'},
    {id:'D-01',type:'Dependency',text:'Revenue page changes due in the same quarter',l:'Medium',i:'Medium',owner:'Project manager',mitigation:'Monthly check-in with Revenue web team',status:'Open',level:'Project Team'}];
   for(const e of ev)for(const k of e.sections)if(bc[k]&&!bc[k].ev.includes(e.id))bc[k].ev.push(e.id);
-  return {id:'demo',example:true,name:'Joined-up guide for executors',summary:'Take a tested Cistin pilot to a live, joined-up guide that helps executors register property after a death.',
+  return {id:'demo',example:true,name:'Joined-up guide for executors',summary:'Take a tested pilot to a live, joined-up guide that helps executors register property after a death.',
    stage:'Delivery',start:s,budget:86000,spend:31500,
    evidence:ev,bc,costs:[{cat:COSTCATS[0],detail:'Content design and build, 6 months',amount:52000,vat:'excl'},{cat:COSTCATS[1],detail:'Content upkeep, per year',amount:9000,vat:'excl'},{cat:COSTCATS[2],detail:'Not needed: existing framework',amount:0,vat:'excl'},{cat:COSTCATS[3],detail:'Backfill for seconded content designer',amount:25000,vat:'excl'}],
    stakeholders:[{name:'Executors and families',role:'Main users',consulted:'Yes',notes:'Pilot and 12 interviews'},{name:'Probate Office',role:'Partner; signs off its content',consulted:'Yes',notes:'Supportive; needs sign-off'},{name:'Revenue',role:'Partner; owns tax steps',consulted:'Not yet',notes:'Planned in week 4'},{name:'Contact centre',role:'Takes the calls today',consulted:'Yes',notes:'Supplied call sample'},{name:'Solicitors',role:'Act for many executors',consulted:'Yes',notes:'Two interviews'}],
    pid:{objectives:'Launch a joined-up guide within six months, tested with executors, and cut related calls by 25% within a year.',approach:'Agile delivery in two-week iterations inside Tailte Éireann’s stage gates.',sponsor:'Director of Customer Services (fictional)',pm:'A. Byrne (fictional)',psg:'Sponsor (chair), Head of Digital, Contact centre lead, Probate Office liaison',team:'Project manager, content designer, user researcher, two web developers',tolTime:'2 weeks',tolCost:'10% (€8,600)',tolScope:'Checklist features may be cut; the core guide may not',iteration:'2 weeks',cadence:'Team checkpoint weekly; highlight report to the Project Steering Group monthly; gate packs to the Programme Board',quality:'Two rounds of user testing; accessibility audit; partner sign-off on content',comms:'Monthly note to contact centre staff; partner updates at each sign-off'},
-   wps,tasks,raid,
+   wps,tasks,raid,lib:{policy:['L-01','L-02','L-03'],strategy:['L-06']},
    decisions:[{id:'G-01',date:w(-8),body:'Project Steering Group',gate:'Gate 0: start a business case',outcome:'Approved',text:'Pilot evidence strong enough to write a business case.'},
      {id:'G-02',date:w(-2),body:'Programme Board',gate:'Gate 1: approve the business case',outcome:'Approved with conditions',text:'Confirm web team capacity before Gate 2.'},
      {id:'G-03',date:w(3),body:'Programme Board',gate:'Gate 2: approve the PID and baseline plan',outcome:'Approved',text:'Baseline: 24 weeks, €86,000.'}],
    reports:[{id:'HR-01',date:w(6),period:'Month 1',rag:{overall:'Amber',time:'Amber',cost:'Green',scope:'Green',risks:'Amber'},narrative:'PID approved. Journey mapped across bodies. Content drafting started a week late because the content designer started late.',next:'Finish draft content; book Probate Office review.',decisions:'Confirm the web team will be free from week 8.',spend:14000,snap:null}]};
 }
 const blank=(id,name)=>({id,name,summary:'',stage:'Evidence',start:monday(),budget:0,spend:0,evidence:[],bc:Object.fromEntries(BC.map(s=>[s.k,{status:'Empty',ev:[],text:'',...(s.k==='scope'?{sub:{}}:{})}])),
-  costs:COSTCATS.map(c=>({cat:c,detail:'',amount:0,vat:'excl'})),stakeholders:[],pid:{},wps:[],tasks:[],raid:[],decisions:[],reports:[]});
+  costs:COSTCATS.map(c=>({cat:c,detail:'',amount:0,vat:'excl'})),stakeholders:[],pid:{},wps:[],tasks:[],raid:[],decisions:[],reports:[],lib:{policy:[],strategy:[]}});
 
 // ── Saving: Claude storage when inside Claude, this browser otherwise ─────
-let P=[demo()],edits={},db=null,mode='none';
+let P=[demo()],edits={},db=null,mode='none',L=[],libEdits={};
 const saveEl=document.getElementById('save');
 const setSave=t=>{saveEl.textContent=t};
-function apply(){P=[demo()];for(const [id,v] of Object.entries(edits)){const i=P.findIndex(x=>x.id===id);if(v&&v._del){if(i>=0)P.splice(i,1)}else if(v){if(i>=0)P[i]=v;else P.push(v)}}for(const p of P)fix(p)}
+function applyLib(){L=LIB0.map(x=>({...x,quotes:[...x.quotes]}));for(const [id,v] of Object.entries(libEdits)){const i=L.findIndex(x=>x.id===id);if(v&&v._del){if(i>=0)L.splice(i,1)}else if(v&&v.title){const y={...v,uses:arr(v.uses),quotes:arr(v.quotes)};if(i>=0)L[i]=y;else L.push(y)}}L.sort((x,y)=>String(x.id).localeCompare(String(y.id),'en',{numeric:true}))}
+const libGet=id=>L.find(x=>x.id===id);
+function apply(){applyLib();P=[demo()];for(const [id,v] of Object.entries(edits)){const i=P.findIndex(x=>x.id===id);if(v&&v._del){if(i>=0)P.splice(i,1)}else if(v){if(i>=0)P[i]=v;else P.push(v)}}for(const p of P)fix(p)}
 function fix(p){const b=blank(p.id,p.name);for(const k of Object.keys(b))if(p[k]==null)p[k]=b[k];for(const s of BC)if(!p.bc[s.k])p.bc[s.k]=b.bc[s.k];if(!p.bc.scope.sub)p.bc.scope.sub={};for(const k of ['evidence','costs','stakeholders','wps','tasks','raid','decisions','reports'])p[k]=arr(p[k])}
-function loadLocal(){try{edits=JSON.parse(localStorage.getItem('plean:projects')||'{}');mode='local';setSave('Changes saved in this browser')}catch{mode='none';setSave('Changes are not saved')}}
+function loadLocal(){try{edits=JSON.parse(localStorage.getItem('plean:projects')||'{}');try{libEdits=JSON.parse(localStorage.getItem('plean:library')||'{}')}catch{libEdits={}}mode='local';setSave('Changes saved in this browser')}catch{mode='none';setSave('Changes are not saved')}}
 function persist(p,quiet){
   edits[p.id]=p;apply();if(!quiet)render();
   if(mode==='db'){setSave('Saving…');db.doc('projects/'+p.id).set({k:p.id,v:JSON.stringify(p)}).then(()=>setSave('Saved to Claude')).catch(()=>setSave('Could not save: try again'))}
   else if(mode==='local'){try{localStorage.setItem('plean:projects',JSON.stringify(edits));setSave('Changes saved in this browser')}catch{setSave('Changes are not saved')}}
 }
+function persistLib(x){
+  libEdits[x.id]=x;applyLib();render();
+  if(mode==='db'){setSave('Saving…');db.doc('library/'+x.id).set({k:x.id,v:JSON.stringify(x)}).then(()=>setSave('Saved to Claude')).catch(()=>setSave('Could not save: try again'))}
+  else if(mode==='local'){try{localStorage.setItem('plean:library',JSON.stringify(libEdits));setSave('Changes saved in this browser')}catch{setSave('Changes are not saved')}}
+}
+applyLib();
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 let sample=null;
 if(IN_CLAUDE){
@@ -395,7 +423,7 @@ if(IN_CLAUDE){
     if(!d){clearTimeout(timer);fall();return}
     d.collection('projects').get().then(snap=>{clearTimeout(timer);db=d;mode='db';edits={};
       for(const doc of snap.docs){try{const x=doc.data();edits[x.k]=JSON.parse(x.v)}catch{}}
-      setSave('Saved to Claude');apply();render()}).catch(()=>{clearTimeout(timer);fall()});
+      d.collection('library').get().then(s2=>{libEdits={};for(const doc of s2.docs){try{const x=doc.data();libEdits[x.k]=JSON.parse(x.v)}catch{}}}).catch(()=>{}).then(()=>{setSave('Saved to Claude');apply();render()})}).catch(()=>{clearTimeout(timer);fall()});
   }).catch(()=>{clearTimeout(timer);fall()});
   claude.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
 }else{document.getElementById('home').hidden=false;loadLocal();apply()}
@@ -433,9 +461,9 @@ const scopeText=p=>{const x=p.bc.scope.sub||{};return SCOPE.map(([k,l])=>x[k]?`$
 
 // ── Routing: plain #name hashes ──────────────────────────────────────────
 const VIEWS=[['overview','Overview'],['evidence','Evidence'],['case','Business case'],['pid','PID'],['plan','Plan'],['raid','RAID log'],['reports','Reports']];
-let route={view:'projects'},UI={planMode:'Timeline',raidType:'All',evKind:'All',open:null};
+let route={view:'projects'},UI={planMode:'Timeline',raidType:'All',evKind:'All',libType:'All',open:null};
 function parse(){
-  const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^p-([A-Za-z0-9]+?)(?:-(overview|evidence|case|pid|plan|raid|reports))?$/);
+  const h=decodeURIComponent(location.hash.slice(1));if(h==='library'){route={view:'library'};return}const m=h.match(/^p-([A-Za-z0-9]+?)(?:-(overview|evidence|case|pid|plan|raid|reports))?$/);
   route=m&&proj(m[1])?{view:m[2]||'overview',pid:m[1]}:{view:'projects'};
 }
 const proj=id=>P.find(p=>p.id===id);
@@ -444,9 +472,9 @@ addEventListener('hashchange',()=>{parse();render()});
 const main=document.getElementById('main'),tabsEl=document.getElementById('tabs');
 function tabs(){
   const p=proj(route.pid);
-  if(!p){tabsEl.innerHTML=`<a href="#projects" aria-current="page">Projects <small>${P.length}</small></a>`;return}
+  if(!p){tabsEl.innerHTML=`<a href="#projects"${route.view!=='library'?' aria-current="page"':''}>Projects <small>${P.length}</small></a><a href="#library"${route.view==='library'?' aria-current="page"':''}>Library <small>${L.length}</small></a>`;return}
   const c={evidence:p.evidence.length,case:BC.filter(s=>s.n&&p.bc[s.k].status==='Ready').length+'/13',plan:p.tasks.length,raid:p.raid.filter(r=>r.status!=='Closed').length,reports:p.reports.length};
-  tabsEl.innerHTML=`<a href="#projects">All projects</a>`+VIEWS.map(([k,l])=>`<a href="#p-${esc(p.id)}-${k}"${route.view===k?' aria-current="page"':''}>${l}${c[k]!=null?` <small>${esc(c[k])}</small>`:''}</a>`).join('');
+  tabsEl.innerHTML=`<a href="#projects">All projects</a><a href="#library">Library</a>`+VIEWS.map(([k,l])=>`<a href="#p-${esc(p.id)}-${k}"${route.view===k?' aria-current="page"':''}>${l}${c[k]!=null?` <small>${esc(c[k])}</small>`:''}</a>`).join('');
 }
 const crumbs=(p,l)=>`<p class="crumbs"><a href="#projects">Projects</a> › ${l?`<a href="#p-${esc(p.id)}">${esc(p.name)}</a> › ${esc(l)}`:esc(p.name)}</p>`;
 const exampleBanner=p=>p.example?`<div class="banner noprint"><span>Fictional example project. Names, figures and evidence are made up to show how Plean works.</span></div>`:'';
@@ -484,16 +512,30 @@ ${g?`<section class="panel strong" aria-labelledby="gate"><h2 id="gate">${esc(g.
 
 function vEvidence(p){
   const list=p.evidence.filter(e=>UI.evKind==='All'||e.kind===UI.evKind);
-  return exampleBanner(p)+crumbs(p,'Evidence')+`<div class="head"><div><h2 class="title">Evidence</h2><p class="q">Anything that supports the case: files, notes, chat, research, data, links or Cistin results. Each item keeps its source and a trust mark, and shows where it is used.</p></div></div>
+  return exampleBanner(p)+crumbs(p,'Evidence')+`<div class="head"><div><h2 class="title">Evidence</h2><p class="q">Anything that supports the case: files, notes, chat, research, test results, data or links. Each item keeps its source and a trust mark, and shows where it is used.</p></div></div>
 <section class="panel noprint" aria-labelledby="add" style="margin-bottom:18px"><h2 id="add">Add evidence</h2><div class="row" style="margin-top:8px">
 <label class="btnlike" for="up">Upload a file</label><input class="vh" type="file" id="up" data-act="upload">
-<button type="button" data-act="ev-add" data-v="Notes">Paste text or notes</button><button type="button" data-act="ev-add" data-v="Chat">Paste a chat</button><button type="button" data-act="ev-add" data-v="Link">Add a link</button>
-<label class="btnlike" for="upc">Import from Cistin</label><input class="vh" type="file" id="upc" accept=".json,application/json" data-act="cistin-file"><button type="button" data-act="cistin-paste">Paste Cistin JSON</button></div>
-<p class="note" style="margin-top:8px">Plean reads text, Markdown, CSV, JSON and HTML files in the browser. For PDFs, Word files and slides, add a summary and paste the key passages. Files themselves are not stored.</p>${helperOut('cistin')}</section>
+<button type="button" data-act="ev-add" data-v="Notes">Paste text or notes</button><button type="button" data-act="ev-add" data-v="Chat">Paste a chat</button><button type="button" data-act="ev-add" data-v="Link">Add a link</button></div>
+<p class="note" style="margin-top:8px">Plean reads text, Markdown, CSV, JSON and HTML files in the browser. For PDFs, Word files and slides, add a summary and paste the key passages. Files themselves are not stored.</p></section>
 <div class="chips" role="group" aria-label="Show" style="margin-bottom:12px">${['All',...KINDS].map(k=>{const n=k==='All'?p.evidence.length:p.evidence.filter(e=>e.kind===k).length;return n||k==='All'?`<button type="button" class="${UI.evKind===k?'on':''}" aria-pressed="${UI.evKind===k}" data-act="ev-kind" data-v="${esc(k)}">${esc(k)}<small>${n}</small></button>`:''}).join('')}</div>
 ${list.map(e=>{const sel=UI.open===e.id;return `<div class="item${sel?' sel':''}" id="i-${esc(e.id)}"><div class="top" data-act="toggle" data-v="${esc(e.id)}" role="button" tabindex="0" aria-expanded="${sel}"><span class="id">${esc(e.id)}</span><div><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.kind)}</span>${e.date?`<span>· ${esc(fmt(e.date))}</span>`:''}${flagOf(e.trust)}${e.sections.length?`<span>· Used in ${e.sections.map(k=>{const s=BC.find(x=>x.k===k)||{t:k};return esc(s.n?s.n+'. '+s.t:s.t)}).join(', ')}</span>`:'<span>· Not used yet</span>'}</div></div></div>
 ${sel?`<div class="body">${e.summary?`<p class="prose">${esc(e.summary)}</p>`:'<p class="todo">No summary yet</p>'}${e.text?`<details class="rev"><summary>Key passages</summary><p class="prose">${esc(e.text)}</p></details>`:''}<p class="note">Source: ${safeUrl(e.source)?`<a href="${esc(safeUrl(e.source))}" target="_blank" rel="noopener">${esc(e.source)}</a>`:esc(e.source||'not given')}</p>
-<div class="row" style="margin-top:8px"><button type="button" data-act="ev-edit" data-v="${esc(e.id)}">Edit</button>${helperBtn('ev-'+e.id,'Summarise and sort','ev-sort',e.id)}</div>${helperOut('ev-'+e.id)}</div>`:''}</div>`}).join('')||'<p class="note">No evidence yet. Add a file, some notes, a chat or a Cistin export above.</p>'}`;
+<div class="row" style="margin-top:8px"><button type="button" data-act="ev-edit" data-v="${esc(e.id)}">Edit</button>${helperBtn('ev-'+e.id,'Summarise and sort','ev-sort',e.id)}</div>${helperOut('ev-'+e.id)}</div>`:''}</div>`}).join('')||'<p class="note">No evidence yet. Add a file, some notes, a chat or a link above.</p>'}`;
+}
+function vLibrary(){
+  const list=L.filter(x=>UI.libType==='All'||x.type===UI.libType);
+  const usedBy=id=>P.filter(p=>LUSES.some(u=>libOf(p,u.v).includes(id)));
+  return `<div class="head"><div><h2 class="title">Library</h2><p class="q">Policies, strategies and plans that business cases align with, shared by every project. Choose items in sections 6 and 7 of a business case, and Plean drafts the alignment from their summaries and key passages.</p></div><div class="nums"><div><b>${L.length}</b><span>Items</span></div></div></div>
+<section class="panel" aria-labelledby="ladd" style="margin-bottom:18px"><h2 id="ladd">Add to the library</h2><div class="row" style="margin-top:8px">
+<label class="btnlike" for="lup">Upload a file</label><input class="vh" type="file" id="lup" data-act="lib-upload">
+<button type="button" data-act="lib-add">Paste a policy or strategy</button><button type="button" data-act="lib-add" data-v="link">Add a link</button></div>
+<p class="note" style="margin-top:8px">The starter items are real Irish policies and strategies, but their summaries were written for this prototype and are marked to confirm. Paste the passages your cases rely on, such as goals, actions or targets, so that drafts quote the document and not a summary. Files themselves are not stored.</p></section>
+<div class="chips" role="group" aria-label="Show" style="margin-bottom:12px">${['All',...LTYPES].map(k=>{const n=k==='All'?L.length:L.filter(x=>x.type===k).length;return n||k==='All'?`<button type="button" class="${UI.libType===k?'on':''}" aria-pressed="${UI.libType===k}" data-act="lib-type" data-v="${esc(k)}">${esc(k)}<small>${n}</small></button>`:''}).join('')}</div>
+${list.map(x=>{const sel=UI.open===x.id,u=usedBy(x.id);return `<div class="item${sel?' sel':''}" id="i-${esc(x.id)}"><div class="top" data-act="toggle" data-v="${esc(x.id)}" role="button" tabindex="0" aria-expanded="${sel}"><span class="id">${esc(x.id)}</span><div><h3>${esc(x.title)}</h3><div class="meta"><span>${esc(x.type)}</span>${x.publisher||x.year?`<span>· ${esc([x.publisher,x.year].filter(Boolean).join(', '))}</span>`:''}${x.status!=='Current'?`<span class="flag">${esc(x.status)}</span>`:''}${flagOf(x.trust)}<span>· ${u.length?'Used by '+u.length+' project'+(u.length===1?'':'s'):'Not used yet'}</span></div></div></div>
+${sel?`<div class="body">${x.summary?`<p class="prose">${esc(x.summary)}</p>`:'<p class="todo">No summary yet</p>'}${arr(x.quotes).length?`<h3>Key quotes</h3><ul class="plain">${arr(x.quotes).map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}${x.text?`<details class="rev"><summary>Key passages</summary><p class="prose">${esc(x.text)}</p></details>`:'<p class="note">No passages pasted yet.</p>'}
+<p class="note">Source: ${safeUrl(x.url)?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.url)}</a>`:esc(x.url||'not given')}</p>
+<p class="note">Offered in: ${arr(x.uses).map(k=>esc((LUSES.find(y=>y.v===k)||{l:k}).l)).join(', ')||'no section'}${u.length?` · Chosen in: ${u.map(p=>`<a href="#p-${esc(p.id)}-case">${esc(p.name)}</a>`).join(', ')}`:''}</p>
+<div class="row" style="margin-top:8px"><button type="button" data-act="lib-edit" data-v="${esc(x.id)}">Edit</button>${helperBtn('lib-'+x.id,'Summarise and pick out quotes','lib-sum',x.id)}</div>${helperOut('lib-'+x.id)}</div>`:''}</div>`}).join('')||'<p class="note">Nothing of this type yet.</p>'}`;
 }
 const safeUrl=u=>/^https:\/\/[^\s]+$/.test(String(u||'').trim())?String(u).trim():'';
 
@@ -512,10 +554,11 @@ function vCase(p){
   else if(s.k==='risks')body=riskTable(p)+`<p class="note noprint">Edit risks in the <a href="#p-${esc(p.id)}-raid">RAID log</a>.</p>`;
   else if(s.k==='stakeholders')body=stakeTable(p)+(b.text?`<p class="prose">${esc(b.text)}</p>`:'');
   else body=b.text?`<p class="prose">${esc(b.text)}</p>`:TBC;
-  const evs=b.ev.map(id=>p.evidence.find(e=>e.id===id)).filter(Boolean);
+  const evs=b.ev.map(id=>p.evidence.find(e=>e.id===id)).filter(Boolean),isLib=s.k==='policy'||s.k==='strategy',libs=isLib?libOf(p,s.k).map(libGet).filter(Boolean):[];
+  if(isLib)body+=`<p class="note" style="margin-top:8px">From the library: ${libs.length?libs.map(x=>`<a href="#library" data-act="lib-open" data-v="${esc(x.id)}">${esc(x.id)}</a> ${esc(x.title)}${x.year?' ('+esc(x.year)+')':''} ${x.status!=='Current'?`<span class="flag">${esc(x.status)}</span>`:''}${flagOf(x.trust)}`).join('; '):'<span class="todo">none chosen yet</span>'}</p>`;
   return `<section class="panel" style="margin-bottom:14px" id="s-${s.k}" aria-labelledby="h-${s.k}"><div class="bar"><h2 id="h-${s.k}">${s.n?s.n+'. ':''}${esc(s.t)}</h2>${secStatus(b.status)}</div><p class="note noprint">${esc(s.g)}</p>${body}
 ${evs.length?`<p class="note" style="margin-top:8px">Evidence: ${evs.map(e=>`<a href="#p-${esc(p.id)}-evidence" data-act="ev-open" data-v="${esc(e.id)}">${esc(e.id)}</a> ${flagOf(e.trust)}`).join(' ')}</p>`:''}
-<div class="row noprint" style="margin-top:10px"><button type="button" data-act="${s.k==='costs'?'cost-edit':s.k==='scope'?'scope-edit':'sec-edit'}" data-v="${s.k}">Edit</button>${s.k==='stakeholders'?'<button type="button" data-act="st-edit" data-v="new">Add a stakeholder</button>':''}${['costs','risks'].includes(s.k)?'':helperBtn(key,'Draft from evidence','sec-draft',s.k)}</div>${helperOut(key)}</section>`}).join('')}</div>`;
+<div class="row noprint" style="margin-top:10px"><button type="button" data-act="${s.k==='costs'?'cost-edit':s.k==='scope'?'scope-edit':'sec-edit'}" data-v="${s.k}">Edit</button>${s.k==='stakeholders'?'<button type="button" data-act="st-edit" data-v="new">Add a stakeholder</button>':''}${isLib?`<button type="button" data-act="lib-pick" data-v="${s.k}">Choose from library</button>`:''}${['costs','risks'].includes(s.k)?'':helperBtn(key,isLib?'Draft from library and evidence':'Draft from evidence','sec-draft',s.k)}</div>${helperOut(key)}</section>`}).join('')}</div>`;
 }
 
 function vPid(p){
@@ -595,8 +638,8 @@ ${sel?reportSheet(p,sel):'<p class="note">No highlight report yet. Write one eac
 function render(){
   tabs();
   const p=proj(route.pid);
-  main.innerHTML=p?({overview:vOverview,evidence:vEvidence,case:vCase,pid:vPid,plan:vPlan,raid:vRaid,reports:vReports}[route.view]||vOverview)(p):vProjects();
-  document.title=(p?p.name+' · ':'')+'Plean';
+  main.innerHTML=p?({overview:vOverview,evidence:vEvidence,case:vCase,pid:vPid,plan:vPlan,raid:vRaid,reports:vReports}[route.view]||vOverview)(p):route.view==='library'?vLibrary():vProjects();
+  document.title=(p?p.name+' · ':route.view==='library'?'Library · ':'')+'Plean';
 }
 
 // ── Forms ────────────────────────────────────────────────────────────────
@@ -631,7 +674,7 @@ function editProject(p){
 }
 function editEv(p,e,preset){
   const n=!e;e=e||{id:nextId(p.evidence,'E-',2),kind:'Notes',title:'',source:'',date:today(),trust:'Confirmed',summary:'',text:'',sections:[],...preset};
-  form(n?'Add evidence':'Edit evidence '+e.id,[{k:'title',l:'Title',req:1},{k:'kind',l:'Kind',t:'select',o:KINDS},{k:'source',l:e.kind==='Link'?'Link (https://…)':'Source',h:'Where it came from: a file, a meeting, a Cistin test, a web page.'},{k:'date',l:'Date',t:'date'},{k:'trust',l:'How far to trust it',t:'select',o:TRUST,h:'To confirm: not checked yet. Inferred: someone’s reading, not a fact.'},{k:'summary',l:'Summary',t:'area',rows:3},{k:'text',l:e.kind==='Chat'?'The chat (paste it)':'Key passages or full text',t:'area',rows:6},
+  form(n?'Add evidence':'Edit evidence '+e.id,[{k:'title',l:'Title',req:1},{k:'kind',l:'Kind',t:'select',o:KINDS},{k:'source',l:e.kind==='Link'?'Link (https://…)':'Source',h:'Where it came from: a file, a meeting, a test, a web page.'},{k:'date',l:'Date',t:'date'},{k:'trust',l:'How far to trust it',t:'select',o:TRUST,h:'To confirm: not checked yet. Inferred: someone’s reading, not a fact.'},{k:'summary',l:'Summary',t:'area',rows:3},{k:'text',l:e.kind==='Chat'?'The chat (paste it)':'Key passages or full text',t:'area',rows:6},
     {k:'sections',l:'Use in the business case',t:'checks',o:BC.map(s=>({v:s.k,l:(s.n?s.n+'. ':'')+s.t}))}],e,v=>{
       const np=clone(p),x={...e,...v,text:String(v.text||'').slice(0,20000)};const i=np.evidence.findIndex(y=>y.id===e.id);if(i>=0)np.evidence[i]=x;else np.evidence.push(x);
       for(const s of BC){const ev=np.bc[s.k].ev;const has=ev.includes(x.id);if(x.sections.includes(s.k)&&!has)ev.push(x.id);if(!x.sections.includes(s.k)&&has)np.bc[s.k].ev=ev.filter(y=>y!==x.id)}
@@ -667,7 +710,7 @@ function editReport(p,pre){const last=p.reports.at(-1);const r={id:nextId(p.repo
    {...r,...Object.fromEntries(Object.entries(r.rag).map(([k,v])=>['rag_'+k,v]))},v=>{const np=clone(p);const x={id:r.id,date:v.date||today(),period:v.period,rag:Object.fromEntries(['overall','time','cost','scope','risks'].map(k=>[k,v['rag_'+k]])),narrative:v.narrative,next:v.next,decisions:v.decisions,spend:num(v.spend),snap:snapshot(np)};np.reports.push(x);np.spend=x.spend;UI.report=x.id;persist(np)},last?'Last report: '+last.period+', '+fmt(last.date)+'. Progress, milestones and risks are filled in from the plan when you save.':'Progress, milestones and risks are filled in from the plan when you save.')}
 
 // ── Helpers that ask Claude ──────────────────────────────────────────────
-function draftSection(p,k){const s=BC.find(x=>x.k===k);const key='bc-'+k;
+function draftSection(p,k){const s=BC.find(x=>x.k===k);const key='bc-'+k,isLibSec=k==='policy'||k==='strategy';
   const ids=p.evidence.map(e=>e.id);
   if(k==='scope'){ask(key,`Draft section 9 "Project Scope, Structure and Timeline" of a Tailte Éireann innovation business case.
 
@@ -690,11 +733,60 @@ ${bcText(p,k)}
 ${k==='governance'?`GOVERNANCE: ${BODIES.join(' > ')}. Sponsor: ${p.pid.sponsor||'not named'}. Project manager: ${p.pid.pm||'not named'}. Tailte Éireann’s own methodology, with tolerances and highlight reports from PRINCE2 and a weekly team checkpoint from Agile, marked as additions.\n`:''}${k==='stakeholders'?`STAKEHOLDERS LISTED: ${p.stakeholders.map(x=>x.name+' ('+x.consulted+')').join('; ')||'none'}\n`:''}
 EVIDENCE
 ${evidenceText(p)}
+${isLibSec?`
+LIBRARY: ${k==='policy'?'Government policies and strategies':'Tailte Éireann strategy documents'} chosen for this case
+${libText(p,k)}
 
+Base the alignment on the LIBRARY items. Name each one you use and cite it by its id, for example (L-01). Say how this project advances it, not only that it exists. Quote goals, actions or targets only from the summaries, key quotes and passages given; where an item has no passages, keep to general terms and add [check against the document]. Say so if an item is superseded or marked to confirm.
+`:''}
 Write in a professional, factual public-sector tone, in plain English. Cite evidence by its id in brackets, for example (E-01). Do not invent figures: write [TO BE COMPLETED] where the evidence is silent, and keep "to confirm" on anything the evidence marks that way.
-Return {"text" (the section text; short paragraphs or bullet lines starting "- "),"evidence" (ids of evidence used),"gaps" (things the project manager still needs to find out)}.`,
+Return {"text" (the section text; short paragraphs or bullet lines starting "- "),"evidence" (ids of evidence used),${isLibSec?'"library" (ids of library items used),':''}"gaps" (things the project manager still needs to find out)}.`,
    v=>`<p class="prose">${esc(str(v.text))}</p>${arr(v.gaps).length?`<p class="note" style="margin-top:6px">Still to find out: ${esc(arr(v.gaps).map(str).join('; '))}</p>`:''}`,
-   v=>{const np=clone(P_());const ev=arr(v.evidence).map(String).filter(x=>ids.includes(x));np.bc[k]={...np.bc[k],text:str(v.text),status:'Draft',ev:[...new Set([...np.bc[k].ev,...ev])]};syncEv(np);persist(np)});
+   v=>{const np=clone(P_());const ev=arr(v.evidence).map(String).filter(x=>ids.includes(x));np.bc[k]={...np.bc[k],text:str(v.text),status:'Draft',ev:[...new Set([...np.bc[k].ev,...ev])]};
+     if(isLibSec){const li=arr(v.library).map(String).filter(x=>libGet(x));np.lib={policy:[],strategy:[],...np.lib};np.lib[k]=[...new Set([...libOf(np,k),...li])]}syncEv(np);persist(np)});
+}
+function libText(p,k){
+  let items=libOf(p,k).map(libGet).filter(Boolean),note='';
+  if(!items.length){items=L.filter(x=>arr(x.uses).includes(k)&&x.status==='Current');note='(None chosen for this case yet, so these are the current library items offered for this section. Use only the ones that fit.)\n'}
+  let left=12000;
+  return note+(items.map(x=>{const t=x.text?x.text.slice(0,Math.max(0,Math.min(4000,left))):'';left-=t.length;
+    return [`${x.id} ${x.title} (${[x.publisher,x.year].filter(Boolean).join(', ')||'publisher not given'}; ${x.type}; ${x.status}; summary ${String(x.trust).toLowerCase()})`,x.summary&&'Summary: '+x.summary,arr(x.quotes).length&&'Key quotes: '+arr(x.quotes).join(' | '),t&&'Key passages: '+t].filter(Boolean).join('\n')}).join('\n\n')||'none in the library');
+}
+function editLib(x,preset){
+  const n=!x;x=x||{id:nextId([...L,...Object.keys(libEdits).map(id=>({id}))],'L-',2),title:'',type:'Government policy',publisher:'',year:'',url:'',status:'Current',trust:'To confirm',summary:'',text:'',quotes:[],uses:['policy'],...preset};
+  if(n&&x.type==='Tailte Éireann strategy')x.uses=['strategy'];
+  form(n?'Add to the library':'Edit '+x.id,[{k:'title',l:'Title',req:1},{k:'type',l:'Type',t:'select',o:LTYPES},{k:'publisher',l:'Published by'},{k:'year',l:'Year'},{k:'url',l:'Link (https://…)'},{k:'status',l:'Status',t:'select',o:LSTAT},
+    {k:'trust',l:'How far to trust the summary',t:'select',o:TRUST,h:'To confirm: not checked against the document yet. Inferred: someone’s reading, not the document’s words.'},{k:'summary',l:'Summary',t:'area',rows:3,h:'Its aims, in a few lines.'},
+    {k:'text',l:'Key passages',t:'area',rows:8,h:'Paste goals, objectives, actions or targets word for word, with the page or section.'},{k:'uses',l:'Offer it in',t:'checks',o:LUSES}],x,v=>{
+      const y={...x,...v,text:String(v.text||'').slice(0,30000)};delete y._note;UI.open=y.id;persistLib(y)},preset&&preset._note||'',n?'':`<button type="button" data-act="lib-del" data-v="${esc(x.id)}">Remove</button>`);
+}
+function pickLib(p,k){
+  const s=BC.find(x=>x.k===k),items=[...L.filter(x=>arr(x.uses).includes(k)),...L.filter(x=>!arr(x.uses).includes(k))];
+  form(`${s.n}. ${s.t}: choose from the library`,[{k:'ids',l:'Policies and strategies this case aligns with',t:'checks',o:items.map(x=>({v:x.id,l:x.id+' '+x.title,d:[x.publisher,x.year,x.status!=='Current'?x.status:'',x.trust!=='Confirmed'?x.trust:''].filter(Boolean).join(' · ')}))}],{ids:libOf(p,k)},v=>{
+    const np=clone(p);np.lib={policy:[],strategy:[],...np.lib};np.lib[k]=arr(v.ids);persist(np)},'Items offered for this section come first. Add new documents in the Library.');
+}
+function libSummarise(id){const x=libGet(id),key='lib-'+id;
+  ask(key,`Summarise this policy or strategy document for a shared library that business case writers draw on.
+
+TITLE: ${x.title}
+PUBLISHED BY: ${x.publisher||'not given'}${x.year?', '+x.year:''}
+LINK: ${x.url||'none'}
+CURRENT SUMMARY: ${x.summary||'none'}
+TEXT
+${(x.text||'No text pasted.').slice(0,14000)}
+
+Work only from the text given. If there is no text, say so in "gaps" and do not invent goals, actions or targets.
+Return {"summary" (three to five plain-English lines: its aims, and the goals most relevant to a public body’s projects),"quotes" (up to 8 short quotes copied word for word from the text, each ending with its section or page if shown),"type" (one of ${LTYPES.join(', ')}),"uses" (any of "policy" for Government policy alignment, "strategy" for Tailte Éireann strategy alignment),"gaps"}.`,
+   v=>`<p class="prose">${esc(str(v.summary))}</p>${arr(v.quotes).length?`<ul class="plain">${arr(v.quotes).map(q=>`<li>${esc(str(q))}</li>`).join('')}</ul>`:''}${arr(v.gaps).length?`<p class="note" style="margin-top:6px">Gaps: ${esc(arr(v.gaps).map(str).join('; '))}</p>`:''}`,
+   v=>{const y={...libGet(id)};if(str(v.summary))y.summary=str(v.summary);y.quotes=arr(v.quotes).map(str).filter(Boolean).slice(0,8);
+     if(LTYPES.includes(str(v.type)))y.type=str(v.type);const u=arr(v.uses).map(String).filter(k=>k==='policy'||k==='strategy');if(u.length)y.uses=u;y.trust='To confirm';persistLib(y)});
+}
+async function libUpload(input){
+  const f=input.files&&input.files[0];if(!f)return;input.value='';
+  const ext=(f.name.split('.').pop()||'').toLowerCase(),textual=['txt','md','csv','json','html','htm'].includes(ext);
+  let text='';if(textual&&f.size<5e6){try{text=await readFile(f)}catch{}}
+  if(ext==='html'||ext==='htm')text=text.replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  editLib(null,{title:f.name.replace(/\.[^.]+$/,''),text:text.slice(0,30000),_note:text?'Plean read the file. Keep the passages that matter, then save and use “Summarise and pick out quotes”. The file itself isn’t stored.':'Plean can’t read '+(ext?ext.toUpperCase():'this')+' files in the browser. Add a summary and paste the key passages. The file itself isn’t stored.'});
 }
 function sortEvidence(p,id){const e=p.evidence.find(x=>x.id===id);const key='ev-'+id;
   ask(key,`Summarise this piece of evidence for a business case, and say which sections it supports.
@@ -753,31 +845,6 @@ Be factual and brief. Return {"narrative" (what happened this period),"next" (pl
 }
 
 // ── Import ───────────────────────────────────────────────────────────────
-function importCistin(p,raw){
-  let d;try{d=typeof raw==='string'?pickJSON(raw):raw}catch{return 'That isn’t a Cistin export. In Cistin, use “Copy all data as JSON” in the footer.'}
-  const tests=arr(d.tests),hyps=arr(d.hypotheses),ideas=arr(d.ideas),chs=arr(d.challenges);
-  if(!tests.length&&!ideas.length)return 'No tests or ideas found in that export.';
-  const np=clone(p);let added=0,plan=null;
-  const hyp=id=>hyps.find(h=>h.id===id),ideaOf=t=>{const h=hyp(t.hyp);return h&&arr(h.options).map(o=>ideas.find(i=>i.id===o)).find(Boolean)};
-  const used=tests.filter(t=>t.status==='Done'||t.status==='Stopped'||t.decision||t.result);
-  for(const t of (used.length?used:tests).slice(0,30)){
-    if(np.evidence.some(e=>e.source===`Cistin test ${t.id}`))continue;
-    const h=hyp(t.hyp),o=ideaOf(t);
-    np.evidence.push({id:nextId(np.evidence,'E-',2),kind:'Experiment result',title:`${t.id} ${str(t.title)}`,source:`Cistin test ${t.id}`,date:str(t.updated)||today(),trust:t.result?'Confirmed':'To confirm',sections:[],
-      summary:[t.result&&'Result: '+str(t.result),t.learned&&'Learned: '+str(t.learned),t.decision&&'Decision: '+str(t.decision)].filter(Boolean).join('\n')||'No result recorded yet in Cistin.',
-      text:[o&&`Idea ${o.id}: ${str(o.title)}. ${str(o.summary)}`,h&&`Hypothesis ${h.id}: ${str(h.statement)}${h.signal?' (signal: '+str(h.signal)+')':''}`,t.method&&'Method: '+str(t.method),t.measure&&'Measure: '+str(t.measure),t.success&&'Success: '+str(t.success),t.stop&&'Stop if: '+str(t.stop),t.next&&'Next: '+str(t.next)].filter(Boolean).join('\n')});added++;
-    if(!plan&&t.plan&&arr(t.plan.tasks).length)plan=t;
-  }
-  const chIds=new Set(np.evidence.filter(e=>e.kind==='Experiment result').map(e=>e.text).join(' ').match(/OPT-\d+/g)||[]);
-  for(const c of chs.filter(c=>c.problem&&ideas.some(i=>i.theme===c.id&&chIds.has(i.id))).slice(0,5)){
-    if(np.evidence.some(e=>e.source===`Cistin challenge ${c.id}`))continue;
-    np.evidence.push({id:nextId(np.evidence,'E-',2),kind:'Challenge framing',title:str(c.name)+': '+str(c.challenge),source:`Cistin challenge ${c.id}`,date:today(),trust:'To confirm',sections:['background','needs'],summary:str(c.problem),text:[c.who&&'Who it affects: '+str(c.who),c.now&&'What happens now: '+str(c.now),c.limits&&'Constraints: '+str(c.limits)].filter(Boolean).join('\n')});added++;
-  }
-  for(const e of np.evidence)for(const k of e.sections)if(np.bc[k]&&!np.bc[k].ev.includes(e.id))np.bc[k].ev.push(e.id);
-  let msg=`Added ${added} item${added===1?'':'s'} from Cistin.`;
-  if(plan&&!np.tasks.length){const phases=[...new Set(arr(plan.plan.tasks).map(x=>str(x.phase)||'Tasks'))];for(const ph of phases){const id=nextId(np.wps,'WP-',1);np.wps.push({id,name:ph,owner:'',deliverable:''});for(const x of arr(plan.plan.tasks).filter(x=>(str(x.phase)||'Tasks')===ph))np.tasks.push({id:nextId(np.tasks,'T-',2),wp:id,name:str(x.name)||'Task',owner:str(x.owner),start:clampN(x.start,1,156,1),weeks:clampN(x.weeks,1,104,1),milestone:!!x.milestone,gate:false,done:!!x.done})}msg+=` The plan from ${plan.id} is now the starting plan.`}
-  persist(np);return msg;
-}
 async function readFile(f){return f.text?f.text():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsText(f)})}
 async function upload(input){
   const f=input.files&&input.files[0];if(!f)return;input.value='';const p=P_();
@@ -812,7 +879,13 @@ document.addEventListener('click',async e=>{
     if(a==='raid-del')np.raid=np.raid.filter(x=>x.id!==v);
     persist(np);return}
   if(a==='ev-sort'){sortEvidence(p,v);return}
-  if(a==='cistin-paste'){form('Paste a Cistin export',[{k:'json',l:'Cistin data',t:'area',rows:10,h:'In Cistin, use “Copy all data as JSON” in the footer, then paste it here.'}],{},x=>{H.cistin={msg:importCistin(p,x.json)};render()});return}
+  if(a==='lib-type'){UI.libType=v;render();return}
+  if(a==='lib-add'){editLib(null,v==='link'?{_note:'Add the link, title and publisher. Paste the passages you need, because Plean can’t read web pages for you.'}:{});return}
+  if(a==='lib-edit'){editLib(libGet(v));return}
+  if(a==='lib-del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to remove';return}dlg.close();UI.open=null;persistLib({id:v,_del:1});return}
+  if(a==='lib-sum'){libSummarise(v);return}
+  if(a==='lib-open'){UI.open=v;return}
+  if(a==='lib-pick'){pickLib(p,v);return}
   if(a==='sec-edit'){editSec(p,v);return}
   if(a==='scope-edit'){editScope(p);return}
   if(a==='cost-edit'){editCosts(p);return}
@@ -843,7 +916,7 @@ document.addEventListener('change',async e=>{
   const x=e.target,p=P_();
   if(x.dataset.act==='task-done'){const np=clone(p);const t=np.tasks.find(y=>y.id===x.dataset.v);t.done=x.checked;persist(np);return}
   if(x.dataset.act==='upload'){upload(x);return}
-  if(x.dataset.act==='cistin-file'){const f=x.files&&x.files[0];x.value='';if(!f)return;let t='';try{t=await readFile(f)}catch{}H.cistin={msg:importCistin(p,t)};render();return}
+  if(x.dataset.act==='lib-upload'){libUpload(x);return}
 });
 
 // ── Text exports ─────────────────────────────────────────────────────────
@@ -855,6 +928,7 @@ function caseText(p){
     else if(s.k==='risks'){out.push('| Risk | Likelihood (H/M/L) | Impact (H/M/L) | Mitigation Measure | Owner |','|---|---|---|---|---|',...p.raid.filter(r=>r.type==='Risk').map(r=>`| ${r.text} | ${r.l[0]} | ${r.i[0]} | ${r.mitigation} | ${r.owner} |`),'')}
     else if(s.k==='stakeholders'){out.push('| Stakeholder | Role / Interest | Consulted? | Notes |','|---|---|---|---|',...p.stakeholders.map(x=>`| ${x.name} | ${x.role} | ${x.consulted} | ${x.notes} |`),'');if(b.text)out.push(b.text,'')}
     else out.push(b.text||'[TO BE COMPLETED]','');
+    if(s.k==='policy'||s.k==='strategy'){const ls=libOf(p,s.k).map(libGet).filter(Boolean);if(ls.length)out.push('Sources: '+ls.map(x=>`${x.id} ${x.title}${x.publisher||x.year?' ('+[x.publisher,x.year].filter(Boolean).join(', ')+')':''}${x.url?' '+x.url:''}`).join('; '),'')}
     const evs=b.ev.map(id=>p.evidence.find(e=>e.id===id)).filter(Boolean);if(evs.length)out.push('Evidence: '+evs.map(e=>`${e.id} ${e.title}${e.trust!=='Confirmed'?' ('+e.trust.toLowerCase()+')':''}`).join('; '),'');
   }
   return out.join('\n');
@@ -863,7 +937,7 @@ function reportText(p,r){const s=r.snap||snapshot(p);return [`Highlight report: 
 function checkpointText(p){const cw=nowWeek(p);const late=p.tasks.filter(t=>!t.done&&t.start+t.weeks-1<cw),due=p.tasks.filter(t=>!t.done&&t.start<=cw+2&&!late.includes(t)&&t.start+t.weeks-1>=cw);return [`Team checkpoint: ${p.name}, week ${cw}`,'','Overdue',...late.map(t=>`- ${t.name} (${t.owner})`),'','Due in the next two weeks',...due.map(t=>`- ${t.name} (${t.owner})`),'','Open issues',...p.raid.filter(r=>r.status!=='Closed'&&r.type==='Issue').map(r=>`- ${r.text} (${r.owner})`)].join('\n')}
 
 document.getElementById('exp').addEventListener('click',async()=>{
-  document.getElementById('expmsg').textContent=await copyText(JSON.stringify({version:1,projects:P},null,2))?'Copied.':'Couldn’t copy here.';
+  document.getElementById('expmsg').textContent=await copyText(JSON.stringify({version:2,projects:P,library:L},null,2))?'Copied.':'Couldn’t copy here.';
 });
 parse();render();
 }

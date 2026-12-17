@@ -73,10 +73,11 @@ Plean runs as a Claude artifact too, from the same single file.
 
 - **Method:** it follows Tailte Éireann's own stages and innovation business case template (sections 3 to 15). Anything added from PRINCE2 (tolerances, highlight reports) or Agile (iterations, the team checkpoint) is marked "From PRINCE2" or "From Agile".
 - **Governance:** Project Team > Project Steering Group > Programme Board > Management Board. Who decides each gate is marked "To confirm".
-- **Evidence:** files (text, Markdown, CSV, JSON and HTML are read in the browser), pasted notes and chat, links, and Cistin exports ("Copy all data as JSON" in Cistin), which import as experiment results with their source IDs.
-- **Saving and helpers:** as in Cistin. Inside Claude, changes save to shared storage and the ✦ helpers ask Claude; outside, changes save in the browser (`plean:projects`) and the helpers copy a prompt and let you paste the answer back.
+- **Evidence:** files (text, Markdown, CSV, JSON and HTML are read in the browser), pasted notes and chat, links, research and test results. Each item keeps its source and a trust mark.
+- **Library:** policies, strategies and plans shared by every project (`#library`). Add them by upload, paste or link, with a summary and key passages. Sections 6 and 7 of a business case choose items from the library ("Choose from library"), and "Draft from library and evidence" drafts the alignment from their summaries, quotes and passages, citing them as L-01 and so on. The starter items are real Irish policies and strategies; their summaries were written for the prototype and are marked "To confirm".
+- **Saving and helpers:** inside Claude, changes save to shared storage (collections `projects` and `library`) and the ✦ helpers ask Claude; outside, changes save in the browser (`plean:projects`, `plean:library`) and the helpers copy a prompt and let you paste the answer back.
 - **Worked example:** a fictional project. "Reset the example" in its Edit dialog restores it.
-- Routes: `#projects`, `#p-demo`, `#p-demo-evidence`, `#p-demo-case`, `#p-demo-pid`, `#p-demo-plan`, `#p-demo-raid`, `#p-demo-reports`.
+- Routes: `#projects`, `#library`, `#p-demo`, `#p-demo-evidence`, `#p-demo-case`, `#p-demo-pid`, `#p-demo-plan`, `#p-demo-raid`, `#p-demo-reports`.
 - **Alpha 2:** stage-gate and decision packs for the Programme Board, resource demand, baseline against actual.
 
 ## Schema explorer notes
